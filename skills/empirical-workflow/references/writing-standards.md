@@ -55,6 +55,17 @@ have to pause over the vocabulary to reach the argument.
 when the length carries a clause structure a reader can follow. They are not
 permitted when the length is three ideas that were never separated.
 
+**Repeat the noun when a pronoun could be unclear.** Avoid demonstratives
+followed by a generic noun, such as `this result`, `that effect`, or
+`these factors`. Name the specific estimate, mechanism, or factors again.
+Replace `it`, `they`, or a bare `this` with the relevant noun whenever a reader
+could plausibly attach the pronoun to more than one antecedent. Keep a pronoun
+only when its referent is immediate and unmistakable; clarity matters more
+than avoiding repetition.
+
+> ~~This result persists across cohorts.~~
+> The estimated decline in enrollment persists across cohorts.
+
 **Say what moved, then by how much, then what it means.** In that order. A
 sentence that opens with the interpretation and buries the estimate reads as
 advocacy.

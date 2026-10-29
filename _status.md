@@ -1,5 +1,13 @@
 # Kit maintenance status
 
+- Updated: 2026-10-29.
+- Latest maintenance: added a Stage 7 editorial preference to repeat specific
+  nouns where demonstrative phrases or pronouns could be ambiguous.
+  Evidence: docs/evidence/pronoun-clarity-rule-2026-10-29.md.
+- Maintenance verification: registry CLI reports version 2.8; project runtime
+  parity reports zero errors; scoped whitespace checks pass. The workflow
+  contract test did not complete during this editorial-only change, so no new
+  test pass is claimed. Research Checkpoints B/C do not apply to kit maintenance.
 - Updated: 2026-10-13.
 - README follow-up: expanded the landing page to 281 lines with focused skills,
   checkpoint purposes, project records, delivery layout, and configuration
@@ -72,6 +80,6 @@ Concurrent Management Science template replacement is preserved; see its separat
 decision and evidence record. This task does not claim authorship or validation
 of that replacement. Shared adapter edits retain its updated template paths.
 
-Stop further kit editing for this request. Reopen for a concrete regression or
-prospective use/reader evidence; do not add another check merely to increase the
-count. The next project can adopt 2.8 through the documented migration procedure.
+The previous 2.8 workflow revision is closed. This writing clarification is a
+separate authorized maintenance task. The next project can adopt 2.8 through
+the documented migration procedure.

@@ -159,3 +159,11 @@ reference for setup and maintenance. Verification: 34 contract tests passed,
 38 README links and anchors passed, project parity reported zero errors, and
 whitespace checks passed. Evidence remains in
 `docs/evidence/github-documentation-2026-10-13.md`. No publication performed.
+
+## 2026-10-29: Clarify pronoun references in manuscript prose
+
+Add a Stage 7 editorial preference to repeat a specific noun when a generic
+demonstrative phrase or pronoun could have an unclear referent. This responds
+to the requested writing guidance and belongs in the canonical writing
+standard. Treat it as an editorial judgment, not a mechanical Checkpoint C
+rule. Evidence: `docs/evidence/pronoun-clarity-rule-2026-10-29.md`.
