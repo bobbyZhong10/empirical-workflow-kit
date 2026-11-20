@@ -1,5 +1,18 @@
 # Kit maintenance status
 
+- Updated: 2026-11-20 (tooling port).
+- Latest maintenance: ported the upstream presentation and source tooling
+  (canvas-sized gates, `auto-stage`/`back-returns` filter keys, single-run
+  slide capture, `paper.py` rate limiter and fallbacks without browser
+  spoofing, per-entry BibTeX verification, re-dispatch and coded title
+  overlap, coded TikZ numbers, runtime-profile PDF routing, narrative rules).
+  Evidence: docs/evidence/upstream-tooling-port-2026-11-20.md.
+- Open decisions: Editorial and Dark lab themes as defaults and their
+  shrink-to-fit classes (they reverse cut-or-split); "speaker notes optional";
+  a mandatory bibcheck gate in literature-review.
+- Maintenance verification (2026-11-20): 34 contract tests, the full non-smoke
+  suite, and the presentation smoke passed; project runtime parity OK;
+  whitespace checks pass. Research Checkpoints B/C do not apply.
 - Updated: 2026-10-29.
 - Latest maintenance: added a Stage 7 editorial preference to repeat specific
   nouns where demonstrative phrases or pronouns could be ambiguous.

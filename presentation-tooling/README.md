@@ -132,7 +132,8 @@ wants no staging and use `{.no-stage}` per slide instead.
    citation span. This one is unconditional and needs nothing in the deck.
 
 Front-matter keys it reads: `bibliography` or `references` (only to decide
-whether to run citeproc), `refs-fit`, `refs-lines`, `refs-chars-per-line`. It
+whether to run citeproc), `refs-fit`, `refs-lines`, `refs-chars-per-line`,
+`auto-stage`, and `back-returns`. It
 also reads `PANDOC_WRITER_OPTIONS.incremental` and the `STAGE_REFS_DEBUG`
 environment variable. `citeproc: false` never reaches the filter, because Quarto
 consumes it as a command-line flag and strips it from the metadata, so a missing
@@ -172,6 +173,17 @@ contents one beat and turns off item-by-item staging for any list inside it.
 on a heading turns staging off for that slide. The filter judges every other
 container by what is inside it and not by its class name, which is why a
 `.steps` list needs no special case.
+
+### Hand-planned clicks: `auto-stage: false`
+
+A deck or format that sets `auto-stage: false` turns the default round: no slide
+is staged unless its heading carries `{.stage}`, and every other slide keeps
+exactly the fragments the author wrote, which is the Beamer default. The filter
+then writes `data-auto-stage="false"` on `<html>`, and `stage-check.mjs` reports
+every slide without `.stage` as `hand-planned`: it may show content at click 0
+by design, so it is checked only for a visible heading and for dead steps. A
+`.stage` slide is still held to the full step-0 invariant. Without the key,
+nothing changes.
 
 ### Addenda
 
@@ -309,7 +321,8 @@ It classifies each slide by class and checks only the ones that come out as
 | `reference list` | `.references` |
 | `hidden` | `data-visibility="hidden"` |
 | `no heading` | no direct-child `h1`, `h2`, or `h3` |
-| `content` | everything else, and the only kind checked |
+| `hand-planned` | a slide without `.stage` on an `auto-stage: false` deck; checked for a visible heading and dead steps only |
+| `content` | everything else, and the only kind held to the step-0 invariant |
 
 That is how a divider which has quietly become a content slide shows up. Note
 that `{.no-stage}` is not one of the kinds: it opts a slide out of the filter and
@@ -323,7 +336,10 @@ On a content slide it fails with `LEAKS AT STEP 0` and the visible text, with
 `NO FRAGMENTS ON A CONTENT SLIDE`. It also walks the slide forward one fragment
 at a time and fails a `DEAD STEP`, a press after which the visible ink on the
 slide is byte-for-byte what it was before: an empty wrapper around an
-already-staged list is what produces one. The final line is `STEP-0-CLEAN: YES`
+already-staged list is what produces one. The ink record includes each element's
+computed colour, so a click that only turns a phrase to the accent counts as a
+live step. A block inside `.no-stage` is on screen by design (the second number of
+an auto-animate pair, say) and is not reported as a leak. The final line is `STEP-0-CLEAN: YES`
 followed by the slide counts, and it exits 1 on any flag. `CHROME_BIN` is its
 only environment variable.
 
@@ -344,7 +360,10 @@ navigates slide by slide, forces every fragment visible, waits on
 `MathJax.startup.promise` and `document.fonts.ready`, then measures. It finds
 Chrome in the Playwright cache, then `/Applications`, and honours `CHROME_BIN`.
 It measures the canvas off `.reveal .slides` and prints it in the header line as
-`canvas 1050x700, N slides`.
+`canvas 1050x700, N slides`. Chrome opens at 1050x700, reveal's default canvas;
+on a deck whose Reveal `width` and `height` are other pixel values, both gates
+resize the window to that canvas before measuring, so a 1280x720 deck is laid out
+in the aspect it will be shown at. A percentage canvas keeps the default window.
 
 Six per-slide conditions fail the gate:
 
@@ -673,6 +692,22 @@ works whichever appendix slide you have wandered onto and one appendix slide can
 serve two callers. With no stored origin (you walked into the appendix rather
 than jumping), Back goes to the last slide of the main deck, found through the
 same `pastMain` predicate the progress bar uses.
+
+`back-returns: fixed` replaces the stored origin with a return wired at build
+time. Every Back returns to the main-talk slide that holds the jump button
+leading into its appendix section, at the step where that button became visible,
+whatever was visited in between. A section is a jump target in the appendix plus
+the appendix slides after it up to the next jump target; a target reached only
+from another appendix slide is followed back up the chain to the main talk. The
+filter writes `data-return` (the main slide's id) and `data-return-via` (the
+button's target) on each Back anchor, keeps a hand-written `data-return`, and
+honours `data-return-step="last"` to land fully revealed. A target linked from
+several main slides returns to the first in talk order, and a Back with no section
+falls back to the stored origin; the filter names both cases on stderr as
+`stage-slide.lua jump:` lines. A target slide marked `data-jump-land="start"`
+lands at click 0 instead of fully revealed. Without the key, Back keeps the stored
+origin described above. Verified on 2026-11-20: a Back reached by arrowing into
+the appendix from a later main slide returned to the button's slide at its step.
 
 Things that will break a target, all silently, all reveal's doing. An all-digits
 id (`{#2024}`) is parsed as a slide index rather than a name. A

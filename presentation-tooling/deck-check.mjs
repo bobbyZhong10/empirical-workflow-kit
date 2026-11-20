@@ -6,8 +6,8 @@
 //   node deck-check.mjs handout deck.html out.pdf      # print view, honors pdf-separate-fragments
 //
 // Drives headless Chrome over CDP using node 22's global WebSocket, so there is
-// no npm install and no Playwright MCP involved (the MCP browser is shared
-// across agents and concurrent runs steal each other's page).
+// no npm install and no browser MCP involved (a headless Chrome of its own, so
+// concurrent runs cannot steal each other's page).
 //
 // Chrome is found in the Playwright cache, then /Applications. Override with
 // CHROME_BIN.
@@ -122,9 +122,25 @@ for (let i = 0; i < 80; i++) {
   if (await evaluate(`!!(window.Reveal?.isReady?.() && document.querySelector('.reveal .slides section'))`)) break;
   await new Promise((r) => setTimeout(r, 250));
 }
+// Size the window to the deck's own canvas (Reveal's width and height). Chrome
+// opens at 1050x700, reveal's default canvas, so a deck on that canvas sees
+// exactly the window it always had.
+{
+  const c = await evaluate(`(() => { const c = window.Reveal?.getConfig?.() || {}; return [c.width || 1050, c.height || 700]; })()`);
+  // Only a pixel canvas counts: reveal also accepts "100%", which parseInt would
+  // read as 100 and shrink the window to a sliver.
+  const px = (v) => (typeof v === "number" || /^\d+(px)?$/.test(String(v)) ? parseInt(v, 10) : 0);
+  const [cw, ch] = (Array.isArray(c) ? c : [1050, 700]).map(px);
+  if (cw && ch && (cw !== 1050 || ch !== 700)) {
+    await send("Emulation.setDeviceMetricsOverride", { width: cw, height: ch, deviceScaleFactor: 1, mobile: false });
+    await evaluate(`(() => { window.Reveal?.layout?.(); return 1; })()`);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
 // Math and fonts have to settle before anything is measured. MathJax attaches
-// `window.MathJax` only once its script arrives (the self-hosted 2.7.9 copy the
-// starter format ships, or a CDN on an unmigrated deck), so a fixed sleep
+// `window.MathJax` only once its script arrives (the self-hosted 2.7.9 copy
+// the formats ship, or a CDN on an unmigrated deck), so a fixed sleep
 // undershoots, and a wait guarded by `window.MathJax &&` skips entirely and
 // reports phantom UNRENDERED MATH. Poll up to 5s for either engine's ready
 // hook: v2 exposes Hub.Queue (a callback queued behind the initial Typeset

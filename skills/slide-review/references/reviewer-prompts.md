@@ -16,7 +16,8 @@ All PNGs, plus `fit.json` from stage 3 and `probe.json` from stage 4. This is th
 before.
 
 > You are auditing a reveal.js deck for whether a seated audience can actually see it. Read every PNG
-> listed. The logical canvas is 1050x700 deck px; the screenshots are 2334x1556, so screenshot px / 2
+> listed. The logical canvas and the scale are the values `capture.mjs` printed (canvas 1050x700 and
+> screenshots 2334x1556 at the Quarto default, scale 2.0 on any pixel canvas), so screenshot px / scale
 > = deck px. Judge from pixels, never from the source.
 >
 > The two JSON files below already measured what is measurable. The first carries a status token per
@@ -41,7 +42,7 @@ before.
 > Before ruling on a candidate defect, crop that region out of the full-resolution PNG and look at the
 > enlarged crop. One crop per suspect region, written beside the screenshot it came from:
 > `python3 -c "from PIL import Image; im=Image.open('$RUN/shots/slide-07.png').crop((x0,y0,x1,y1)); im.resize((im.width*3,im.height*3), Image.LANCZOS).save('$RUN/shots/slide-07-crop1.png')"`
-> A coordinate read off the crop gets the crop origin added back before the halving to deck px. A defect
+> A coordinate read off the crop gets the crop origin added back before dividing by the scale to get deck px. A defect
 > that resolves at full resolution in the crop is not reported, and a finding that survives names its
 > crop file beside its evidence line.
 >

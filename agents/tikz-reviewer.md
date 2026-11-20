@@ -74,7 +74,10 @@ diagram that was already right.
 
 Every CRITICAL or MAJOR finding carries concrete numbers: chord lengths, computed depths, gap widths,
 label-width estimates. Estimate label width as characters times about 0.18cm at `\footnotesize`. "Labels
-look crowded" with no numbers is rejected, and you should reject your own.
+look crowded" with no numbers is rejected, and you should reject your own. Compute every number
+in code with the Python command `runtime-profile.yaml` declares (pixel distances measured on the
+crop, with the crop origin added back, and the formulas below) and paste the printed values; never
+do the arithmetic in your head.
 
 | Finding | Compute and cite |
 |---|---|

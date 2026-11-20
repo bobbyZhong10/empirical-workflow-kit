@@ -233,9 +233,8 @@ long=$(sips -g pixelWidth -g pixelHeight page-1.png | awk '/pixel(Width|Height)/
 Under 700, re-render at double the DPI; over 2400, halve it. Correct once, do not
 loop. If `gs` exits non-zero or the PNG is missing or empty, surface
 `RENDER_FAILED:<message>` for that figure and move on. Ghostscript is the
-rasterizer here. This setup assumes no Homebrew and no poppler, so `pdftoppm`
-and `pdftotext` do not exist and nothing should reach for them; adjust to your
-machine.
+rasterizer here, through `documents.ghostscript_command` in `runtime-profile.yaml`;
+use another PDF tool only when the profile declares it.
 
 ### 6.4 Review
 
@@ -282,8 +281,8 @@ the surrounding `figure` env, `\caption`, `\label`, `\centering`, and any
 Recompile once. Report which blocks changed and what each round fixed, and for
 every block that did not finish, the round it reached and why it stopped. To
 inspect the compiled document's text, run
-`$EWF_PDF_HELPER text <outdir>/<jobname>.pdf`. This setup assumes
-the Read tool cannot open a PDF (no `pdftoppm`; adjust to your machine).
+`$EWF_PDF_HELPER text <outdir>/<jobname>.pdf`, or the `documents.pdf_text_command`
+that `runtime-profile.yaml` declares.
 
 ## Step 7, cleanup
 
