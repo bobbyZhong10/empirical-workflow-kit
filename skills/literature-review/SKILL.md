@@ -290,8 +290,27 @@ rewrite an entry that is already there. An entry a reader returned as `UNVERIFIE
 `% UNVERIFIED: no index recognizes <identifier>` on the line above it, and the same entry is
 flagged in the `.tex` block and the chat reply.
 
-The chat reply is the two paths, the ranked list, and any `UNVERIFIED` entries, nothing else. Takeaways, the synthesis, and
-the coverage line live in the `.tex` and are not repeated in chat.
+Before the chat reply, run the `bibliography-audit` skill on the entries this run added to
+`references.bib`, scoped to their keys (its cited-keys scoping, with this run's keys as the list).
+Then act on its report:
+
+- PASS entries stay unchanged.
+- WARN corrections that are pure metadata (accents, archived URLs, missing pages) are applied to
+  this run's entries from the audit's `corrected.bib`. A year WARN on an entry whose print year
+  agrees with its volume and issue keeps the print year. Entries that were already in the file
+  before this run are never rewritten, whatever the audit says.
+- Every FAIL is listed in the chat reply with its diagnostic, and the entry stays in the `.bib`
+  under the audit's `% bibliography-audit:FAIL <diagnostic>` comment until the user decides.
+
+A review is not finished until the audit has run. If it cannot run (no network, no lookup tool),
+say so in the reply and put `% UNAUDITED: bibliography-audit did not run` as the first line of the
+`.bib`.
+
+The chat reply is the two paths, the ranked list, the audit summary line (PASS, WARN, FAIL,
+possibly fabricated) with the path to `bibliography-audit_report.md`, every FAIL and `UNVERIFIED`
+entry, and anything else the user has to act on now (Zotero looked closed, a source failed),
+nothing else. Takeaways, the synthesis, and the coverage line live in the `.tex` and are not
+repeated in chat.
 
 Stop there. Ask before adding anything to Zotero; writes need the web key and the user did not ask
 for a library edit unless they said so.

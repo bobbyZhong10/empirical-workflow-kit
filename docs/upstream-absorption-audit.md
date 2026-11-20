@@ -177,8 +177,10 @@ synchronization is partial. Evidence and verification:
 | `slide-review/scripts/capture.mjs` single headless run | Adapted: viewport derived from the deck's canvas and margin so scale is 2.0 on any pixel canvas; shared-browser and local-server flow removed from `slide-review` |
 | `research-talk/references/narrative.md` | Adapted: theme-independent selection, density, wording, input-case, and notation rules; Editorial arc and "notes optional" not taken |
 | `reading-papers/scripts/paper.py` rate limiter, OpenAlex budget marker, DOI aliases, open-access fallbacks | Adopted in `research-sources/scripts/paper.py`; browser User-Agent and Referer spoofing excluded |
-| `litreview` per-entry verification, `UNVERIFIED` tag, text-returning searchers | Adopted in `literature-review`; mandatory bibcheck gate and foreground seed-title rule not taken |
+| `litreview` per-entry verification, `UNVERIFIED` tag, text-returning searchers | Adopted in `literature-review`; foreground seed-title rule not taken |
+| `litreview` audit of new entries before the reply, `% UNAUDITED` marker | Adopted by user decision, through `bibliography-audit` scoped to the run's keys |
 | `bibcheck` re-dispatch of missing reports, title overlap in code | Adopted in `bibliography-audit` with a tested `scripts/title_overlap.py` |
 | `tikz-reviewer` computes pixel numbers in code | Adopted |
 | Stale "pdftotext not installed" text | Replaced with runtime-profile routing in `manuscript-review`, `latex-production`, `replication-release`, and the slide-review failure taxonomy |
-| Editorial and Dark lab themes as defaults; shrink-to-fit overflow classes | Not adopted; left for a user decision because the overflow classes reverse the local cut-or-split rule |
+| Editorial and Dark lab themes as defaults; shrink-to-fit overflow classes | Rejected by user decision; the starter format and the cut-or-split rule stay |
+| `research-talk` "speaker notes optional" | Rejected by user decision; step-carrying slides keep notes |

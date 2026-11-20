@@ -7,9 +7,9 @@
   spoofing, per-entry BibTeX verification, re-dispatch and coded title
   overlap, coded TikZ numbers, runtime-profile PDF routing, narrative rules).
   Evidence: docs/evidence/upstream-tooling-port-2026-11-20.md.
-- Open decisions: Editorial and Dark lab themes as defaults and their
-  shrink-to-fit classes (they reverse cut-or-split); "speaker notes optional";
-  a mandatory bibcheck gate in literature-review.
+- User decisions: Editorial and Dark lab themes not made defaults; shrink-to-fit
+  classes rejected (cut-or-split stands); "speaker notes optional" rejected;
+  literature-review now audits every new entry with bibliography-audit.
 - Maintenance verification (2026-11-20): 34 contract tests, the full non-smoke
   suite, and the presentation smoke passed; project runtime parity OK;
   whitespace checks pass. Research Checkpoints B/C do not apply.

@@ -186,8 +186,10 @@ entries with no report and computes title overlap with a tested script;
 through `runtime-profile.yaml`. `research-talk` gains a theme-independent
 narrative reference.
 
-Not adopted, pending a user decision: the Editorial and Dark lab themes as
-defaults and their shrink-to-fit overflow classes, which reverse the local
-"cut or split, don't shrink" rule; upstream's "speaker notes optional" rule;
-and a mandatory bibcheck gate in `literature-review`. Evidence:
+User decisions on the four open items: the Editorial and Dark lab themes are
+not made defaults; their shrink-to-fit overflow classes are rejected, so the
+local "cut or split, don't shrink" rule stands; upstream's "speaker notes
+optional" rule is rejected; and `literature-review` now runs
+`bibliography-audit` on every entry a run adds before replying, marking the
+`.bib` `% UNAUDITED` when the audit cannot run. Evidence:
 `docs/evidence/upstream-tooling-port-2026-11-20.md`.

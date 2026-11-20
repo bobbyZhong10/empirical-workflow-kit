@@ -21,21 +21,25 @@
 | Single-run headless capture | `skills/slide-review/scripts/capture.mjs`, `SKILL.md`, `references/failure-taxonomy.md`, `references/reviewer-prompts.md` | The viewport is derived from the deck's width, height, and margin, so scale is 2.0 on every pixel canvas; upstream fixes 2334x1556 and warns on other canvases. Theme tables for Editorial and Dark lab were not taken. |
 | Narrative and density rules | `skills/research-talk/references/narrative.md` | Theme-independent rules only. The Editorial arc, section-word, no-kicker, and no-thank-you rules were left out, and the local rule that a step-carrying slide has speaker notes was kept over upstream's "notes optional". |
 | Per-host cross-process rate limiter, daily OpenAlex budget marker, Crossref DOI aliases and Crossref fallback metadata, open-access fallbacks (Europe PMC, CORE, Crossref text-mining links, Wayback snapshots), bot-check page detection | `skills/research-sources/scripts/paper.py` | Browser User-Agent, Accept, Accept-Language, and Referer spoofing and the publisher-host table that drove it were removed; every request keeps the mailto User-Agent. `fcntl` is optional so the module imports on Windows. Browser hand-offs point at the runtime-profile authenticated browser. The out-of-scope `--section` save path was not taken. A local bug was fixed in passing: the abstract-only label compared against `"abstract"` after `classify_page` was renamed to return `"abstract-only"`. |
-| Per-entry identifier verification and the `UNVERIFIED` tag; searchers return text, not report files | `skills/literature-review/SKILL.md` | The `.bib` carries a `% UNVERIFIED` comment above an unverified entry. Seed-title foreground searches and the mandatory bibcheck gate were not taken. |
+| Per-entry identifier verification and the `UNVERIFIED` tag; searchers return text, not report files | `skills/literature-review/SKILL.md` | The `.bib` carries a `% UNVERIFIED` comment above an unverified entry. Seed-title foreground searches were not taken. |
+| Mandatory audit of new entries before the reply (adopted after the user's decision) | `skills/literature-review/SKILL.md` | Runs the local `bibliography-audit` skill scoped to this run's keys; metadata-only WARN fixes apply to this run's entries only, FAIL entries stay under the audit's comment, and a run without the audit marks the `.bib` `% UNAUDITED`. |
 | Re-dispatch entries with no report; compute title overlap in code | `skills/bibliography-audit/SKILL.md`, `scripts/title_overlap.py` | The inline Python one-liner became a tested script; a key still missing after the second pass is `WARN no_report`. |
 | Compute every pixel number in code | `agents/tikz-reviewer.md` | Uses the runtime-profile Python command. |
 | Remove stale "pdftotext not installed" text | `manuscript-review`, `latex-production`, `replication-release`, `slide-review/references/failure-taxonomy.md` | Routed through `runtime-profile.yaml` `documents.*` commands and `$EWF_PDF_HELPER`. |
 
-## Not adopted; for the user to decide
+## User decisions (2026-11-20)
 
-1. The Editorial (talk) and Dark lab (lecture) themes as default formats. They
-   are a taste choice and would replace the starter format.
-2. Their shrink-to-fit overflow classes (`.shrink-NN`, `.tight-math`).
-   They reverse the local "cut or split, don't shrink" rule.
-3. Upstream's "speaker notes are optional" research-talk rule, which conflicts
-   with the local rule that every slide carrying a step has notes.
-4. Upstream's literature-review gate that runs bibcheck on every new entry
-   before replying and marks the `.bib` `% UNAUDITED` when it cannot.
+The four open items were put to the user, who decided:
+
+1. Editorial (talk) and Dark lab (lecture) themes as default formats: rejected.
+   The starter format stays the default.
+2. Their shrink-to-fit overflow classes (`.shrink-NN`, `.tight-math`):
+   rejected. The local "cut or split, don't shrink" rule stands.
+3. Upstream's "speaker notes are optional" research-talk rule: rejected. Every
+   slide carrying a step keeps its speaker notes.
+4. A literature-review gate that audits every new entry before replying and
+   marks the `.bib` `% UNAUDITED` when it cannot: adopted, through
+   `bibliography-audit`.
 
 ## Remaining follow-ups
 
