@@ -6,7 +6,11 @@ Adapted from the `causal-design` panel branch in `ericluo04/claude-academic-work
 Use this pack only for a locked plain panel fixed-effects design with time-varying treatment,
 within-unit variation, and no design-specific comparison event. An adoption date with untreated or
 not-yet-treated comparisons routes to `../did/prompt.md`; simultaneity or feedback requiring an
-instrument routes to `../iv/prompt.md`.
+instrument routes to `../iv/prompt.md`. A binary treatment that switches on and off within unit
+fits this pack only when all units switch together, so no period has both treated and untreated
+units. Otherwise it routes to the intertemporal dCDH estimator in `../did/prompt.md` (section
+"Beyond the absorbing binary treatment"; `dechaisemartin2026intertemporal`). A continuous
+treatment intensity with no clean off state stays here.
 
 Before interpreting results or drafting the methods paragraph, read
 `../../references/research-writing.md`. Its organization, economic-meaning,
@@ -30,7 +34,7 @@ Before estimation:
 3. Exclude treatment descendants and post-treatment controls.
 4. Justify clustering from sampling and assignment, not residual correlation alone.
 5. State whether effects are assumed constant. A non-absorbing treatment with heterogeneous
-   effects requires explicit weighting diagnostics and may route to DiD methods.
+   effects requires explicit weighting diagnostics (the dCDH weight diagnostic in did).
 
 ## Required execution and evidence
 

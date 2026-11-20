@@ -1,6 +1,6 @@
 ---
 name: did
-description: Design, estimate, validate, and write up a difference-in-differences analysis, using the post-2018 heterogeneity-robust toolkit with an explicit statement of which parallel-trends assumption is imposed. TRIGGER on "difference-in-differences", "DiD", "TWFE", "event study", "staggered adoption", "parallel trends", "pre-trends", "Callaway-Sant'Anna", "HonestDiD", "triple differences", "Poisson DiD", "nonlinear DiD", or any panel or repeated-cross-section setting where units become treated over time (policy rollout, staggered feature launch, state law changes). One or a few treated aggregate units: synthetic-control. No design chosen yet: causal-design.
+description: Design, estimate, validate, and write up a difference-in-differences analysis, using the post-2018 heterogeneity-robust toolkit with an explicit statement of which parallel-trends assumption is imposed. TRIGGER on "difference-in-differences", "DiD", "TWFE", "event study", "staggered adoption", "parallel trends", "pre-trends", "Callaway-Sant'Anna", "HonestDiD", "triple differences", "Poisson DiD", "nonlinear DiD", or any panel or repeated-cross-section setting where units become treated over time (policy rollout, staggered feature launch, state law changes). One treated aggregate unit, or a few with failed pretrends: synthetic-control. No design chosen yet: causal-design.
 ---
 
 # Difference-in-differences
@@ -42,8 +42,11 @@ specification; what each one teaches is in details.md.
 From Roth, Sant'Anna, Bilinski, and Poe (2023), the most condensed decision object in the
 literature:
 
-1. **Is everyone treated at the same time?** Yes: TWFE is fine, static or dynamic, without
-   covariates; with covariates see Covariates below. For two groups and two periods the
+1. **Is everyone treated at the same time?** Yes, with a binary treatment: TWFE is fine, static
+   or dynamic, without covariates; with covariates see Covariates below. If everyone starts on
+   the same date but the dose differs across units, the design is a heterogeneous adoption
+   design. A mean outcome change that is not linear in the dose then rules out TWFE on the dose
+   (section "Beyond the absorbing binary treatment", did_had). For two groups and two periods the
    estimator is interaction OLS or the long difference, clustered at the level of assignment.
    The identity of interaction OLS, TWFE, and the long difference holds exactly only in that
    2x2 with no covariates, and it is what makes people reach for TWFE-with-controls, where it
@@ -64,17 +67,38 @@ literature:
    battery (CV1, CV3 jackknife, and a restricted wild cluster bootstrap side by side):
    agreement means stop, disagreement means escalate to the map.
 
-Two exits from DiD entirely, both routed to the synthetic-control skill: only one or a handful
-of treated units, or selection on lagged outcomes with autocorrelated errors, where DiD is
-inconsistent even as pre-periods grow while SC is consistent (Arkhangelsky-Hirshberg, via the
-panel survey of Arkhangelsky and Imbens 2024). Synthetic DiD also lives there. Few treated
-aggregate UNITS with failed pretrends exit to synthetic-control; few treated CLUSTERS of micro
-units with plausible parallel trends stay here on the few-clusters inference map
-(details.md). When parallel trends fails and the synthetic-control exit is also
-infeasible (no credible donors, short pre-period), decline the design and route back to
-causal-design; a failed gate is a verdict. If treatment timing is quasi-random, DiD is valid
-but inefficient; use the efficient random-timing estimators (R package staggered,
-Roth-Sant'Anna).
+Two exits from DiD entirely, both routed to the synthetic-control skill: one or a handful of
+treated units whose pretrends fail, or selection on lagged outcomes with autocorrelated errors,
+where DiD is inconsistent even as pre-periods grow while SC is consistent (Arkhangelsky and
+Hirshberg 2023, arXiv 2311.13575, `arkhangelsky2023large`; Section 7.3.4 of the Arkhangelsky
+and Imbens 2024 survey relays it). Synthetic DiD also lives there. Two or more treated
+aggregate units whose pretrends pass stay here: estimate DiD with few-treated inference
+(randomization inference, or Conley and Taber 2011, `conley2011inference`, under the
+conditions on the few-clusters map in details.md), and report synthetic DiD from the
+synthetic-control skill as a robustness check. Few treated CLUSTERS of micro units with
+plausible parallel trends stay here on the few-clusters inference map, down to two treated
+clusters. With one treated cluster or unit, the cluster-level methods fail: CV1, CV3, and the
+wild cluster bootstrap. Prefer synthetic-control, after aggregating the micro units to the
+treated unit, or Fallback B, the cluster-level Fisher randomization test. When neither is
+feasible, use one of the two rescues on the map: Ferman-Pinto, under its heteroskedasticity
+restriction, or the ordinary wild restricted bootstrap with observation-level weights. If
+treatment timing is quasi-random, DiD is valid but inefficient; use the efficient random-timing
+estimators (R package staggered, Roth-Sant'Anna).
+
+Refusal list. In five cases the skill declines the design and routes back to causal-design. A
+failed gate is a verdict.
+
+1. Always-treated units carry the estimand and cannot be dropped.
+2. No period has an untreated, not-yet-treated, or quasi-untreated comparison unit. A
+   heterogeneous adoption design whose lowest doses are close to zero is not refused: it goes
+   to did_had (section "Beyond the absorbing binary treatment").
+3. Institutional detail documents selection on realized gains: units took the treatment because
+   they correctly expected it to help them. Clean pre-trends are no defense (see "Why these
+   units were treated"). causal-design checks whether an instrument for take-up exists (iv).
+4. One treated cluster, and none of synthetic-control, Fallback B, or the two rescues on the
+   map is feasible.
+5. Parallel trends fails on every candidate scale (levels, logs, the nonlinear index), and the
+   synthetic-control exit is infeasible (no credible donors, short pre-period).
 
 ## Assumptions and treatment dating
 
@@ -152,10 +176,11 @@ their behavior already responds to the treatment they are about to get, they are
 controls. Move to never-treated when the not-yet-treateds' timing plausibly responded
 to recent outcomes; move to imputation (PT-all) when you will defend parallel pre-trends over
 the whole panel and errors are near-serially-uncorrelated, where it buys real efficiency
-(Roth et al. 2023). A long covariate list is a further reason to move to imputation or
-Wooldridge ETWFE, since the CS propensity score is estimated per cohort and with fifty
-covariates common support gets hard to assess and harder to defend. The price is that imputation
-event-study plots are not comparable to CS or TWFE plots, because fitting the counterfactual on
+(Roth et al. 2023). A long covariate list is a further reason to move to Wooldridge ETWFE with
+covariate interactions, since the CS propensity score is estimated per cohort and with fifty
+covariates common support gets hard to assess and harder to defend. Imputation is no route for
+covariates: BJS takes them only in levels and does not implement conditional PT (details.md,
+RA / IPW / DR mechanics). The price of imputation is that its event-study plots are not comparable to CS or TWFE plots, because fitting the counterfactual on
 the whole pre-period puts a mechanical kink at t = -1, so do not overlay them. If Y(0) is close
 to a random walk, the CS last-pre-period baseline is the
 efficient choice and imputation's pre-period averaging buys nothing (Harmon's caveat: averaging
@@ -175,7 +200,10 @@ regression is the within estimator and the assumption is strict exogeneity condi
 unit effect, non-nested with parallel trends and failing differently (feedback from past
 outcomes to current treatment). The Mixtape (Cunningham, Causal Inference: The Remix, ch. 8)
 teaches that they are the same thing, true as algebra and false as design. Route the second case
-to causal-design's plain-panel-fixed-effects section; nothing below applies to it.
+to causal-design's plain-panel-fixed-effects section; nothing below applies to it. For a binary
+treatment that switches on and off, plain FE applies only when all units switch together, so no
+period has both treated and untreated units. Otherwise the treatment stays here, on the dCDH
+route (section "Beyond the absorbing binary treatment").
 
 For the first case the canon disagrees, and the skill's position is a default with named dissent:
 
@@ -198,8 +226,9 @@ adoption, Arkhangelsky-Imbens) rather than trusting any single robust estimator 
 The weights do something the negative-weight framing hides. Goodman-Bacon weights combine a
 sample share and the treatment-timing variance Dbar(1 - Dbar), which peaks at 0.25 for a cohort
 treated at the panel midpoint, so TWFE upweights mid-panel cohorts and extending or truncating
-the panel moves the estimate through the weights alone. Under constant effects TWFE is unbiased
-for the variance-weighted ATT and not for the simple ATT. That also reconciles bacondecomp's
+the panel moves the estimate through the weights alone. With effects that differ across units
+but not over time, TWFE identifies the variance-weighted ATT, which differs from the simple ATT
+(Goodman-Bacon 2021); effects that change over time add a further bias term. That also reconciles bacondecomp's
 all-positive weights, which sit on 2x2 comparisons, with TwoWayFEWeights' negative ones, which
 sit on unit-level treatment effects: both are right, and all-positive Bacon weights do not
 license TWFE.
@@ -217,20 +246,24 @@ there: choose ex ante by design, and if you genuinely cannot, pre-commit to repo
 Hard rules, mostly from Abadie, Angrist, Frandsen, and Pischke (2025):
 
 - Feasible horizons: with panel end T and cohorts c(s), longest lag q = T - min c(s), longest
-  lead m = max c(s) - 1. Here s indexes treatment cohorts and c(s) is cohort s's adoption
-  period. The formulas assume periods renumbered 1..T, so calendar years must be reindexed
+  lead m = max c(s) - 1. Here s indexes units (states in AAFP) and c(s) is unit s's adoption
+  period, its cohort. The formulas assume periods renumbered 1..T, so calendar years must be reindexed
   first.
 - Always omit event time -1. The Mixtape (ch. 9) gives the reason, that no anticipation requires
-  an untreated baseline, and stops there; with never-treated units that single normalization
-  identifies everything, and without them a second lead or lag must also be omitted, the linear
-  component of the effect path is unidentified, and different second choices rotate the whole
+  an untreated baseline, and stops there. With never-treated units that single normalization
+  identifies everything. Without them a second lead or lag must also be omitted, because the
+  linear component of the effect path is unidentified (Borusyak, Jaravel, and Spiess 2024,
+  `borusyak2024revisiting`, relayed by AAFP), and different second choices rotate the whole
   path around -1. Choose deliberately, never let the software's default drop decide, and show
   the path under at least two normalizations before interpreting dynamics.
 - Short gaps versus long differences, a hard rule. OLS event studies mechanically use a
   universal baseline, so every coefficient is a long difference against t = -1.
   Callaway-Sant'Anna and dCDH can produce either, and a rolling baseline gives short gaps, which
-  estimate a different quantity (Roth 2026). Stata's `csdid` defaults to short gaps and needs
-  `long2`, `csdid2` defaults to long differences, R's `did` needs `base_period = "universal"`.
+  estimate a different quantity (Roth 2026). Stata's `csdid` 2.0.0 defaults to
+  `base_period(universal)`, which gives long differences; on csdid 1.8x pass `long2`, a name
+  2.0.0 keeps only for compatibility. csdid 2.0.0 also made not-yet-treated units the default
+  comparison group, where 1.82 used never-treated, so state the group you pass. The `csdid2`
+  default is unverified. R's `did` needs `base_period = "universal"`.
   Reader-side tell in someone else's paper: a confidence interval at t = -1 means a rolling
   baseline, since t = -1 cannot be its own baseline, and the leads top out one period earlier.
 - Reading the coefficients out loud. A lead of +1.5 means the treated group's change from that
@@ -243,7 +276,10 @@ Hard rules, mostly from Abadie, Angrist, Frandsen, and Pischke (2025):
   adopter can identify the longest leads, and coverage collapses.
 - Report simultaneous sup-t uniform bands, computed separately for leads and lags, not only
   pointwise bands (recipe in details.md; the did package produces them by multiplier
-  bootstrap). Never use a clustered joint F over many leads.
+  bootstrap). Avoid a clustered joint F over many leads: the clustered variance is biased
+  downward, and the over-rejection grows with the number of restrictions (AAFP, citing
+  Pustejovsky and Tipton 2018, `pustejovsky2018small`, and MacKinnon, Nielsen, and Webb 2023).
+  AAFP use individual t tests with sup-t bands instead.
 - Under staggered timing, build the event study from a robust estimator, never from dynamic
   TWFE: cross-lag contamination means TWFE lead coefficients can be nonzero under valid PT and
   zero under violations (Sun-Abraham, via Roth et al. 2023).
@@ -252,9 +288,12 @@ Hard rules, mostly from Abadie, Angrist, Frandsen, and Pischke (2025):
 
 ## Pre-trends and honest sensitivity
 
-Pre-trend tests are underpowered: in simulations calibrated to three top journals, linear
-violations detected only 50% of the time produce bias as large as the estimated effect and a
-spurious significant effect about half the time (Roth 2022). Quote from Roth et al. (2023): "the
+Pre-trend tests are underpowered. Roth (2022, `roth2022pretest`) calibrates simulations to
+papers in three top journals. There, linear violations that the pretest detects only 50% of the
+time can produce bias larger than the estimated effect in the extreme case, and the nominal 95%
+confidence interval then covers the true effect only 24% of the time. The figure of a spurious
+significant effect about half the time comes from his stylized one-lead, one-lag,
+equal-variance example (p. 318), not from the calibration. Quote from Roth et al. (2023): "the
 lack of a significant pre-trend does not necessarily imply the validity of the parallel trends
 assumption." Also the converse (Kahn-Lang and Lang's bar mitzvah example): parallel pre-trends
 do not imply parallel post-trends.
@@ -282,27 +321,48 @@ M-bar = 2 is strong in a calm period and weak if treatment coincided with a shoc
 anything pre-treatment. Worked template numbers (Baker et al.): largest one-period pre-trend 4,
 identified set -2.6 +/- 4 = [-6.6, 1.4], robust CI [-11.1, 5.1].
 
+Scope of the mandate, this skill's judgment. It covers event studies on a universal baseline:
+Callaway-Sant'Anna (the template's inline adapter), TWFE in a common-timing design, and
+Sun-Abraham. Imputation pre-period coefficients are not comparable to CS ones (Roth 2026), so
+for a BJS or Gardner headline run HonestDiD on the CS event study of the same data and say so.
+The nonlinear etwfe event study on the index scale has no HonestDiD adapter: report its leads in
+both the lags-only and the leads-and-lags versions, and pair them with HonestDiD on the linear
+CS fit, naming the scale of each.
+
 ## Why these units were treated
 
 Answer that before reading the pre-trend picture. The assignment mechanism is learned outside
 the dataset, from institutional detail, and it decides how the picture should be read (Ghanem,
 Sant'Anna, and Wüthrich; Marx, Tamer, and Tang 2024, via the Mixtape ch. 9). Five mechanisms are
 compatible with parallel trends: a common constant trend in Y(0), under which PT cannot be
-violated however units were selected; selection on baseline Y(0); selection on fixed effects;
+violated however units were selected; selection on baseline Y(0), but only under the martingale
+condition of Ghanem, Sant'Anna, and Wüthrich (Corollary 3.3, below); selection on fixed effects;
 selection on observables, which is conditional PT and sends you to Covariates below; and
 selection under imperfect foresight. One breaks PT: selection on realized gains, where units
 take the treatment because they correctly infer it will help them. The table in
 details.md separates what each does to pre-trends from what it does to PT.
 
-Selection on baseline Y(0) is the case that misleads. Enrolling everyone below a threshold on
-baseline Y does not violate PT and does break pre-trends mechanically, because the baseline is
-both the selection point and the omitted category, which manufactures a dip for the treated
-group at t = -1. There is no fix because there is no problem, and re-basing to t = -2 to make
-the picture look right breaks PT, which held from the original baseline.
+Selection on baseline Y(0) is the case that misleads, and whether it breaks PT depends on how
+untreated outcomes evolve. Ghanem, Sant'Anna, and Wüthrich (arXiv 2203.09001, Corollary 3.3)
+show that PT survives selection on baseline Y(0) only under a martingale condition: the
+expected next-period Y(0), given the unit effect and the baseline shock, equals the baseline
+Y(0). That is a unit-root restriction on the idiosyncratic shocks. Their 2026 note (AEA Papers
+and Proceedings 116: 64-69, `ghanem2026when`) gives necessary and sufficient conditions for
+pre-trends and post-treatment trends to be parallel, so reading a pretest needs an argument
+about how units selected into treatment. When the martingale condition holds, enrolling
+everyone below a threshold on baseline Y leaves PT intact and still breaks pre-trends
+mechanically, because the baseline is both the selection point and the omitted category. That
+manufactures a dip for the treated group at t = -1. There is nothing to fix, and re-basing to
+t = -2 to make the picture look right breaks PT, which held from the original baseline. When
+Y(0) mean-reverts, the same selection rule is the Ashenfelter dip. PT then fails after
+treatment as well as before, and the dip is a real violation (see the Daw-Hatfield discussion
+under Covariates). Argue the random-walk case from the outcome's time-series behavior before
+dismissing a dip as mechanical.
 
 That collides with the HonestDiD mandate, and the resolution here is the skill's own judgment.
 Relative magnitudes bounds post-treatment violations by M-bar times the largest pre-treatment
-violation, so under a documented selection-on-baseline-outcome mechanism the anchor is inflated
+violation, so under a documented selection-on-baseline-outcome mechanism that satisfies the
+martingale condition above the anchor is inflated
 by an artifact of the assignment rule and the skill would otherwise drive you to call a valid
 design fragile. Prefer the smoothness restriction there, or compute the anchor from the
 pre-treatment periods excluding the selection period, and say which you did. The reverse case is
@@ -333,10 +393,12 @@ unaffected), then use:
 
 Conditioning on lagged outcomes changes the identifying assumption from PT to unconfoundedness.
 The two are non-nested; matching on lagged outcomes can create mean-reversion bias when groups
-differ in levels but genuinely trend in parallel (Daw-Hatfield, via Roth et al. 2023). When they
-disagree, the bracketing result bounds the truth: under unconfoundedness with treated-group
-pre-treatment dominance, TWFE underestimates and lagged-outcome adjustment overestimates
-(Arkhangelsky-Imbens 2024). Report both and say which selection story you believe.
+differ in levels but genuinely trend in parallel (Daw and Hatfield 2018, `daw2018matching`).
+When they disagree, the two estimates bracket the truth. With the treated group above the
+controls before treatment, TWFE is too low if unconfoundedness holds, and lagged-outcome
+adjustment is too high if PT holds (Arkhangelsky-Imbens 2024, Section 5.6). Ding and Li (2019,
+`ding2019bracketing`) prove the bracketing nonparametrically and extend it to inverse
+probability weighting. Report both estimates and say which selection story you believe.
 
 ## Triple differences
 
@@ -347,15 +409,21 @@ design; and if it is zero the main DiD was unbiased all along, DDD was never nee
 presenting the placebo DiD as a same-outcome-alternative-group falsification is the stronger
 paper (Miller, Johnson, and Wherry 2021 is the Mixtape's instance).
 
-Estimate it as the saturated OLS three-way interaction or its event-study form with
-group-by-year, unit-by-year, and group-by-unit fixed effects and the triple interaction with
-year dummies (both in details.md), clustered at the level treatment was applied.
-Keep the caveat that DDD is not simply the difference of two DiDs once covariates or staggered
-not-yet-treated comparisons enter (Ortiz-Villavicencio and Sant'Anna, via Baker et al. 2026).
+With common timing and no covariates, estimate it as the saturated OLS three-way interaction or
+its event-study form with group-by-year, unit-by-year, and group-by-unit fixed effects and the
+triple interaction with year dummies (both in details.md), clustered at the level treatment was
+applied. Once covariates or staggered adoption enter, DDD is not simply the difference of two
+DiDs and the saturated OLS is invalid (Ortiz-Villavicencio and Sant'Anna 2025, arXiv
+2505.09942, `ortizvillavicencio2025better`; relayed by Baker et al. 2026). Pooling
+not-yet-treated units in a staggered DDD adds bias too. Use the doubly robust
+`triplediff::ddd()` and `agg_ddd()` there (template section 8c).
 
 ## Functional form and nonlinear outcomes
 
-Parallel trends in logs precludes parallel trends in levels. Choose the transformation on
+Parallel trends generally cannot hold in both logs and levels. Roth and Sant'Anna (2023,
+`roth2023functional`) show PT is insensitive to functional form only under restrictive
+conditions: roughly, treatment as good as randomly assigned, a distribution of Y(0) that is
+stable over time, or a mix of the two. Choose the transformation on
 substantive grounds and own it: "DD identification strategies are inherently
 transformation-dependent" (AAFP 2025), and "the data cannot tell you which holds" (Winkler et
 al. 2026, after Roth-Sant'Anna). State PT on a named scale: additive in E[Y] for levels OLS,
@@ -379,8 +447,9 @@ weights are a separate estimand choice and must be predetermined and tied to the
 
 Default for heavy-tailed nonnegative outcomes when the question is population-total: PPML with a
 log link (`fixest::fepois`, Stata `ppmlhdfe`). It is consistent for any nonnegative Y, count or
-continuous, under a correct conditional mean. Equidispersion matters only for efficiency
-(Wooldridge 1997, Santos Silva-Tenreyro 2006), so pair it with cluster-robust SEs. It handles zeros
+continuous, under a correct conditional mean (Gourieroux, Monfort, and Trognon 1984,
+`gourieroux1984pseudo`). Equidispersion matters only for efficiency (Santos Silva-Tenreyro
+2006), so pair it with cluster-robust SEs. It handles zeros
 natively. Log OLS fails twice. First, zeros: log(1+y) and asinh conclusions are unit-dependent
 (Chen-Roth), and with many zeros the typical-unit estimand is gone, so PPML is the practical choice
 even though it targets population-total. Second, variance shifts: E[log Y] = log E[Y] - Var(log
@@ -449,8 +518,32 @@ counting clusters.
 - Treatments that turn on and off (promotions, price changes): dCDH estimators require
   no-carryover; for advertising and pricing that assumption is usually wrong, so check it and
   prefer the intertemporal extension (`DIDmultiplegtDYN` in R, `did_multiplegt_dyn` in Stata).
+  When past treatments plausibly do not affect the current outcome, the static dCDH estimators
+  are the alternative (`did_multiplegt_stat`, `dechaisemartin2022stayers`). They assume no
+  dynamic effects: the outcome depends only on the current treatment. The command has no lag
+  argument; to allow effects up to k lags, re-estimate on units whose treatment did not change
+  in the k prior periods, which shrinks the sample. The price of `_dyn` instead is parallel
+  trends over a longer horizon. R: DIDmultiplegtSTAT 1.0.0, from GitHub only (not on CRAN).
 - Continuous treatment intensity: ATT(d|d) is identified under standard PT, but causal-response
-  parameters need strong PT across doses (Callaway, Goodman-Bacon, Sant'Anna).
+  parameters need strong PT across doses (Callaway, Goodman-Bacon, Sant'Anna). With stayers
+  (units whose treatment does not change) and no dynamic effects, the dCDH average-slope
+  estimators (AOSS and WAOSS in `did_multiplegt_stat`) apply. With no stayers, use did_had or
+  de Chaisemartin, D'Haultfoeuille, and Vazquez-Bare (2024, `dechaisemartin2024nostayers`).
+- Heterogeneous adoption design: every unit is untreated in the first period, all treated units
+  start on one date, and the dose differs across units (a same-day price change of different
+  sizes by store, an ad-weight change by market). With never-treated units, the dCDH guide uses
+  2SLS of the outcome change on the dose, instrumented by an indicator for a positive dose.
+  Without them, use did_had (de Chaisemartin, Ciccia, D'Haultfoeuille, and Knau 2026,
+  `dechaisemartin2026nountreated`). It relies on quasi-untreated units, whose dose is close to
+  zero, and tests for their presence. Its `yatchew` option tests whether the mean outcome change
+  is linear in the dose. With untreated or quasi-untreated units and under parallel trends, OLS
+  of the outcome change on the dose is unbiased for the WAS if and only if that mean is linear,
+  so a rejection rules TWFE on the dose out. R: DIDHAD 2.0.0 on CRAN (the name is
+  case-sensitive). With no quasi-untreated units, the design falls under refusal item 2. The
+  guide's least-treated comparison needs homogeneous effects across doses, which this skill
+  does not accept as a default.
+- Several treatments at once: details.md, section "Beyond the absorbing binary treatment"
+  (`dechaisemartin2023several`).
 - Exposure designs (baseline exposure share times a national change): the linear-interaction
   coefficient is an average marginal effect, roughly kappa + 2 phi E[M], not E[tau_s]; add the
   squared-exposure interaction when heterogeneity is plausible and report both (AAFP 2025).
@@ -533,18 +626,21 @@ pre-trend; a rejection does not prove the main result spurious, it revives a riv
 you now have to answer. Mechanism is the third item: say why the effect happened and show
 something consistent with it.
 
-Falsifications and event studies answer different questions, and the Mixtape (ch. 9) ranks
-falsifications higher for judging parallel trends. The event study plus HonestDiD bounds how
+Falsifications and event studies answer different questions. The Mixtape (ch. 9, section 9.6)
+calls both suggestive evidence and ranks neither higher; section 9.8 adds only that
+falsifications *"might be more valuable"* when selection on baseline Y(0) breaks the pre-trends.
+The event study plus HonestDiD bounds how
 large a PT violation the conclusion survives; a falsification tests whether one named rival
 explanation makes a prediction that fails. Run both.
 
 ## R implementation
 
 The complete runnable pipeline is template.R: estimation, both HonestDiD
-restrictions with the official adapter included verbatim, pretest power, TWFE and Sun-Abraham
-cross-checks, divergence diagnostics, imputation, the efficient random-timing estimator, and
-balance. Every call signature in it was verified against the package source on 2026-07-28
-(versions pinned in the script). The core, with the two settings that are easy to get wrong:
+restrictions with the official adapter's extraction written out inline, pretest power, TWFE
+and Sun-Abraham cross-checks, divergence diagnostics, imputation, the efficient random-timing
+estimator, dCDH on-off treatments, doubly robust triple differences, and balance. Call
+signatures were verified against the package source on 2026-07-28, and the template ran end
+to end on simulated data on 2026-11-20 (the header records the versions). The core, with the two settings that are easy to get wrong:
 
 ```r
 library(did)
@@ -554,7 +650,7 @@ atts <- att_gt(yname = "y", tname = "period", idname = "unit",
                control_group = "notyettreated",  # states the PT variant you impose
                est_method = "dr", clustervars = "cluster",
                base_period = "universal",        # long differences, not short gaps (Roth 2026);
-                                                 # the honest_did chain also requires it
+                                                 # the HonestDiD block also requires it
                data = df)
 es <- aggte(atts, type = "dynamic", min_e = -15, max_e = 15, cband = TRUE)
 ```
@@ -602,8 +698,9 @@ template.
 Adapt, keeping the first-person limitation at the point of the choice:
 
 > Treatment is staggered and effects are plausibly heterogeneous, so static and dynamic two-way
-> fixed effects estimands can place negative weights on some group-time effects (Roth,
-> Sant'Anna, Bilinski, and Poe 2023; Goodman-Bacon 2021). Following the forward-engineering
+> fixed effects estimands can place negative weights on some group-time effects (de
+> Chaisemartin and D'Haultfoeuille 2020; Sun and Abraham 2021 for the dynamic case; Roth,
+> Sant'Anna, Bilinski, and Poe 2023). Following the forward-engineering
 > approach of Baker, Callaway, Cunningham, Goodman-Bacon, and Sant'Anna (2026), I define the
 > target as [unit/person-weighted] group-time ATTs and their event-study aggregation on the
 > [level / log-mean / mean-log] scale, which is the [level / population-total proportional /
@@ -619,7 +716,9 @@ Adapt, keeping the first-person limitation at the point of the choice:
 > survives violations up to M-bar = [breakdown]. A limitation of this design is [the specific
 > PT variant imposed / the few treated clusters / the transformation choice], which costs
 > [what it costs]; I address it by [sensitivity/fallback]. Standard errors are clustered at the
-> [level], the level at which treatment is independently assigned (Roth et al. 2023).
+> [level], the level at which treatment is independently assigned (Abadie, Athey, Imbens, and
+> Wooldridge 2023), with G = [n] clusters, [G1] of them treated, and cluster sizes from [min] to
+> [max] (median [m]).
 
 Every claim in the paragraph must trace to a canon entry; canon.md maps claims to
 papers and BibTeX keys in the shared ../causal-design/references.bib. Verify any primary
@@ -628,8 +727,8 @@ paper cited beyond the canon with bibliography-audit before submission.
 ## Handoffs
 
 - causal-design: design triage before this skill; shared inference material.
-- synthetic-control: few treated units, long pre-period, selection on lagged outcomes, failed
-  pretests ("sidesteps collinearity concerns while allowing for divergent nonlinear trends",
+- synthetic-control: one treated unit, or few treated units with failed pretests, long
+  pre-period, selection on lagged outcomes ("sidesteps collinearity concerns while allowing for divergent nonlinear trends",
   AAFP citing Abadie 2021). Synthetic DiD is that skill's bridge topic, not this one's. A
   levels SDID inherits the baseline-gap sensitivity of levels DiD (Winkler et al. 2026), so the
   scale question travels with the handoff.

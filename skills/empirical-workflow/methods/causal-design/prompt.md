@@ -51,7 +51,9 @@ scaffolds, not a required paper outline or a list to copy into the manuscript.
    case, question 3, not this branch; the observables branch needs probabilistic
    assignment, since a deterministic rule makes every propensity 0 or 1 and leaves no
    overlap to estimate on. Yes: the selection-on-observables branch below, owned by this
-   skill.
+   skill. A panel with pre-periods and an adoption date goes to did first, and the
+   selection-on-observables estimate is the second column of the bracketing pair (did's
+   Covariates section, the bracketing result).
 3. If unconfoundedness is not plausible, look for structure in assignment:
    - An incentive or cost shifter moves treatment with no direct path to the outcome: iv.
      It identifies the LATE for compliers only; the ATE needs substantially stronger
@@ -60,13 +62,19 @@ scaffolds, not a required paper outline or a list to copy into the manuscript.
    - Cases are routed to decision-makers who differ in strictness (judges, patent examiners,
      assessors, loan officers, reviewers) and the routing is as good as random within a
      stratum: iv, which owns the leniency design. The decision-maker identity is the
-     instrument, 2SLS on it is biased, and the estimator is UJIVE.
+     instrument, and the estimator is UJIVE. 2SLS on the judge dummies is biased toward OLS
+     when the dummies are many relative to the sample (Kolesar 2013; iv owns the detail).
    - Treatment switches at a threshold on a running variable: rdd (fuzzy RD is IV at the
      cutoff).
    - Treatment switches on over time for some units with untreated comparisons: the panel
      branch below, routed by data shape between did and synthetic-control.
-   - Treatment switches on and off within unit, with no untreated comparisons and no
-     adoption date: plain panel fixed effects, the section below.
+   - A binary treatment switches on and off within unit (promotions, a price cut on or off).
+     Plain FE (the section below) applies only when all units switch together, so no period
+     has both treated and untreated units. Otherwise: did, which owns the intertemporal dCDH
+     estimator for non-absorbing treatments (section "Beyond the absorbing binary
+     treatment"; de Chaisemartin and D'Haultfoeuille 2026, `dechaisemartin2026intertemporal`).
+   - A continuous treatment intensity with no clean off state, no untreated comparisons, and
+     no adoption date: plain panel fixed effects, the section below.
    - No structure at all: bounds and sensitivity analysis (the ladder below), or advise
      against the causal claim. Estimate under the best defensible conditioning anyway and
      report how much calibrated confounding overturns it, or report Manski bounds alone;
@@ -92,8 +100,10 @@ taxonomy (data type, frame shape, assignment mechanism; did skill):
 
 - Many treated units, parallel trends plausible (only its pretreatment shadow is testable;
   did owns the statement of which variant is imposed): did. Same-time adoption: TWFE is
-  fine; staggered: Callaway-Sant'Anna, Sun-Abraham, or stacked regression (whose implicit
-  weights carry a caveat in did), and justify the clean controls (AMA).
+  fine for the static ATT without covariates; dynamic effects take the event-study form and
+  covariates take did's adjusted estimators. Staggered: Callaway-Sant'Anna, Sun-Abraham, or
+  stacked regression (whose implicit weights carry a caveat in did; Wing, Freedman, and
+  Hollingsworth 2024, `wing2024stacked`), and justify the clean controls (AMA).
 - One or few treated aggregate units, long pre-period: synthetic-control (few treated
   CLUSTERS of micro units with plausible parallel trends stay in did on its few-clusters
   map). The AMA gate, both parts: plot treated vs fitted counterfactual and verify
@@ -102,18 +112,20 @@ taxonomy (data type, frame shape, assignment mechanism; did skill):
   strict exogeneity and backfires under selection on recent shocks, and
   synthetic-control's fuller feasibility gate (pre-fit quality, T0 length, overfitting
   screens) controls the final verdict.
-- The routing result between them: under selection on lagged outcomes with autocorrelated
-  errors, DiD is inconsistent while SC is consistent (Arkhangelsky-Hirshberg, via the
-  panel survey, Arkhangelsky and Imbens 2024). The DiD-to-SC-to-SDID decision path lives
+- The routing result between them: in a two-way model where assignment depends on both the
+  permanent and the time-varying parts of past outcomes, DiD is inconsistent while SC is
+  consistent and asymptotically normal once the pre-period is long (Arkhangelsky and
+  Hirshberg 2023, `arkhangelsky2023large`, Section 1). The DiD-to-SC-to-SDID decision path lives
   in did and synthetic-control.
 - Data-shape fan-out when neither default fits (estimator details in synthetic-control's
   extensions map): treated outcome outside the donor convex hull: augmented DiD (Li and
   Van den Bulte 2023); outcome in range but too few pre-periods for SC: forward DiD (Li
   2024); control units far fewer than pre-periods: HCW OLS (Hsiao, Ching, and Wan 2012);
   many treated units or short panels: generalized synthetic control / factor models (Xu
-  2017) or matrix completion (Athey et al. 2021), with the warning that the gsynth
-  parametric bootstrap yields biased CIs, subsampling or the Li-Sonnier corrections
-  instead (Li and Sonnier 2023, via AMA); unit AND time reweighting wanted: synthetic DiD;
+  2017) or matrix completion (Athey et al. 2021). The gsynth parametric bootstrap gives
+  biased coverage when treated and control error variances differ (Li and Sonnier 2023).
+  Use fect's nonparametric bootstrap or jackknife `vartype`, or hand-code the Li-Sonnier
+  correction (synthetic-control's details.md); unit AND time reweighting wanted: synthetic DiD;
   the inference-procedure-by-data-shape rules live in synthetic-control.
 
 ## Plain panel fixed effects: no comparison group, no adoption date
@@ -143,14 +155,20 @@ constant-effects scope it assumes, and the estimators that stay out).
 ```r
 library(fixest)                     # panel: one row per unit-period, unit = the panel id
 ## Within-variation check first: units with no variation in d contribute nothing to the
-## within estimate and every FE routine drops them silently (singletons return NA here).
-nv <- tapply(panel$d, panel$unit, function(z) var(z, na.rm = TRUE))
+## within estimate of delta. fixest keeps them in the sample, the FE count, and the R2
+## without a message, so count them here (singletons return NA).
+nv <- tapply(panel$d, panel$unit, var, na.rm = TRUE)
 c(no_within_variation = sum(is.na(nv) | nv == 0), units = length(nv))
-pols   <- feols(y ~ d, data = panel, cluster = ~unit)   # u_i left in the composite error
+## cluster = ~unit only when the design justifies it: panel units are the sampled clusters
+## or treatment was assigned by unit (abadie2023clustering). Within-unit correlation of the
+## errors alone is not a reason; drop the argument otherwise.
+## Pooled OLS: y_it on d_it, u_i left in the composite error; clustered by unit.
+pols   <- feols(y ~ d, data = panel, cluster = ~unit)
+## Within: y_it on d_it with unit fixed effects; clustered by unit.
 within <- feols(y ~ d | unit, data = panel, cluster = ~unit)
 etable(pols, within)                # side by side: the gap is the unit effects at work, and
                                     # no time-invariant covariate enters the within column.
-## Stata FE standard errors instead (argument-name trap in details.md):
+## Stata FE standard errors instead (argument-name and default traps in details.md):
 # estimatr::lm_robust(y ~ d, data = panel, fixed_effects = ~unit, clusters = unit,
 #                     se_type = "stata")
 ```
@@ -160,18 +178,26 @@ etable(pols, within)                # side by side: the gap is the unit effects 
 - Overlap before estimation, always: estimate the propensity score and look at its
   distribution by arm. Violations move the ESTIMAND, not just the estimator: trim with the
   variance-minimizing rule of Crump et al. (2009) (the 0.1/0.9 rule of thumb is its common
-  approximation) and report the retained population, or switch to overlap weights
+  approximation) and report the retained population. Trimming breaks double robustness: the
+  trimmed estimator is consistent only if the outcome model is correct (Ma, Sant'Anna, Sasaki,
+  and Ura, arXiv 2304.08974). When you do not trust the outcome model, switch to overlap weights
   e(x)(1-e(x)) (Li, Morgan, and Zaslavsky 2018), which target the population that could
   plausibly receive either treatment.
-- Estimator default: doubly robust (AIPW; Bang and Robins 2005), "the most attractive" under
-  unconfoundedness with many covariates (Imbens): consistent if either the outcome model
-  or the propensity model is consistent, tolerates ML-rate nuisance estimation. In
-  practice: grf's causal forest with its built-in AIPW average effect, or double ML
-  (Chernozhukov et al. 2018) when you want explicit nuisance control. Plain regression or
-  matching are acceptable in low dimensions, with two caveats: fixed-number-of-matches
-  matching is never fully efficient and its bias does not vanish with many covariates
-  (Imbens), and marketing has moved off propensity score matching for its sensitivity to
-  parametric assumptions (AMA).
+- Estimator default: doubly robust (AIPW, from Robins, Rotnitzky, and Zhao 1994,
+  `robins1994estimation`; Bang and Robins 2005 named the double-robustness property). Imbens
+  (2024, sec. 4.1.4) calls the estimators that combine a propensity-score estimate with an
+  outcome-model estimate "the most attractive". AIPW is consistent if either the outcome
+  model or the propensity model is consistent. ML nuisance estimates are allowed with
+  cross-fitting when the product of the two nuisance error rates is o(n^-1/2); rates of
+  n^-1/4 each suffice (Chernozhukov et al. 2018). grf's AIPW cross-fits internally through
+  out-of-bag predictions; a hand-rolled AIPW needs explicit sample splitting. In practice:
+  grf's causal forest with its built-in AIPW average effect, or double ML when you want
+  explicit nuisance control. Plain regression or matching are acceptable in low dimensions,
+  with two caveats. Fixed-number-of-matches matching is never fully efficient. With two or
+  more continuous covariates, its bias does not vanish at the root-N rate, so it is not
+  negligible against the standard error (Abadie and Imbens 2006, `abadie2006large`).
+  Marketing has moved off propensity score matching for its sensitivity to parametric
+  assumptions (AMA).
 - Weight by the ESTIMATED propensity score even when the true one is known; the true score
   is inefficient (Hirano, Imbens, and Ridder 2003).
 - Heterogeneity has two different goals: describing CATEs (causal forest, Wager and Athey
@@ -182,18 +208,33 @@ etable(pols, within)                # side by side: the gap is the unit effects 
 - Sensitivity analysis is mandatory, because unconfoundedness is untestable. The graded
   ladder (details in details.md): Manski bounds (assumption-free, honest,
   usually uninformative); calibrated confounder models (Rosenbaum and Rubin 1983, Imbens
-  2003, with Oster 2019 and Cinelli-Hazlett 2020 as the modern reporting standards;
-  sensemakr implements Cinelli-Hazlett); Rosenbaum design sensitivity (Rosenbaum 2002). An
-  estimate that flips under mild confounding indicts the design, not the estimator.
+  2003, with Cinelli-Hazlett 2020 as the modern reporting standard; sensemakr implements it
+  on a linear model); Rosenbaum sensitivity bounds (Rosenbaum 2002, ch. 4). The doubly
+  robust estimate itself takes the omitted-variable bounds of Chernozhukov et al. (2026,
+  "Long Story Short", `chernozhukov2026long`). Oster's (2019) delta is not a reporting
+  standard here. Masten and Poirier (2026, `masten2026effect`) show that omitted variables
+  can flip a coefficient's sign far more easily than drive it to zero, so a large delta can
+  coexist with a much smaller sign-reversing value. The delta also assumes the omitted
+  variables are uncorrelated with the included controls, which Diegert, Masten, and Poirier
+  (2022, `diegert2022assessing`) drop. When a coauthor or referee asks for the delta, report
+  it beside the Cinelli-Hazlett values and state these limits. An estimate that flips under
+  mild confounding indicts the design, not the estimator.
 
 ## Rules shared across every design
 
 - Estimand first, with the subpopulation named: complier, ATT, or overlap population.
 - Cluster where treatment was assigned or the sample was drawn, and say which of the two.
 - Multiplicity staged by cost: FDR to screen, resampling FWER to confirm, gatekeeping by stage.
-- Interference routes to field-experiment by structure: clustered, network, or marketplace.
-- Surrogate index for long-run outcomes, valid only if every causal path runs through it.
-- Text-role warnings at handoff (Feder). Machine-coded variables get PPI first.
+- Interference in prospective designs routes to field-experiment by structure: clustered,
+  network, or marketplace. Observational fixes live in did and synthetic-control.
+  Observational interference outside a panel design (network spillovers in platform data,
+  where nobody assigned treatment) has no route in this family.
+- Surrogate index for long-run outcomes, valid only under three assumptions: unconfoundedness
+  in the experiment, surrogacy (every causal path runs through the surrogates), and
+  comparability of the experimental and observational samples.
+- Text-role warnings at handoff (Feder). A machine-coded variable gets its correction first:
+  PPI for a predicted outcome, DSL or Battaglia et al. 2025 for a predicted treatment or
+  covariate.
 - Mediation has no route here. Sequential ignorability is a regime no skill carries.
 
 Full argument: shared-rules.md.
@@ -214,10 +255,12 @@ the owning skill's template.
 > points to [estimator], identifying [estimand] for [subpopulation]. [Observables branch:]
 > We condition on [pretreatment covariates], none causally affected by treatment or
 > outcome; overlap is [assessed how, trimmed how, moving the estimand to whom]; estimation
-> is doubly robust [implementation]; and we report [Cinelli-Hazlett robustness values /
-> Oster's delta] against a confounder as strong as [benchmark covariate]. [Panel branch:]
+> is doubly robust [implementation]; and we report [Cinelli-Hazlett robustness values,
+> computed on a linear proxy of the doubly robust specification / omitted-variable bounds on
+> the doubly robust estimate (Chernozhukov et al. 2026)] against a confounder as strong as
+> [benchmark covariate]. [Panel branch:]
 > Given [T treated units, K pre-periods], we use [method] per the data-shape criteria in
-> Li, Luo, and Pattabhiramaiah (2024). A limitation I accept: [the identifying assumption
+> Li, Luo, and Pattabhiramaiah (2024). A limitation we accept: [the identifying assumption
 > this design rests on], stated where the choice is made, with its price named.
 
 Every claim traces to canon.md; keys live in references.bib.
@@ -236,8 +279,9 @@ Every claim traces to canon.md; keys live in references.bib.
 - iv: instruments, shift-share, formula instruments, leniency and examiner designs;
   weak-instrument inference.
 - Any text, image, audio, or video role in the graph carries a measurement design of its own:
-  a prediction-powered correction for machine-coded variables, an internal-state adjustment
-  where the confounder is latent, and the split-sample rule throughout.
+  a prediction-powered correction for a machine-coded outcome, DSL or Battaglia et al. 2025 for
+  a machine-coded treatment or covariate, an internal-state adjustment where the confounder is
+  latent, and the split-sample rule throughout.
 - Unknown-concept discovery and model-internals measurement are instruments, and their
   validity is argued before they enter a design.
 - Activation steering for stimuli and model-respondents (instrument choice, strength

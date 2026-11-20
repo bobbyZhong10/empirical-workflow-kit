@@ -26,21 +26,22 @@ minimized at OLS, so sigma-hat is smallest when the 2SLS estimate lands near OLS
 covariance between the instrument and the structural error simultaneously inflates the apparent
 first stage and pulls the estimate toward OLS. Together they make the 2SLS standard error
 artificially small near OLS and large far from it (rank correlation of estimate and SE of
--0.92 at population F 29.4, rho 0.8). Consequences: one-sided t size is severely distorted at
+-0.92 at population F 73.75, rho 0.8). Consequences: one-sided t size is severely distorted at
 any realistic strength (100 percent of null rejections land on the OLS-bias side at F = 10);
 power against effects opposite the OLS bias is near zero (0.2 percent for a true beta of -0.3
 at F = 2.3); with publication bias, the t-test manufactures a spurious literature-wide
-consensus in the OLS direction. AR largely removes the asymmetry and is UMPU just-identified
-(Moreira 2009), keeping optimality under heteroskedasticity and autocorrelation
-(Moreira-Moreira 2019).
+consensus in the OLS direction. AR largely removes the asymmetry. Just-identified, it is UMPU
+under homoskedastic normal errors (Moreira 2009). Moreira and Moreira (2019) are cited for
+optimality under heteroskedasticity and autocorrelation; that claim has not been re-read here.
 
 ## Prior-on-rho calibration (how strong must the instrument be?)
 
 For any hypothesized beta_p, the implied rho is the correlation between the residuals of
 (y - x beta_p on z) and the first stage; beta_p = 0 gives the reduced-form residual correlation
-as the upper bound under suspected positive selection. With a uniform prior on rho over the
-plausible range, 2SLS beats OLS in distance to truth only 26 percent of the time at population
-F 2.3, 47 percent at 10, 65 percent at 29.44. Severe suspected endogeneity relaxes the F-50
+as the upper bound under suspected positive selection. With a uniform prior on rho in
+[0, 0.45], 2SLS beats OLS in distance to truth only 26 percent of the time at population F 2.3,
+47 percent at 10, 65 percent at 29.44 (Keane and Neal 2024, Table 5). The figures depend on
+that prior. Severe suspected endogeneity relaxes the F-50
 demand, but only when the severity is credible ex ante, from theory or the institutional
 setting, never from the observed OLS-IV gap alone. When invoked, report the ladder position,
 the rho argument, and AR/CLR intervals anyway; those remain valid at any instrument strength.
@@ -54,8 +55,9 @@ live.
 | Just-identified | 2SLS (= IV ratio = ILS) | AR (reduced-form robust t); interval by inversion |
 | Overidentified, homoskedastic | LIML | CLR (Moreira 2003) |
 | Overidentified, heteroskedastic/clustered | CUE (LIML + robust VCE as fallback) | Kleibergen 2005 GMM CLR |
-| Many instruments | LIML (Bekker-consistent), JIVE, HFUL, bias-corrected TSLS | CLR; Hansen J alongside CUE |
-| Many weak + severe endogeneity | Fuller, Andrews-Armstrong unbiased | same |
+| Many instruments | LIML (Bekker-consistent under homoskedasticity only; inconsistent with many instruments under heteroskedasticity), HFUL (Hausman et al. 2012, the heteroskedasticity-robust fix), JIVE, bias-corrected TSLS | jackknife AR (Mikusheva-Sun 2022) or jackknife LM (Matsushita-Otsu 2024); Yap 2025 under heterogeneous effects. CLR's critical values are derived for a fixed instrument count and are not the many-instrument default |
+| Many weak + severe endogeneity | Fuller | same |
+| Just-identified, first-stage sign known | Andrews-Armstrong 2017 unbiased estimator | AR |
 
 Never attach CLR p-values to a 2SLS estimate; never screen on t before AR. TSLS and LIML are
 identical just-identified and diverge exactly when instruments are weak or many, so their gap
@@ -117,21 +119,22 @@ zero selection on gains, emptiness rejects that behavioral hypothesis.
 
 ## The fish-market numbers (price endogeneity in two lines)
 
-OLS of log quantity on log price in the Fulton whiting data: -0.54 (0.18), a variance-weighted
-mix of supply and demand slopes with ambiguous sign. Stormy-weather supply-shifter IV: demand
-elasticity -1.08 (0.46); TSLS with the trivalued instrument -1.014 (0.384), LIML -1.016
-(0.384). OLS understates the demand elasticity by half. A supply shifter identifies demand and
-a demand shifter identifies supply; without one side's shifter, that side stays unidentified.
+Imbens (2014) reports these numbers on Graddy's Fulton whiting data. OLS of log quantity on log
+price: -0.54 (0.18), a variance-weighted mix of supply and demand slopes with ambiguous sign.
+Stormy-weather supply-shifter IV: demand elasticity -1.08 (0.46); TSLS with the trivalued
+instrument -1.014 (0.384), LIML -1.016 (0.384). OLS understates the demand elasticity by half.
+A supply shifter identifies demand and a demand shifter identifies supply; without one side's
+shifter, that side stays unidentified.
 
 What the number is. The IV elasticity belongs to the compliers whose purchases the instrument
 moved, so a storm-instrumented elasticity describes buyers who responded to storm-driven price
 increases (Angrist, Graddy, and Imbens 2000). It need not be the elasticity a firm faces when it
-sets price itself, because when the firm lowers its price it will not do so using storms. The
-Mixtape (Cunningham, Causal Inference: The Remix, ch. 7) runs the same data with a binary Stormy
-instrument and day-of-week dummies and reports 2SLS -1.119 (0.431) against OLS -0.563 (0.152) at
-N = 111, so the two-line demonstration above is robust to the specification. Hand a pricing team
-that number only with the complier population named, and take a planned price change to the PRTE
-ladder instead.
+sets price itself. Cunningham (Remix, ch. 7) makes the point that a firm lowering its price will
+not do so using storms. The same chapter runs the data with a binary Stormy instrument and
+day-of-week dummies and reports 2SLS -1.119 (0.431) against OLS -0.563 (0.152) at N = 111, so
+the two-line demonstration above is robust to the specification. Hand a pricing team that number
+only with the complier population named, and take a planned price change to the PRTE ladder
+instead.
 
 ## Leniency designs: the trace algebra and the worked numbers (GHK 2026)
 
@@ -273,7 +276,7 @@ with the lesson each canonical case carries.
 | Design | Canonical case | What it teaches |
 |---|---|---|
 | Randomized encouragement with noncompliance | Oregon Medicaid lottery (Finkelstein et al. 2012; Baicker et al. 2013) | lottery IV under voluntary take-up, with the ITT and the LATE reported side by side across financial, utilization, and health outcomes; winning the lottery raised Medicaid enrollment by about 26 points |
-| Leniency routing | Philadelphia bail magistrates (Stevenson 2018) | the design end to end at 331,971 cases and eight judges, where OLS finds nothing (-0.001) and IV finds 15 to 21 percent on guilty pleas, so the estimator choice carries the paper |
+| Leniency routing | Philadelphia bail magistrates (Stevenson 2018) | the design end to end, where OLS finds nothing and IV carries the paper; in Cunningham's replication of the data (Remix, ch. 7, Table 7.12), 331,971 cases and eight judges, OLS -0.001 with time controls (0.029 with defendant controls) and IV 15 to 21 percent on guilty pleas. Stevenson's own headline is a 13 percent rise in conviction |
 | Shift-share exposure | Bartik 1991; Autor-Dorn-Hanson 2013 | shares and shifts are two different identification claims, each with its own estimator, balance test, and disqualifier |
 | Formula or network exposure | Borusyak-Hull 2023, China high-speed rail | a formula-built instrument inherits endogeneity from its nonrandom exposure weights: 0.23 collapses to 0.08 after recentering |
 | Cost shifter for price | Wright 1928; Graddy's Fulton fish market (Graddy 2006) | simultaneity: observed price-quantity pairs are equilibria, a supply shifter identifies demand, and the elasticity recovered belongs to the instrument's compliers |
@@ -317,16 +320,17 @@ with no package ahead of the version recorded here, so the traps below stand as 
 | ShiftShareSE | 1.1.0 (CRAN, 2022-04-24, Kolesar) | reg_ss / ivreg_ss with method = "akm" / "akm0" (AKM0 = null-imposed, better small-K coverage); sector_cvar clusters shocks | X is the aggregated shift-share vector, shares go in W, the instrument never appears in the formula; the akm0 "se" is a normalized CI length, never a t-stat input |
 | ssaggregate | GitHub kylebutts/ssaggregate (0.0.0.9000, HEAD 22df939 dated 2025-11-02) | BHJ shock-level aggregation for the equivalent shift-level regression and the exposure-robust F | dev version, no CRAN release or visible tests; n/s/l/t are strings while vars/controls are formulas; template keeps a hand-coded fallback |
 | bpbounds | 0.1.8 (CRAN, 2026-07-13) | Balke-Pearl inequality checks and ACE bounds (binary Y, X; Z with 2-3 categories) | xtabs order is positional treatment-outcome-instrument with margin = 3 on the instrument |
-| ManyIV | GitHub kolesarm/ManyIV (0.0.2.9000, HEAD 0b82852 dated 2025-06-17; source read and run 2026-08-04) | the leniency-design workhorse and the package `goldsmithpinkham2026leniency` uses for its own checklist: `ujive(formula, data, subset, na.action, tol = 1e-8, dropleverage = TRUE)` with formula `y ~ d + controls \| instruments`, returning class `IVResults` whose `$estimate` is a data frame with rows ols / tsls / ujive / "old ujive" / ijive1 / jive1 and columns `estimate`, `se_text` (textbook robust), `se_hte` (heteroskedasticity- and treatment-effect-heterogeneity-robust, the column the paper's tables report, and it absorbs the Bekker many-instrument term), plus `$IVData$F` (homoskedastic first-stage F), `$IVData$k` (instruments after collinear drops), `$IVData$l` (controls), `$IVData$n`, `$drop_obs`. Also `IVreg(..., inference = "standard"/"md")` for Kolesár 2018 minimum-distance many-instrument SEs (JoE 204(1):86-100, distinct from Kolesár-Rothe 2018 on discrete running variables in the rdd skill) and `IVoverid()` for Sargan + modified Cragg-Donald | the endogenous variable must be the FIRST right-hand term (put it second and another regressor is silently treated as endogenous, verified by running both orders); NO cluster argument, so the leave-own-cluster-out UJIVE that clustered assignment requires has to be hand-coded; no null-imposed SE, so the Yap (2025) weak-IV test is hand-coded too; `dropleverage = TRUE` silently drops leverage-one and singleton-dummy rows, `FALSE` returns NaN for UJIVE with a warning; no weights argument; rough dev API (man pages still carry TODOs); for single-endogenous LIML/Fuller use ivmodel |
+| ManyIV | GitHub kolesarm/ManyIV (0.0.2.9000, HEAD 0b82852 dated 2025-06-17; source read and run 2026-08-04) | the leniency-design workhorse and the package `goldsmithpinkham2026leniency` uses for its own checklist: `ujive(formula, data, subset, na.action, tol = 1e-8, dropleverage = TRUE)` with formula `y ~ d + controls \| instruments`, returning class `IVResults` whose `$estimate` is a data frame with rows ols / tsls / ujive / "old ujive" / ijive1 / jive1 and columns `estimate`, `se_text` (textbook robust), `se_hte` (heteroskedasticity- and treatment-effect-heterogeneity-robust, the column the paper's tables report, and it absorbs the Bekker many-instrument term), plus `$IVData$F` (homoskedastic first-stage F), `$IVData$k` (instruments after collinear drops), `$IVData$l` (controls), `$IVData$n`, `$drop_obs`. Also `IVreg(..., inference = "standard"/"md")` for Kolesár 2018 minimum-distance many-instrument SEs (JoE 204(1):86-100, distinct from Kolesár-Rothe 2018 on discrete running variables in the rdd skill) and `IVoverid()` for Sargan + modified Cragg-Donald | the endogenous variable must be the FIRST right-hand term (put it second and another regressor is silently treated as endogenous, verified by running both orders); NO cluster argument, so the leave-own-cluster-out UJIVE that clustered assignment requires has to be hand-coded; `IVoverid()` takes the fitted `IVreg` object, not a formula; no null-imposed SE, so the Yap (2025) weak-IV test is hand-coded too; `dropleverage = TRUE` silently drops leverage-one and singleton-dummy rows, `FALSE` returns NaN for UJIVE with a warning; no weights argument; rough dev API (man pages still carry TODOs); for single-endogenous LIML/Fuller use ivmodel |
 | AER | 1.2-17 (CRAN, 2026-07-11) | legacy ivreg (two-part formula only), kept for compatibility notes | superseded by the ivreg package |
 | lfe | 3.1.1 (CRAN, 2025-02-11) | `felm(y ~ x \| fe \| (d ~ z))`, the IV route in the Mixtape's bail code | superseded by fixest, which is faster, is maintained, and gives the first stage and fitstat keywords the template uses |
 | SteinIV | 0.1-1 (CRAN, 2016-01-26) | `jive.est(y, X, Z)`, the JIVE the Mixtape runs on the Stevenson data | JIVE only, with no UJIVE and no heterogeneity-robust SE; superseded by ManyIV, which returns OLS, 2SLS, UJIVE, IJIVE, and JIVE from one call. Unchanged on CRAN since 2016 |
-| ivmte | 1.4.0 (CRAN, 2021-09-17; GitHub jkcshea/ivmte slightly ahead, last commit 2024-08-27) | MST bounds and extrapolation, single entry point ivmte(): target 'ate'/'att'/'atu'/'late'/'genlate' with genlate.lb/.ub the u-interval (the alpha dial) or custom target.weight0/1; MTR space via m0/m1 formulas with uSpline(degree, knots, intercept); ivlike list of regression formulas as the estimands; shape flags m0/m1/mte .lb/.ub/.inc/.dec enforced on the audit grid (initgrid.nx/.nu, audit.nx/.nu); bootstraps for inference; cite `shea2023ivmte` | needs one of gurobi/cplexapi/rmosek/lpsolveapi; the only fully free solver (lpSolveAPI) is roughly an order of magnitude slower and cannot run the regression-based direct criterion (QCQP, Gurobi or MOSEK only), so with it always supply ivlike moments; point = TRUE forces GMM and silently ignores every shape constraint; the unobservable in m0/m1 must match uname (default u); m0/m1 bounds default to the observed outcome range, which is the bounded-outcome assumption |
+| ivmte | 1.4.0 (CRAN, 2021-09-17; GitHub jkcshea/ivmte slightly ahead, last commit 2024-08-27) | MST bounds and extrapolation, single entry point ivmte(): target 'ate'/'att'/'atu'/'late'/'genlate' with genlate.lb/.ub the u-interval (the alpha dial) or custom target.weight0/1; MTR space via m0/m1 formulas with uSpline(degree, knots, intercept); ivlike list of regression formulas as the estimands; shape flags m0/m1/mte .lb/.ub/.inc/.dec enforced on the audit grid (initgrid.nx/.nu, audit.nx/.nu); bootstraps for inference; cite `shea2023ivmte` | needs one of gurobi/rmosek/lpsolveapi (cplexAPI was archived from CRAN on 2021-11-05, checked 2026-11-20); lpSolveAPI is the free CRAN solver, but it is roughly an order of magnitude slower and cannot run the regression-based direct criterion (QCQP, Gurobi or MOSEK only), so with it always supply ivlike moments and confirm headline bounds with Gurobi or MOSEK; ivmte re-evaluates its call outside the caller's frame, so `min(df$y)` in an argument hits stats::df and a wrapper function's own arguments are not found (pass precomputed scalars through do.call, as the template does); point = TRUE forces GMM and silently ignores every shape constraint; the unobservable in m0/m1 must match uname (default u); m0/m1 bounds default to the observed outcome range, which is the bounded-outcome assumption |
 
-R has no reliable CUE implementation; for the overidentified heteroskedastic case the canon's
-CUE + CLR recipe runs in Stata (ivreg2 with cue, then weakiv), with LIML(heteroSE = TRUE) as
-the R fallback. Rotemberg weights: reference implementation at github.com/paulgp/bartik-weight
-(Stata and R code, not a CRAN package); the template hand-codes the just-identified GPSS
+gmm::gmm(type = "cue") implements CUE in R (gmm 1.9-1, run on simulated data 2026-11-20); it
+has not been validated here under clustering, so for the overidentified heteroskedastic case
+pair it with LIML(heteroSE = TRUE) and report the Stata route for the canon's CUE + CLR recipe
+(ivreg2 with cue, then weakiv) when it matters. Rotemberg weights: reference implementation at
+github.com/paulgp/bartik-weight (Stata and R code, not a CRAN package); the template hand-codes the just-identified GPSS
 decomposition and labels it as our implementation.
 
 Stata mirror (the Keane-Neal workflow is Stata-first): ivregress 2sls/liml, ivreg2 (cue, J),

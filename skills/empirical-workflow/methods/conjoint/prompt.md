@@ -35,13 +35,40 @@ Ask this first (it is the marketing canon's own first question). Two answers, tw
   segmentation: the PREFERENCE-MEASUREMENT track. Hierarchical Bayes choice modeling.
   Judged by holdout prediction and the decision it supports, not by identification.
 
-The hard rule at the fork: adaptive questioning, utility-balanced or efficiency-optimized
-designs, and informative priors on the design side all break the response-independent
-randomization that gives the AMCE its design-based causal reading (Netzer et al. 2008 is
-the authority for the adaptive family; Hainmueller, Hopkins, and Yamamoto 2014 for what
-it breaks). If AMCEs are a deliverable, freeze the randomization. A frozen-randomization
-design can feed BOTH tracks from the same data; an adaptive design feeds only the second.
-Never mix the interpretations silently.
+The hard rule at the fork: no AMCEs from an adaptive design or from a fixed
+efficiency-optimized design, for two different reasons.
+
+- Adaptive questioning picks each task from the respondent's earlier answers. That breaks
+  the response-independent randomization that gives the AMCE its design-based causal
+  reading (Netzer et al. 2008 is the authority for the adaptive family; Hainmueller,
+  Hopkins, and Yamamoto 2014 for what it breaks).
+- A fixed utility-balanced or D-efficient design is built before fielding from prior
+  partworths and never looks at responses. Its defect is aliasing. It shows a small
+  fraction of the attribute combinations, chosen for efficiency although the rest are
+  possible, and it ties attributes to each other by construction. Main effects are then
+  estimable only by assuming the interactions away (Rao 2026, pp. 78-81, on fractional
+  designs), and the AMCE would average over a support the designer picked for
+  efficiency. A sanctioned restriction differs: it drops only impossible combinations.
+  Fractional designs fail the AMIE's positivity condition for the same reason
+  (details.md, section "Causal interaction: the AMIE (Egami and Imai 2019)").
+- A design that draws each task's profiles at random from a distribution giving every
+  combination a known, nonzero probability is weighted randomization, a sanctioned
+  deviation (Design defaults below). Analyze it with the design ladder (details.md,
+  section "The averaging-distribution machinery (uAMCE vs pAMCE)") and, where
+  attributes are drawn jointly, the linked-attribute interactions of the eq. 9
+  machinery.
+
+If AMCEs are a deliverable, freeze the randomization. Asked for AMCEs from an adaptive or
+fractional efficient design, the skill declines, names which of the two reasons applies,
+and sends the data to the preference-measurement track. A frozen-randomization design can
+feed BOTH tracks from the same data. An adaptive or fractional efficient design feeds only
+the second. Never mix the interpretations silently.
+
+On the preference track, adaptive data stay usable. The design is ignorable for likelihood
+or HB estimation only when the analysis conditions on every response the algorithm used to
+choose questions (Liu, Otter, and Allenby 2007, pp. 646, 650). Their worked examples are
+linear models, so the HB logit case is our inference. Hauser and Toubia (2005) report a
+bias that survives HB shrinkage, and the disagreement is unresolved.
 
 ## Estimands (randomized-experiment track)
 
@@ -99,12 +126,12 @@ Never mix the interpretations silently.
 - Paired profiles (J = 2) side by side in a table, not a vignette. The evidence: paired
   conjoint tracked real referendum behavior with mean absolute error of 2 percentage
   points across 21 attribute effects; single vignettes, the format closest to the real
-  documents, recovered no origin effect at all; vignettes attenuate toward zero, and
+  documents, recovered no significant origin effect; vignettes attenuate toward zero, and
   engagement beats format mimicry (Hainmueller, Hangartner, and Yamamoto 2015).
 - Tasks: choose K by power and cost, not satisficing fear. Degradation is front-loaded
   and bounded: AMCEs drop once from task 1 to 2, then stay flat through 30 (Bansak et
-  al. 2018; scope: opt-in online panels, familiar domains). K is typically 5 to 6 in
-  applications (the 2021 handbook chapter's own example ran 15). Budget ONE extra task
+  al. 2018; scope: opt-in online panels, familiar domains). The 2021 handbook chapter's
+  own example ran 15 tasks. Budget ONE extra task
   at the end repeating the first task with the profile columns switched: it estimates
   intra-respondent reliability at near-zero cost,
   and zero of 9,472 respondents noticed the repeat (Clayton et al. 2026).
@@ -113,8 +140,9 @@ Never mix the interpretations silently.
   included ones (masking), and adding or dropping attributes can flip signs with the
   same respondents (Abramson, Kocak, and Magazinnik 2022). Burden binds late: adding 15
   to 35 FILLER attributes on top of the base set produced modest, roughly uniform
-  attenuation with relative magnitudes preserved (the ocean-view AMCE roughly halved by
-  18 fillers), with small effects losing significance first (Bansak et al. 2021 PSRM).
+  attenuation with relative magnitudes preserved (the ocean-view AMCE fell from 0.175
+  with no fillers to 0.082 with 18, keeping nearly half its size, p. 67), with small
+  effects losing significance first (Bansak et al. 2021 PSRM).
   The practical ceiling is a judgment about respondent burden, with no hard 20 in the
   evidence. Equalize the number of levels across attributes (the
   number-of-levels effect inflates derived importance; Agarwal et al. 2015).
@@ -136,9 +164,9 @@ Never mix the interpretations silently.
   and forced choice produced the largest single distortion (Hainmueller, Hangartner,
   and Yamamoto 2015).
 - Sample: matched to the target population, screened to likely decision-makers,
-  reweighted to known margins. The identical questionnaire that tracked behavior on a
-  matched probability sample failed badly on a student convenience sample (mean error 7
-  points, maximum 28, wrong attributes loading).
+  reweighted to known margins. The forced-choice paired questionnaire had a mean error of
+  4 points on the matched probability sample. The same questionnaire failed badly on a
+  student convenience sample (mean error 7 points, maximum 28, wrong attributes loading).
 - Preregister. A conjoint is a multiple-testing machine, which makes preregistration
   especially valuable (Bansak et al. 2021; Liu and Shiraito 2023). Pin ex ante: the
   attribute list with the masking rationale, the averaging distribution and its source,
@@ -150,10 +178,16 @@ Never mix the interpretations silently.
 
 - One OLS of the choice indicator on all attribute dummies (reference level omitted per
   attribute) gives every AMCE at once; nonparametric despite the OLS routine. Standard
-  errors cluster by respondent, always: within-task outcomes are mechanically negatively
-  correlated and within-respondent outcomes positively correlated, so default or merely
-  heteroskedasticity-robust SEs are badly biased (Hainmueller, Hopkins, and Yamamoto
-  2014). Block bootstrap by respondent is the small-sample alternative. The template's
+  errors cluster by respondent, always. The reason is the sampling design: respondents are
+  the sampled units, and every task and profile is drawn within a respondent, so the
+  respondent is the cluster at which the sample was drawn (the design rule in
+  ../causal-design/shared-rules.md, section "Clustering"). Within-respondent correlation in
+  outcomes is a consequence of that design, not the reason to cluster (Hainmueller,
+  Hopkins, and Yamamoto 2014 cluster by respondent as well). With hundreds of respondents,
+  CR2 clustered SEs are adequate. With few respondents (a pilot) or very unbalanced task
+  counts across respondents, the family's small-G rule governs: CV3 with the wild cluster
+  restricted bootstrap, CR2 as the cross-check (shared-rules.md, section "Clustering").
+  The template's
   hand-rolled sections run this regression on the profile-stacked HHY structure with
   clustered SEs, valid because it is the estimator HHY themselves use; choice-level
   analysis remains the skill's default for choice modeling.
@@ -173,17 +207,24 @@ Never mix the interpretations silently.
   false everywhere it has been checked.
 - Multiple testing: never report an uncorrected forest of AMCE stars. Under a global
   null at a realistic design size (41 tests), the standard pipeline yields at least one
-  significant AMCE in over 90% of experiments (Liu and Shiraito 2023). Default:
-  adaptive shrinkage (ashr) on the estimates and clustered SEs when priors about which
-  effects exist are weak; Benjamini-Hochberg at FDR .05 for exploratory work; Holm with a
-  preregistered family for confirmatory work. Corrected and uncorrected shown
-  side by side, every status change discussed. Never plain Bonferroni
-  (../causal-design/shared-rules.md). Plain BH and not the adaptive BKY variant,
-  deliberately: BKY's
-  extra power comes with an independence-flavoured guarantee, and AMCEs estimated on the same
-  respondents are dependent in a way BH's positive-regression-dependence condition covers and
-  BKY's does not. A screen over machine-generated candidates, where the candidates are not
-  respondent-linked, is the case that flips it. Composing the tau correction with the
+  significant AMCE in over 90% of experiments (Liu and Shiraito 2023). The family rule
+  applies (../causal-design/shared-rules.md, section "Multiplicity, staged by what a false
+  positive costs"). For screening, adaptive shrinkage (ashr) on the estimates and
+  clustered SEs when priors about which effects exist are weak, or Benjamini-Hochberg at
+  the family's FDR level, q = .10. For confirmatory work with a preregistered family,
+  Romano-Wolf stepdown with the respondent block bootstrap is the default, because AMCEs
+  estimated on the same respondents are correlated tests and resampling recovers the
+  power Holm gives up. Holm is the fallback where the bootstrap is impractical. Corrected
+  and uncorrected shown side by side, every status change discussed. Never plain
+  Bonferroni. Screening uses plain BH; the adaptive BKY variant is not used. BH controls
+  FDR under positive regression dependence on a subset (PRDS; Benjamini and Yekutieli
+  2001). BKY proved control under independence and showed positive dependence only by
+  simulation (Benjamini, Krieger, and Yekutieli 2006). That AMCE tests satisfy PRDS is the
+  skill's judgment and is unproven. The reasoning: levels of one attribute share a
+  reference marginal mean, so their estimates correlate positively. Across attributes,
+  independent randomization leaves correlations near zero. A screen over
+  machine-generated candidates, where the candidates are not respondent-linked, is the
+  case that flips the choice. Composing the tau correction with the
   multiple-testing correction is mechanically fine (ash consumes any estimate-SE pairs)
   but unstudied; label the combination as our own judgment.
 - Interaction search is a worse multiplicity problem than the AMCE forest (every level pair
@@ -219,19 +260,21 @@ adjudicated cell is in Live disputes below).
   rational respondents it can carry the opposite sign of the majority preference
   (Abramson, Kocak, and Magazinnik 2022). MM > 0.5 fails the same way.
 - Proportion claims gate through the AKM sharp bounds, which need only the AMCE, the
-  number of possible profiles, and the attribute's level count (formula and R helper in
+  number of possible profiles, and the attribute's level count (formula and R lines in
   details.md; quick screens: a binary attribute in a large design needs an
-  AMCE above 0.25). Direct estimation of the fraction preferring an attribute from
-  standard conjoint data is severely biased toward 0.5 and covariate pooling needs
-  exact within-stratum preference homogeneity, so the bounds are the only practical
-  route (Bansak et al. 2023 concede this from the other side).
+  AMCE above 0.25). Bansak et al. (2023, p. 502) call the fraction preferring an
+  attribute infeasible to estimate from typically sized conjoint data, because
+  individual-level data are sparse. Their main text does not say such estimates are
+  biased toward 0.5, so do not attribute that claim to them. Covariate pooling needs exact
+  within-stratum preference homogeneity, so the bounds are the only practical route.
 - The uncorrelated-intensity escape hatch (sign correspondence when direction and
   intensity are uncorrelated) must be argued with evidence, never assumed: supporters
   and opponents attach different importance on 17 of 22 ANES issues.
 - Electability routes to model-based probability-of-winning estimands: conditional
-  logistic ridge with two-way interactions, thresholded and averaged, validated by
-  CALIBRATION on cross-validated predictions, never by raw accuracy (a perfect model of
-  a 55-45 contest scores 0.55).
+  logistic ridge with two-way interactions (unconfirmed: the main text sends the
+  estimator to a Supplementary Material not yet read), thresholded and averaged,
+  validated by CALIBRATION on cross-validated predictions, never by raw accuracy (a
+  perfect model of a 55-45 contest scores 0.55).
 - The intensity screen for user questions: "do most people prefer X" needs a head count
   (bounds or a redesign); "what happens to choices if we add X" is the AMCE's question,
   and its intensity-weighting is then a feature (near-unanimous mild preferences carry
@@ -268,11 +311,16 @@ When the deliverable is partworths, shares, WTP, pricing, or targeting:
 
 - The stack is choice-based conjoint estimated by hierarchical Bayes, the field's
   accepted default ("comparable or even superior to the traditional methods both in
-  part-worth estimation and predictive validity", Agarwal et al. 2015). The reference
-  implementation is bayesm's rhierMnlRwMixture (Rossi, Allenby, and Misra 2024; bayesm
-  3.1-7): hierarchical MNL with a mixture-of-normals heterogeneity distribution. The
-  six-step recipe, the prior-defaults table, and the verified input formats are in
-  details.md; the template implements them.
+  part-worth estimation and predictive validity", Agarwal et al. 2015, p. 30). The
+  reference implementation is bayesm's rhierMnlRwMixture (Rossi, Allenby, and Misra 2024;
+  bayesm 3.1-7): hierarchical MNL with a mixture-of-normals heterogeneity distribution.
+  The six-step recipe, the prior-defaults table, and the verified input formats are in
+  details.md; the template implements them. Convergence follows Vehtari, Gelman, Simpson,
+  Carpenter, and Bürkner (2021): four chains, split rank-normalized R-hat below 1.01 and
+  bulk and tail ESS above 400 for every parameter, and rank plots. bayesm runs one chain
+  per call, so the template runs four seeded calls, stacks their `betadraw` arrays, and
+  diagnoses them with `posterior::summarise_draws()`. One chain's trace plot is not a
+  convergence check.
 - The sign-constraint hard rule: any run constraining a coefficient's sign (price
   negative) passes the FULL Prior explicitly, because the shipped constrained defaults
   contradict the package's own documentation in two places (verified at source level;
@@ -287,8 +335,14 @@ When the deliverable is partworths, shares, WTP, pricing, or targeting:
   tails: the partworth model priced a Taurus at $33,200 and a $499-max camera above
   $1,500 in the paper's own data (Sonnier, Ainslie, and Otter 2007). Validate on
   holdout log predictive density, never in-sample LMD or DIC (both preferred the badly
-  wrong model on simulated data with known truth). If stuck in partworth space, report
-  posterior medians of WTP and keep the posterior out of price optimizers. Caveat
+  wrong model on simulated data with known truth). In partworth space, WTP is a
+  partworth divided by the price coefficient. When the price coefficient's
+  heterogeneity distribution has density at zero (normal, or a mixture of normals),
+  that ratio has no finite mean or variance, so posterior means and sds of WTP estimate
+  nothing (Daly, Hess, and Train 2012). WTP moments exist when the price coefficient is
+  lognormal (bayesm's sign constraint) or bounded away from zero. Compute WTP draw by
+  draw for each respondent, never as a ratio of posterior means, report posterior
+  quantiles, and keep the partworth-space posterior out of price optimizers. Caveat
   carried: WTP space assumes everyone has finite WTP, an assumption when
   noncompensatory price screening is plausible. Write the rule as "prior on the
   quantity you report", not "WTP space always fits better" (the founding papers
@@ -302,7 +356,7 @@ When the deliverable is partworths, shares, WTP, pricing, or targeting:
   information); out-of-sample hit rate and LPD are this track's currency.
 - Managerial translation (MVAI and its cost threshold, reservation-price pricing,
   product-line optimization) is mapped in details.md. Decisions ride on the
-  posterior, not point estimates.
+  posterior draws, not point estimates.
 - Open question, flagged honestly: whether a measurement-error correction analogous to
   the IRR correction exists for HB partworths is unstudied; the canon does not answer
   it.
@@ -363,8 +417,9 @@ swapping error that attenuates estimates and can reverse subgroup comparisons (C
 et al. 2026), we [included a repeated task / extrapolated task-pair agreement],
 estimated IRR = [x] (tau = [y]), and report corrected estimates via projoint
 [, with subgroup-specific tau for subgroup comparisons]. Because the design implies [m]
-simultaneous tests, we report [adaptive-shrinkage / BH / Holm]-corrected
-estimates alongside uncorrected ones (Liu and Shiraito 2023). Subgroup preferences are
+simultaneous tests, we report [adaptive-shrinkage / BH (screening) / Romano-Wolf
+(confirmatory) / Holm (fallback)]-corrected estimates alongside uncorrected ones (Liu and
+Shiraito 2023). Subgroup preferences are
 described by conditional marginal means with nested-model F-tests (Leeper, Hobolt, and
 Tilley 2020). [Interactions: We estimate average marginal interaction effects (Egami and
 Imai 2019), which are invariant to the choice of baseline level, by ANOVA under weighted
@@ -374,7 +429,10 @@ intervals estimated on the remainder].] [HB track: We estimate individual partwo
 multinomial logit with a mixture-of-normals heterogeneity distribution (Rossi, Allenby,
 and Misra 2024; bayesm 3.1-7, priors reported in the appendix)[, parameterized in WTP
 space with the heterogeneity prior on WTP directly (Sonnier, Ainslie, and Otter 2007)],
-validated on [h] holdout tasks.]"
+validated on [h] holdout tasks. We ran [c] chains of [R] iterations each and discarded
+the first half as warm-up. Split rank-normalized R-hat was below 1.01 (maximum [r]),
+and bulk and tail ESS exceeded 400 (minimum [e]) for every parameter (Vehtari et al.
+2021).]"
 
 ## Handoffs
 

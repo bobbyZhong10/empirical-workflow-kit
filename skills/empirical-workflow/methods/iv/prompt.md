@@ -47,8 +47,9 @@ an equilibrium object like a price, where OLS mixes supply and demand slopes (th
 market numbers in details.md are the two-line demonstration). An instrument is an
 incentive or cost shifter: it changes the attractiveness of taking treatment without entering the
 potential outcomes. A price elasticity estimated this way is the elasticity of the compliers the
-instrument moved, and need not be the elasticity a firm faces when it sets price itself: "when
-the firm lowers its price, it won't do so using storms" (Angrist, Graddy, and Imbens 2000). Route
+instrument moved (Angrist, Graddy, and Imbens 2000), and need not be the elasticity a firm faces
+when it sets price itself. Cunningham (Causal Inference: The Remix, ch. 7) puts it as "when the
+firm lowers its price, it won't do so using storms." Route
 a pricing question to the PRTE ladder below, naming the policy that will move the price.
 
 Before you estimate, establish that the mechanism exists. An instrument is a treatment assignment
@@ -77,19 +78,23 @@ Five assumptions, argued separately because they have different characters (Imbe
    subsidy, default). Strong in examiner and judge designs: by Vytlacil's theorem it is
    equivalent to every examiner ranking the cases identically and differing only in where the
    cutoff falls, which fails whenever examiners weight criteria differently or differ in skill
-   (Chan-Gentzkow-Yu find skill accounts for about 40 percent of the variation in radiologist
-   leniency). A leniency design needs less than this. The operative condition is average
-   monotonicity, no unit a defier on average across pairwise comparisons, which is necessary
-   and sufficient for nonnegative weights and is testable. The leniency section below carries
-   the weakening and the test; do not price a leniency design against the uniform condition.
-   One-sided noncompliance buys the uniform version for free and turns the LATE into an effect
-   on treated compliers.
+   (Chan-Gentzkow-Yu find that skill accounts for 39 percent of the variation in radiologists'
+   diagnosis rates, which is the leniency measure in this design). A leniency design needs less
+   than this. The operative condition is average monotonicity, no unit a defier on average
+   across pairwise comparisons. Frandsen, Lefgren, and Leslie (2023) show it is sufficient for
+   nonnegative weights, Goldsmith-Pinkham, Hull, and Kolesár (2026) state it is also necessary,
+   and it is testable. The leniency section below carries the weakening and the test; do not
+   price a leniency design against the uniform condition. One-sided noncompliance (no
+   always-takers) buys the uniform version for free, and the LATE then equals the average
+   treatment effect on the treated (ATT).
 5. Relevance, tested with the discipline in the next section, never with a full-sample afterthought.
 
 The estimand under all five is the complier average effect (LATE). Compliers are the focus
-because theirs is the only point-identified average, an honest second best. When the first stage
-varies across units, the LATE weights units by their first-stage responsiveness, so the compliers
-are defined by responsiveness and not by membership alone (Huntington-Klein 2020). Report the compliance
+because theirs is the only point-identified average, an honest second best. When the treatment
+or the instrument is non-binary and the first stage varies across units, the LATE weights units
+by their first-stage responsiveness. Compliers are then defined by responsiveness and not by
+membership alone (Huntington-Klein 2020). With binary Z and D every complier moves by the same
+one unit, so this weighting drops out. Report the compliance
 shares (always-takers, never-takers, compliers, three lines of code) and, when the ATE was the
 stated target, Manski bounds alongside the LATE. When the stated question is a rollout or an
 incentive change (a bigger subsidy, wider eligibility, "what if we gave it to everyone"), name
@@ -107,8 +112,10 @@ The binding constraint in modern IV practice is inference, and the canon's posit
 2024) is blunt:
 
 - Test significance with the Anderson-Rubin test at EVERY instrument strength (CLR when
-  overidentified; they coincide with one instrument). Just-identified, AR is simply the robust
-  t-test on the instrument in the reduced form, so it costs one regression.
+  overidentified; they coincide with one instrument). Just-identified, the AR test of a zero
+  effect is the robust t-test on the instrument in the reduced form, so it costs one
+  regression. The inverted interval repeats that test with y - b0 x as the outcome for each
+  candidate b0.
 - Confidence intervals only by inverting AR/CLR, never from the 2SLS standard error. Valid
   intervals cannot be symmetric in finite samples, and an unbounded AR interval is an honest
   statement that identification is not established, never something to suppress by switching
@@ -118,12 +125,15 @@ The binding constraint in modern IV practice is inference, and the canon's posit
   a robust standard error of 0.431, so the t-interval is about [-1.96, -0.27] against a printed
   AR interval of [-2.186, -0.394]. Both ends move, and the AR interval is asymmetric.
 - Hold instruments to a robust first-stage F of about 50 (about 50/K^(3/4) with K instruments),
-  not 10. F of 10 only controls two-tailed t size; below roughly 50, 2SLS is quite likely
-  farther from the truth than OLS unless endogeneity is severe. The sample-F-to-certified-
+  not 10. A sample F of 10 bounds worst-case two-tailed t size at about 13.5 percent, not 5.
+  Under a uniform prior on rho in [0, 0.45], 2SLS beats OLS in distance to the truth 47
+  percent of the time at population F 10 and 65 percent at 29.44, the population F that a
+  sample F of 50 certifies (Keane and Neal 2024, Table 5). The sample-F-to-certified-
   population-F ladder, and when a severe-endogeneity relaxation of this bar is credible, are
   in details.md. This bar prices 2SLS bias, so it moves with the estimator: it does
   not transfer to a jackknife estimator in a many-instrument design (see the leniency section).
-  The Mixtape calls an F of 17.6 "strong enough for identification" and the fish instrument
+  The Mixtape calls an F of 17.6 "strong enough for identification" (on Cunningham and Finlay's
+  data) and the fish instrument
   "strong (F > 22)", both inside the band this ladder distrusts (a sample F of 23.1 certifies a
   population F of 10), so a reader who copies that language into a current submission will draw
   the objection.
@@ -277,8 +287,8 @@ The five checks, in their order:
 5. Characterize compliers (below).
 
 Inference. Clustering follows assignment, so with independent assignment to examiners plain
-robust standard errors are valid and clustering on the examiner is never justified. Say so
-explicitly when a referee expects examiner clusters. Clustered assignment (one doctor covers a
+robust standard errors are valid, and clustering on the examiner is not justified by the
+assignment process. Say so explicitly when a referee expects examiner clusters. Clustered assignment (one doctor covers a
 whole shift) also changes the estimator, calling for leave-own-cluster-out UJIVE
 (Frandsen-Leslie-McIntyre 2025), so the clustering decision comes before the estimation.
 Full argument: ../causal-design/shared-rules.md.
@@ -290,31 +300,36 @@ mechanically small in these designs because the formula divides by K, so a modes
 uninformative about whether leniency moves treatment. The heterogeneity-robust plug-in variance
 absorbs the Bekker many-instrument term, so one standard error covers both. When
 sqrt(K) times (E[F] - 1) is small, the fallback is Yap 2025, which substitutes the null-imposed
-residual into the UJIVE standard error. The many-instrument AR of Mikusheva-Sun 2022 and
-Matsushita-Otsu 2024 do not apply here, since neither survives treatment-effect heterogeneity,
-which a leniency design has by construction.
+residual into the UJIVE standard error. The jackknife AR of Mikusheva-Sun 2022 and the
+jackknife LM test of Matsushita-Otsu 2024 do not apply here, since neither survives
+treatment-effect heterogeneity, which a leniency design has by construction.
 
 Monotonicity, weakened and tested. Price the design against average monotonicity
 (Frandsen-Lefgren-Leslie 2023), meaning no unit is a defier on average across pairwise
-comparisons. That condition is necessary and sufficient for nonnegative weights on the
-individual effects, which is what uniform monotonicity was protecting against in the first
-place, and it is strictly weaker. It is not invariant to first-stage misspecification: when
+comparisons. FLL show that the condition is sufficient for nonnegative weights on the
+individual effects, and Goldsmith-Pinkham, Hull, and Kolesár (2026) state that it is also
+necessary. Nonnegative weights are what uniform monotonicity was protecting in the first place,
+and the condition is strictly weaker. It is not invariant to first-stage misspecification: when
 examiners work across several strata with stratum-specific leniency, an additive first stage can
 break average monotonicity where the true relative leniency satisfies it. Check robustness to
 interacting examiner assignment with the stratum fixed effects, and expect that flexibility to
 cost precision.
 
-The test: pick a v determined before assignment, replace the outcome with v times treatment,
-hold the treatment, instruments, and controls fixed, and run UJIVE. The estimate is a convex
-weighted average of v under the same weights as the headline estimate, so for binary v it has to
-land in [0, 1]. Outside those bounds something in the LATE theorem has failed. Two limits to
+The test: pick a binary v, replace the outcome with v times treatment, hold the treatment,
+instruments, and controls fixed, and run UJIVE. The estimand is a convex weighted average of v
+under the same weights as the headline estimate, so it lies in [0, 1]. The point estimate is
+noisy, so compare the 95% interval with [0, 1] and reject only when the whole interval sits
+outside. A rejection means something in the LATE theorem has failed. Two forms of v test
+different things. An indicator for an outcome value (the template's default) checks the outcome
+distribution of treated compliers, the Kitagawa-type form. An indicator built from a covariate
+determined before assignment checks the complier covariate distribution. Two limits to
 state when reporting it: the null is joint across assignment, exclusion, and monotonicity, so a
 rejection does not localize; and it catches only gross violations, since on-average defiers have
 to be both common and unlike the compliers to push a weighted average out of [0, 1]. What it
 buys over testing the stronger condition is that its rejections bear directly on sign reversals,
 and it needs neither bounded outcomes nor a small number of decision-makers. Sigstad 2026 is the
-calibration for how much to worry: monotonicity is often violated in judicial panels, and the
-disagreements are too small to move leniency IV estimates much.
+calibration for how much to worry: monotonicity is often violated in judicial panels, yet the
+violations bias leniency IV estimates little.
 
 Compliers and external validity. The same trick with non-binary v identifies complier means of
 any pre-assignment characteristic under the headline weights. Put the complier mean beside the
@@ -368,7 +383,7 @@ design is the whole paper.
 ## Exhibits: three figures and one table
 
 Three figures carry an IV paper: the instrument's own variation, the first stage, and the reduced
-form (Angrist-Krueger 1991 for the pair, Cunningham-Finlay 2012 for the three-figure structure).
+form (Angrist-Krueger 1991 for the pair, Cunningham-Finlay 2013 for the three-figure structure).
 Never plot the outcome against fitted treatment, a processed quantity that reads as opaque. Where
 a placebo series exists (an untreated market, an unaffected product category), plot it on the
 same axes so the reader can see the shock hit one thing. The table carries OLS beside IV, the
@@ -379,9 +394,9 @@ which puts the valid interval where a reader looks for it.
 ## The live disputes, carried honestly
 
 Whether the just-identified 2SLS t-test is rescuable. Angrist-Kolesár 2024 defend it (size is
-approximately fine at realistic endogeneity); Lee et al. 2022 patch it with tF/VtF critical
-values. The canon's position (Keane-Neal) is that both miss the binding problem: power, not
-size. The t-test has near-zero power against effects opposite the OLS bias, which under
+approximately fine at realistic endogeneity); Lee et al. 2022 patch it with tF critical values,
+and Lee, McCrary, Moreira, Porter, and Yap 2023 (NBER w31893) with VtF intervals. The canon's
+position (Keane-Neal) is that both miss the binding problem: power, not size. The t-test has near-zero power against effects opposite the OLS bias, which under
 publication bias manufactures spurious literature-wide consensus, and tF inherits the asymmetry.
 Default in a few-instrument design: AR/CLR and the F-50 standard. When a referee pushes back
 with Angrist-Kolesár, report both and cite the dispute. The AR test costs one regression, so
@@ -425,8 +440,8 @@ details.md.
 > is [randomized / plausibly unconfounded conditional on X], which justifies the reduced-form
 > intention-to-treat estimates; the IV estimate additionally requires exclusion, which we assess
 > separately for always-takers and never-takers ([arguments]), and monotonicity, which [holds
-> because the instrument is a one-directional incentive / is threatened because this is an
-> examiner-style design, and we report the corresponding bounds]. The estimand is the complier
+> because the instrument is a one-directional incentive]. [If this is an examiner-style design,
+> use the leniency template below in place of this paragraph.] The estimand is the complier
 > average effect (Imbens 2014); compliers are [share] of the sample. Our instrument's robust
 > first-stage F is [value], certifying a population F of at least [ladder value] at 95 percent
 > confidence; following Keane and Neal (2024) we report Anderson-Rubin [CLR] tests and inverted
@@ -449,8 +464,8 @@ A leniency design shares almost none of that structure, so it gets its own templ
 > [randomized / as good as random conditional on the [stratum] fixed effects that
 > [institution]'s routing rule makes necessary]. We instrument [treatment] with the full set of
 > [decision-maker] indicators and estimate by UJIVE (Kolesár 2013), which instruments with a
-> leave-one-out estimate of covariate-residualized leniency and stays unbiased with many
-> decision-makers and many controls at once, where 2SLS and JIVE do not (Goldsmith-Pinkham,
+> leave-one-out estimate of covariate-residualized leniency and stays approximately unbiased
+> with many decision-makers and many controls at once, where 2SLS and JIVE do not (Goldsmith-Pinkham,
 > Hull, and Kolesár 2026). We report OLS, 2SLS on the indicators, and JIVE alongside.
 > [If assignment is independent across units:] Because assignment is independent across
 > [units], we report heteroskedasticity-robust standard errors and do not cluster on
@@ -464,10 +479,12 @@ A leniency design shares almost none of that structure, so it gets its own templ
 > treatment-effect units: the coefficients are [magnitude] times smaller than the estimated
 > effects. We assess exclusion the same way, using [post-assignment variable] as the outcome.
 > The estimand is a convex weighted average of individual treatment effects under average
-> monotonicity (Frandsen, Lefgren, and Leslie 2023), which is weaker than the usual no-defiers
-> condition and is necessary and sufficient for the weights to be nonnegative. We test it by
-> re-running the specification with [binary pre-assignment variable] times treatment as the
-> outcome, where the estimate must lie in [0, 1]: we obtain [value]. A limitation of this test
+> monotonicity, which is weaker than the usual no-defiers condition. The condition is sufficient
+> for the weights to be nonnegative (Frandsen, Lefgren, and Leslie 2023) and also necessary
+> (Goldsmith-Pinkham, Hull, and Kolesár 2026). We test it by re-running the specification with
+> [binary pre-assignment variable] times treatment as the outcome, whose estimand must lie in
+> [0, 1]: the estimate is [value], and its 95 percent interval [interval] [overlaps / lies
+> wholly outside] [0, 1]. A limitation of this test
 > is that it detects only gross violations, since on-average defiers have to be both common and
 > unlike the compliers to move a weighted average outside those bounds, and its null is joint
 > across assignment, exclusion, and monotonicity, so a rejection would not tell us which failed.

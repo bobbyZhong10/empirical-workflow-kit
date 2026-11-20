@@ -1,6 +1,6 @@
 schema_version: 1
 method: iv
-reviewed_at: 2026-08-04
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: instrumental variables, weak instruments, shift-share, and leniency designs

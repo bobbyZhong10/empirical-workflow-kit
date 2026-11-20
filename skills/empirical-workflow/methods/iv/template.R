@@ -1,8 +1,37 @@
+# Purpose: IV estimate of the effect of endogenous d on y: OLS next to 2SLS, weak-IV-robust
+#   inference, compliance and bounds, overidentified, examiner (UJIVE), shift-share, and
+#   formula-instrument designs, and optional MTE extrapolation bounds.
+# Inputs: `your_data` with y, d, z, x1, x2, cl (cluster at instrument assignment); y01
+#   (binary y, section 4); z1, z2 (section 5); examiner, cell, w1-w3, months_under_review
+#   (section 6). Objects: S (N x K shares), gk (K shocks), z_ss (sections 7-8); strata,
+#   w (N x K exposures), z_formula column (section 9).
+# Outputs: ols and est with fitstat(); AR.test(m) and CLR(m) sets; g$F_stat, g$AR, g$tF;
+#   compliance shares and bpbounds summary; summary(fit, diagnostics = TRUE); UJIVE bal,
+#   fit$estimate, sqrt(K) * (F - 1), mono test, comp; ivreg_ss output; alpha_k; rec; RI
+#   balance p and RI set; ivmte bounds by alpha.
+# Constructed variables:
+#   pi_a, pi_n, pi_c        always-taker, never-taker, complier shares
+#   bp_tab                  d x y01 x z count table for bpbounds
+#   bal, comp               UJIVE balance and complier-mean estimates by covariate
+#   v, dt                   binary outcome indicator 1[y == 0]; dt = 2 * d - 1
+#   mono, mono_ci           UJIVE estimate of v * d on d and its 95% interval
+#   sk                      share importance weights; 1 / sum(sk^2) = effective shifts
+#   sum_shares              row sum of S (control under incomplete shares)
+#   z_var                   shift-share instrument S %*% gk
+#   x_perp, z_perp, S_perp  d, z_var, and each share residualized on x1, x2
+#   alpha_k                 Rotemberg weight of share k
+#   perm_z, mu, z_re        within-stratum permuted instruments, their mean, z_formula - mu
+#   z_cf, T_obs, T_null     recentered permuted instruments; observed and null balance stats
+#   grid, ri_p, acc, runs   candidate b values, RI p-value per b, accepted b, contiguous pieces
+#   p0, p1, alpha, ylo, yhi P(d = 1 | z = 0), P(d = 1 | z = 1), extrapolation, outcome range
+#
 # IV analysis template. Runnable end to end; every call signature verified against package
 # documentation on 2026-07-28 (fixest 0.14.2, ivreg 0.6-8, ivmodel 1.9.1, ivDiag 1.0.6,
 # ShiftShareSE 1.1.0, bpbounds 0.1.8, all CRAN; ssaggregate from GitHub; ivmte
 # 1.4.0, CRAN, verified 2026-07-29; ManyIV 0.0.2.9000 from GitHub, verified against the
-# source and run on its own fhl data 2026-08-04). Adapt CONFIG and run section by section.
+# source and run on its own fhl data 2026-08-04). Sections 1, 2, 4 (compliance shares), 5,
+# 7a-7b, 8, and 9 rerun on simulated data on 2026-11-20 under R 4.6.1 with fixest 0.14.2,
+# ivmodel 1.9.1, ivreg 0.6-8, and gmm 1.9-1. Adapt CONFIG and run section by section.
 #
 # API traps older tutorials get wrong:
 #   - fixest: the IV part (endo ~ inst) must be the LAST formula element, after fixed effects
@@ -13,8 +42,10 @@
 #     standard error, so never build a t-stat from it
 #   - ivreg two-part formula: controls must be repeated after the pipe or they silently become
 #     excluded instruments; the three-part form (y ~ ex | en | in) avoids this
-#   - ivmte: point = TRUE silently ignores every shape constraint; the only fully free solver
-#     (lpSolveAPI) cannot run the regression-based direct criterion, so pass ivlike moments
+#   - ivmte: point = TRUE silently ignores every shape constraint; the free CRAN solver
+#     (lpSolveAPI) cannot run the regression-based direct criterion, so pass ivlike moments;
+#     ivmte re-evaluates its arguments where `df` means stats::df, so pass outcome bounds as
+#     precomputed scalars through do.call, never as min(df$y)
 #   - ManyIV::ujive: the endogenous variable must be the FIRST right-hand term, before the
 #     controls; put it second and the package silently treats another variable as endogenous
 
@@ -35,7 +66,10 @@ library(fixest); library(ivmodel); library(ivDiag)
 # vcov = ~cl is fixest's CR1; fine here because inference runs through AR/CLR, not
 # the 2SLS t. With few clusters (judge/examiner designs) use CR2 or wild bootstrap
 # for any coefficient you report directly.
+# OLS: y_i = a + b*d_i + c1*x1_i + c2*x2_i + e_i; no FE; cluster: cl.
 ols <- feols(y ~ d + x1 + x2, data = df, vcov = ~cl)
+# 2SLS: y_i = a + b*d_i + x_i'c + e_i, d_i = p0 + p*z_i + x_i'g + v_i, x = x1, x2; no FE;
+# cluster: cl.
 est <- feols(y ~ x1 + x2 | d ~ z, data = df, vcov = ~cl)   # 2SLS; IV part last
 summary(est, stage = 1)                    # first stage (stage = 1; default prints stage 2)
 fitstat(est, ~ ivf1 + ivwald1 + wh)        # first-stage F, robust Wald, Wu-Hausman
@@ -43,6 +77,7 @@ fitstat(est, ~ ivf1 + ivwald1 + wh)        # first-stage F, robust Wald, Wu-Haus
 
 ## ---- 2. Weak-IV-robust inference (the headline inference) -------------------
 # AR at every instrument strength; CIs only by inversion (Keane-Neal 2024).
+# Same model: y on d instrumented by z, controls x1, x2; AR/CLR by inversion; iid errors.
 m <- ivmodel(Y = df$y, D = df$d, Z = df[, c("z"), drop = FALSE],
              X = df[, c("x1", "x2")])
 # Heteroskedastic / clustered variants: ivmodel(..., heteroSE = TRUE) or
@@ -56,6 +91,8 @@ LIML(m); Fuller(m, b = 1)      # overidentified / many-weak point estimates
 KClass(m, k = c(0, 1))         # OLS and TSLS in one call (capital K)
 
 ## ---- 3. One-call audit: F ladder, effective F, tF, AR ------------------------
+# Same model: y on d instrumented by z, controls x1, x2; F ladder, effective F, tF, AR;
+# cluster: cl.
 g <- ivDiag(data = df, Y = "y", D = "d", Z = "z",
             controls = c("x1", "x2"), cl = "cl", nboots = 1000)
 g$F_stat   # F.standard / F.robust / F.cluster / F.bootstrap / F.effective
@@ -66,6 +103,7 @@ g$tF       # Lee et al. (2022) tF on the effective F, for the referee who asks
 # OLS-proximity audit: if the 2SLS estimate is near OLS, F is in the 10-50 band, and only
 # the t-test is significant, treat significance as suspect until AR confirms.
 # Sensitivity to exclusion violations (local-to-zero, prior on the direct effect):
+# Same 2SLS with y_i = ... + g*z_i, prior g ~ N(0, 0.05^2); local-to-zero bounds on b.
 # ltz(data = df, Y = "y", D = "d", Z = "z", controls = c("x1", "x2"), prior = c(0, 0.05))
 # prior = c(0, 0.05) is an illustrative placeholder: set the prior on the direct effect
 # from your setting's plausible violation size.
@@ -87,6 +125,7 @@ c(pi_a = pi_a, pi_n = pi_n, pi_c = pi_c)
 # Balke-Pearl inequality checks + ACE bounds (needs binary y too):
 library(bpbounds)
 bp_tab <- xtabs(~ d + y01 + z, data = df)  # POSITIONAL: treatment, outcome, instrument
+# Bounds on ACE = P(y01 = 1 | do(d = 1)) - P(y01 = 1 | do(d = 0)) from P(y01, d | z).
 summary(bpbounds(prop.table(bp_tab, margin = 3)))   # margin = 3 conditions on z
 # $inequality FALSE = at least one IV assumption is internally inconsistent; stop and
 # rework the exclusion argument. bplb/bpub are the Manski-style ACE bounds to report
@@ -94,18 +133,21 @@ summary(bpbounds(prop.table(bp_tab, margin = 3)))   # margin = 3 conditions on z
 
 ## ---- 5. Overidentified designs ----------------------------------------------
 library(ivreg)   # maintained successor to AER::ivreg; three-part formula
+# 2SLS: y_i = a + b*d_i + x_i'c + e_i, d instrumented by z1, z2, x = x1, x2; no FE; iid SEs.
 fit <- ivreg(y ~ x1 + x2 | d | z1 + z2, data = df)   # exogenous | endogenous | instruments
 summary(fit, diagnostics = TRUE)   # Weak instruments, Wu-Hausman, Sargan rows
 # TSLS-LIML divergence is a cheap weak/many-instrument alarm (they are identical
 # just-identified): compare coef(fit) with LIML(m2)$point.est where m2 <- ivmodel(...,
-# Z = df[, c("z1","z2")]). Under heteroskedasticity the canon wants CUE + CLR; R has no
-# reliable CUE, so use LIML with heteroSE = TRUE and report the Stata route
-# (ivreg2, cue + weakiv) when it matters. Interpret a Sargan/J rejection under the
-# heterogeneity rule (SKILL.md): divergent instruments may move different compliers.
+# Z = df[, c("z1","z2")]). Under heteroskedasticity the canon wants CUE + CLR. gmm
+# implements CUE: gmm::gmm(y ~ d + x1 + x2, ~ z1 + z2 + x1 + x2, data = df, type = "cue",
+# vcov = "MDS"). It is not validated here under clustering, so pair it with
+# LIML(heteroSE = TRUE) and report the Stata route (ivreg2, cue + weakiv) when it matters.
+# Interpret a Sargan/J rejection under the heterogeneity rule (prompt.md): divergent
+# instruments may move different compliers.
 # Many instruments: many-instrument-valid SEs (Kolesár 2018 minimum distance, JoE
 # 204(1):86-100; a different paper from Kolesár-Rothe 2018 on discrete running variables,
 # which belongs to rdd) live in remotes::install_github("kolesarm/ManyIV"):
-# IVreg(y ~ d + x1 | z1 + z2, data = df, inference = "standard"), then IVoverid() --
+# r <- IVreg(y ~ d + x1 | z1 + z2, data = df, inference = "standard"), then IVoverid(r) --
 # dev-version API, check before relying on it. When the many instruments are
 # decision-maker dummies, go to section 6 instead: the estimator changes to UJIVE.
 
@@ -135,8 +177,8 @@ library(ManyIV)   # remotes::install_github("kolesarm/ManyIV"), the paper's own 
 #   or singleton dummies. dropleverage = FALSE keeps them and returns NaN for UJIVE.
 #   Factors go in raw: | examiner expands to the full dummy set, collinear columns dropped
 #   with a message. There is no weights argument.
-uj <- function(lhs, rhs = "d") stats::as.formula(   # one spec, reused by every step below
-  paste0(lhs, " ~ ", rhs, " + cell | examiner"))
+# Every step below reuses one specification, outcome ~ d + cell | examiner: treatment d,
+# cell fixed effects as controls, examiner dummies as instruments, no clustering.
 
 ## 6a. Step 1: controls, estimator, and the SE decision, all before any regression.
 # Controls are whatever institutional knowledge says makes assignment as good as random,
@@ -158,8 +200,12 @@ uj <- function(lhs, rhs = "d") stats::as.formula(   # one spec, reused by every 
 
 ## 6b. Step 2: balance, as the SAME UJIVE specification with the covariate as the outcome.
 covs <- c("w1", "w2", "w3")               # predetermined covariates, one row each
-bal <- t(sapply(covs, function(v)
-  unlist(ujive(uj(v), data = df)$estimate["ujive", c("estimate", "se_hte")])))
+bal <- matrix(NA_real_, length(covs), 2, dimnames = list(covs, c("estimate", "se_hte")))
+for (v in covs) {
+  # UJIVE: covariate v ~ d + cell FE, instruments = examiner dummies, robust (HTE) SE
+  bal[v, ] <- unlist(ujive(as.formula(paste0(v, " ~ d + cell | examiner")),
+                           data = df)$estimate["ujive", c("estimate", "se_hte")])
+}
 cbind(bal, t = bal[, 1] / bal[, 2])
 # The balance regression is the treatment specification with the covariate swapped in as
 # the outcome, still instrumenting d with the examiner dummies. So an imbalance coefficient
@@ -178,14 +224,16 @@ cbind(bal, t = bal[, 1] / bal[, 2])
 # lengths across rows, or subset to complete cases once up front.
 
 ## 6c. Step 2b: exclusion check, same machinery on a POST-assignment variable.
-ujive(uj("months_under_review"), data = df)$estimate["ujive", ]
+# UJIVE: months_under_review ~ d + cell FE, instruments = examiner dummies
+ujive(months_under_review ~ d + cell | examiner, data = df)$estimate["ujive", ]
 # Their instance is months under review: an examiner moves outcomes through decision speed
 # as well as through approval. A significant coefficient says the design does not recover
 # the effect of the named treatment. The fix is a second treatment (or approval interacted
 # with discretized review time), both instrumented by the same dummies in one UJIVE call.
 
 ## 6d. Step 3: estimate by UJIVE, and read the alternatives as diagnostics.
-fit <- ujive(uj("y"), data = df)
+# UJIVE: y ~ d + cell FE, instruments = examiner dummies, robust (HTE) SE
+fit <- ujive(y ~ d + cell | examiner, data = df)
 fit                                       # prints all six rows plus F, n, K, L
 fit$estimate["ujive", c("estimate", "se_hte")]         # the headline pair
 # The tsls row (examiner dummies) lands between ols and ujive exactly when the
@@ -221,22 +269,30 @@ sqrt(K) * (fit$IVData$F - 1)               # the statistic to report, in place o
 # sum((GY * MD + epD)^2): put eps_i0 where (YtW - DtW * beta) enters epD and where
 # (Y - D * beta) enters GYujive, keeping the same denominator. $IVData$Y/$D/$Z/$W return
 # the cleaned matrices to rebuild it on.
-# Do NOT substitute the Mikusheva-Sun (2022) many-instrument AR or Matsushita-Otsu (2024):
-# neither is robust to treatment-effect heterogeneity. Yap (2025) is.
+# Do NOT substitute the Mikusheva-Sun (2022) jackknife AR or the Matsushita-Otsu (2024)
+# jackknife LM test: neither is robust to treatment-effect heterogeneity. Yap (2025) is.
 
 ## 6g. Step 4: average monotonicity (their test, built on Abadie 2002 and Kitagawa 2015).
-# Keep the treatment, instruments, and controls, and replace the outcome with ytilde =
-# v * d for any v determined BEFORE assignment. UJIVE then estimates a convex weighted
-# average of v under exactly the weights of the main estimate. If v is BINARY that average
-# must lie in [0, 1]. Landing outside [0, 1] rejects.
+# Keep the treatment, instruments, and controls, and replace the outcome with v * d for a
+# binary v. UJIVE then estimates a convex weighted average of v under the weights of the
+# main estimate, and that ESTIMAND lies in [0, 1]. The point estimate is noisy, so the test
+# compares the 95% interval with [0, 1]: reject only when the whole interval sits outside.
+# An outcome indicator (below) checks the outcome distribution of treated compliers, the
+# Kitagawa-type form; a pre-assignment covariate indicator (e.g. w1 > median) checks the
+# complier covariate distribution.
 df$v <- as.numeric(df$y == 0)             # binary v: an indicator for one outcome value
-ujive(uj("I(v * d)"), data = df)$estimate["ujive", c("estimate", "se_hte")]
+# UJIVE: v * d ~ d + cell FE, instruments = examiner dummies, robust (HTE) SE
+mono <- ujive(I(v * d) ~ d + cell | examiner, data = df)$estimate["ujive", ]
+mono_ci <- c(lo = mono$estimate - 1.96 * mono$se_hte, hi = mono$estimate + 1.96 * mono$se_hte)
+c(est = mono$estimate, mono_ci,
+  reject = mono_ci[["hi"]] < 0 || mono_ci[["lo"]] > 1)   # 1 only if the CI misses [0, 1]
 # The condition at stake is average monotonicity (Frandsen, Lefgren, and Leslie 2023),
-# which is weaker than Imbens-Angrist uniform monotonicity and is necessary and sufficient
-# for the LATE weights to be nonnegative. Their Figure 1 sweeps v over indicators for every
-# outcome value, so loop over the support and plot estimates with 95% intervals. This test
-# catches gross violations only: pushing a weighted average outside [0, 1] takes
-# on-average defiers who are both numerous and unlike the average complier.
+# which is weaker than Imbens-Angrist uniform monotonicity. FLL show it is sufficient for
+# nonnegative LATE weights; Goldsmith-Pinkham, Hull, and Kolesár state it is also necessary.
+# Their Figure 1 sweeps v over indicators for every outcome value, so loop over the support
+# and plot estimates with these intervals. This test catches gross violations only: pushing
+# a weighted average outside [0, 1] takes on-average defiers who are both numerous and
+# unlike the average complier.
 
 ## 6h. Step 5: characterize compliers for external validity, same trick with v not binary.
 # v * d as the outcome gives TREATED compliers. Putting one minus the treatment in as the
@@ -244,10 +300,13 @@ ujive(uj("I(v * d)"), data = df)$estimate["ujive", c("estimate", "se_hte")]
 # efficiently (Angrist, Hull, and Walters 2023) with dt = 2 * d - 1, taking values in
 # {-1, 1}: run UJIVE of v * dt on dt, keeping the controls and the examiner instruments.
 df$dt <- 2 * df$d - 1
-comp <- t(sapply(covs, function(v)
-  unlist(ujive(uj(paste0("I(", v, " * dt)"), "dt"),
-               data = df)$estimate["ujive", c("estimate", "se_hte")])))
-cbind(comp, sample_mean = sapply(covs, function(v) mean(df[[v]], na.rm = TRUE)))
+comp <- matrix(NA_real_, length(covs), 2, dimnames = list(covs, c("estimate", "se_hte")))
+for (v in covs) {
+  # UJIVE: v * dt ~ dt + cell FE, instruments = examiner dummies, robust (HTE) SE
+  comp[v, ] <- unlist(ujive(as.formula(paste0("I(", v, " * dt) ~ dt + cell | examiner")),
+                            data = df)$estimate["ujive", c("estimate", "se_hte")])
+}
+cbind(comp, sample_mean = colMeans(df[, covs], na.rm = TRUE))
 # The complier-vs-sample gap is the external-validity statement the LATE licenses. Small
 # gaps let you say the LATE approximates the population effect. Complier means outside the
 # logical range of v are a second reading of the monotonicity test.
@@ -263,6 +322,8 @@ sk <- colMeans(S); sk <- sk / sum(sk)      # importance weights (weight rows if 
 df$sum_shares <- rowSums(S)
 # 7c. Exposure-robust inference (AKM / AKM0), Kolesar's ShiftShareSE:
 library(ShiftShareSE)
+# 2SLS: y_i = a + b*d_i + c1*x1_i + c2*sum_shares_i + e_i, d instrumented by z_ss;
+# EHW, AKM, and AKM0 (exposure-robust) inference.
 ivreg_ss(y ~ x1 + sum_shares | d, X = z_ss, data = df, W = S,
          method = c("ehw", "akm", "akm0"))
 # reg_ss(y ~ x1 + sum_shares, X = z_ss, data = df, W = S, method = c("akm", "akm0"))
@@ -273,8 +334,11 @@ ivreg_ss(y ~ x1 + sum_shares | d, X = z_ss, data = df, W = S,
 # remotes::install_github("kylebutts/ssaggregate")  (dev version; hand-code if in doubt)
 # library(ssaggregate)
 # ind <- ssaggregate(data = df_long, shares = shares_long, vars = ~ y + d,
-#                    n = "sector", s = "share", l = "unit", controls = ~ x1)
+#                    n = "sector", s = "share", l = "unit",
+#                    controls = ~ x1 + sum_shares)   # 7b: incomplete shares need sum_shares
 # ind <- merge(ind, shocks, by = "sector")
+# Shift level: ybar_n = a + b*dbar_n + e_n, dbar_n instrumented by g_n, weights s_n;
+# cluster: shock_cluster.
 # sl  <- feols(y ~ 1 | d ~ g, data = ind, weights = ~s_n, vcov = ~shock_cluster)
 # fitstat(sl, ~ ivf1)                      # the exposure-robust F to report
 # 7e. Balance: g_k on shock-level confounder proxies (shift-level regression), and
@@ -284,11 +348,15 @@ ivreg_ss(y ~ x1 + sum_shares | d, X = z_ss, data = df, W = S,
 # Rotemberg weights: which shares carry the design. Hand-coded from the GPSS
 # just-identified decomposition (reference implementation: github.com/paulgp/bartik-weight,
 # Stata and R); this block is OUR implementation, label it as such:
+df$z_var <- as.vector(S %*% gk)                      # the shift-share instrument
+# OLS: d ~ x1 + x2 and z_var ~ x1 + x2, residuals only (no inference)
 x_perp <- resid(feols(d ~ x1 + x2, data = df))       # endogenous var, residualized
-z_perp <- resid(feols(z_var ~ x1 + x2, data = df))   # z_var = as.vector(S %*% gk)
-alpha_k <- sapply(seq_len(ncol(S)), function(k) {
-  gk[k] * sum(resid(feols(S[, k] ~ x1 + x2, data = df)) * x_perp)
-}) / sum(z_perp * x_perp)
+z_perp <- resid(feols(z_var ~ x1 + x2, data = df))
+# Every share column residualized on the same controls in one multi-response OLS. lm, not
+# feols: feols looks variables up in `data` only, so S[, k] fails inside it.
+# OLS: S_ik = a_k + x_i'c_k + e_ik for every share k, x = x1, x2; residuals only.
+S_perp  <- resid(lm(S ~ x1 + x2, data = df))         # N x K
+alpha_k <- gk * colSums(S_perp * x_perp) / sum(z_perp * x_perp)
 sort(alpha_k, decreasing = TRUE)[1:5]     # weights sum to 1, some may be negative
 # Per-share audit for the top-weight shares: one-share-at-a-time IV estimates, and
 # balance of each high-weight share against PRE-period outcome changes (did-style
@@ -299,33 +367,42 @@ sort(alpha_k, decreasing = TRUE)[1:5]     # weights sum to 1, some may be negati
 ## ---- 9. Formula instruments: recenter or control (Borusyak-Hull 2023) --------
 # Trigger: treatment/instrument = known formula f(shocks g; exposure w). Shock
 # exogeneity is NOT enough; compute the expected instrument and recenter.
+# Objects: gk = shock vector, strata = exchangeability stratum of each shock, w = N x K
+# exposure matrix, df$z_formula = the observed instrument f(gk; w).
 S_draws <- 1999
-perm_z <- replicate(S_draws, {
-  g_cf <- ave(gk, strata, FUN = sample)   # permute shocks WITHIN exchangeability strata
-  compute_instrument(g_cf, w)             # your formula f(g; w), recomputed per draw
-})                                        # N x S_draws matrix
+perm_z  <- matrix(NA_real_, nrow(df), S_draws)       # N x S_draws counterfactual instruments
+by_stratum <- order(strata)                          # shock positions grouped by stratum
+for (s in seq_len(S_draws)) {
+  # Permute shocks WITHIN strata: same grouping, random order inside each block. Never
+  # ave(gk, strata, FUN = sample), which draws from 1:x when a stratum holds one shock.
+  g_cf <- gk
+  g_cf[by_stratum] <- gk[order(strata, runif(length(gk)))]
+  perm_z[, s] <- as.vector(w %*% g_cf)               # your formula f(g; w); linear shown
+}
 mu   <- rowMeans(perm_z)                  # expected instrument: the sole confounder
 df$z_re <- df$z_formula - mu
+# 2SLS: y ~ x1, d instrumented by recentered z_re, SEs clustered at assignment level cl
 rec <- feols(y ~ x1 | d ~ z_re, data = df, vcov = ~cl)   # or control for mu instead:
 # feols(y ~ x1 + mu | d ~ z_formula, ...); in natural experiments prefer controlling
 # for SEVERAL candidate mu's from different guessed assignment processes (double robust).
 # 9a. RI balance test: regress z_re on predetermined covariates; joint p from the
-# sum-of-squared-fitted-values statistic across draws:
-Tstat <- function(zv) { f <- fitted(feols(zv ~ x1 + x2, data = df)); sum(f^2) }
-T_obs  <- Tstat(df$z_re)
-T_null <- apply(perm_z - mu, 2, Tstat)
+# sum-of-squared-fitted-values statistic across draws. One QR of the covariate matrix
+# fits the observed and every counterfactual instrument at once.
+z_cf   <- perm_z - mu                     # recentered counterfactual instruments
+qr_x   <- qr(model.matrix(~ x1 + x2, data = df))   # OLS: z ~ x1 + x2
+T_obs  <- sum(qr.fitted(qr_x, df$z_re)^2)
+T_null <- colSums(qr.fitted(qr_x, z_cf)^2)
 mean(T_null >= T_obs)                     # RI joint balance p-value
 # 9b. RI confidence interval by Hodges-Lehmann inversion (NEVER the distribution of
 # the estimator across re-randomized shocks: that instrument has a true first stage
-# of zero). T(b) = mean(z_re * (y - b * d)):
-ri_p <- function(b) {
-  t_obs <- mean(df$z_re * (df$y - b * df$d))
-  t_cf  <- apply(perm_z - mu, 2, function(zv) mean(zv * (df$y - b * df$d)))
-  mean(abs(t_cf) >= abs(t_obs))
-}
+# of zero). T(b) = mean(z_re * (y - b * d)) is linear in b, so the whole grid is one
+# matrix comparison: rows are draws, columns are candidate b.
 STEP <- 0.01
 grid <- seq(-2, 2, by = STEP)             # widen until both endpoints are excluded
-acc  <- grid[sapply(grid, ri_p) > 0.05]   # nulls not rejected at 5%
+t_obs <- mean(df$z_re * df$y) - grid * mean(df$z_re * df$d)          # length(grid)
+t_cf  <- colMeans(z_cf * df$y) - outer(colMeans(z_cf * df$d), grid)  # S_draws x grid
+ri_p  <- colMeans(abs(t_cf) >= rep(abs(t_obs), each = S_draws))      # p-value per b
+acc  <- grid[ri_p > 0.05]                 # nulls not rejected at 5%
 if (!length(acc)) stop("RI: no null survives at 5%. Report failed identification.")
 if (acc[1] == grid[1] || acc[length(acc)] == grid[length(grid)])
   warning("RI: accepted set touches a grid endpoint. It is unbounded, widen the grid.")
@@ -339,12 +416,12 @@ lapply(runs, range)                       # the RI 95% set, a union printed as a
 # LATE: bound a generalized LATE extrapolated alpha beyond the complier interval, anchored by
 # the IV-like estimands under stated MTR restrictions (Mogstad-Santos-Torgovitsky 2018,
 # implemented by ivmte; see details.md for the package row).
-# SOLVER TRAP: ivmte needs one of gurobi / cplexAPI / Rmosek / lpSolveAPI. The only fully
-# free solver (lpSolveAPI) is roughly an order of magnitude slower and cannot run the
-# regression-based direct criterion (a QCQP; Gurobi or MOSEK only), so this section always
-# passes explicit ivlike moments, the route every solver can handle.
+# SOLVER TRAP: ivmte needs one of gurobi / Rmosek / lpSolveAPI (cplexAPI was archived from
+# CRAN on 2021-11-05). lpSolveAPI is the free CRAN solver, but it is roughly an order of
+# magnitude slower and cannot run the regression-based direct criterion (a QCQP; Gurobi or
+# MOSEK only), so this section always passes explicit ivlike moments, the route every
+# solver can handle. With lpSolveAPI, confirm headline bounds with Gurobi or MOSEK.
 have_solver <- any(requireNamespace("gurobi",     quietly = TRUE),
-                   requireNamespace("cplexAPI",   quietly = TRUE),
                    requireNamespace("Rmosek",     quietly = TRUE),
                    requireNamespace("lpSolveAPI", quietly = TRUE))
 if (requireNamespace("ivmte", quietly = TRUE) && have_solver) {
@@ -364,25 +441,29 @@ if (requireNamespace("ivmte", quietly = TRUE) && have_solver) {
   # grid (initgrid.nx/.nu, audit.nx/.nu); defaults are fine at this scale.
   # Do NOT set point = TRUE to force a number: it switches to GMM point estimation and
   # silently ignores every shape constraint.
-  mst_bounds <- function(a) {
-    ivmte(data = df,
-          target = "genlate",
-          genlate.lb = p0, genlate.ub = min(p1 + a, 1),
-          m0 = ~ uSpline(degree = 2, knots = c(p0, p1)),
-          m1 = ~ uSpline(degree = 2, knots = c(p0, p1)),
-          m0.lb = min(df$y), m0.ub = max(df$y),
-          m1.lb = min(df$y), m1.ub = max(df$y),
-          ivlike = c(y ~ z, y ~ d, y ~ d * z),
-          propensity = d ~ z,
-          mte.dec = TRUE)
-  }
-  mst_bounds(alpha)               # the headline bounds at the stated alpha
+  # ivmte re-evaluates its call outside the caller's frame: min(df$y) in the call hits
+  # stats::df ("object of type 'closure' is not subsettable"). Compute scalars first and
+  # pass values through do.call.
+  ylo <- min(df$y); yhi <- max(df$y)
   # Sensitivity: bounds as a function of alpha (MST Figure 8 is the template). They collapse
   # to the LATE as alpha -> 0 and widen as the policy reaches beyond the compliers; report
-  # the widening as the stated price of the question. Grid spans plausible rollout sizes.
-  for (a in c(0.05, 0.10, 0.15, 0.20)) {
-    cat("alpha =", a, "\n")
-    print(mst_bounds(a))
+  # the widening as the stated price of the question. Grid spans plausible rollout sizes and
+  # always includes the headline alpha.
+  for (a in sort(unique(c(alpha, 0.05, 0.10, 0.15, 0.20)))) {
+    cat("alpha =", a, if (a == alpha) "(headline)" else "", "\n")
+    # MST bounds on the genlate over u in [p0, min(p1 + a, 1)]: MTRs m0, m1 are degree-2
+    # splines in u with knots at the propensity support, bounded by the outcome range,
+    # MTE decreasing; anchored by the ivlike estimands y ~ z, y ~ d, y ~ d * z.
+    print(do.call(ivmte, list(data = df,
+                              target = "genlate",
+                              genlate.lb = p0, genlate.ub = min(p1 + a, 1),
+                              m0 = ~ uSpline(degree = 2, knots = c(p0, p1)),
+                              m1 = ~ uSpline(degree = 2, knots = c(p0, p1)),
+                              m0.lb = ylo, m0.ub = yhi,
+                              m1.lb = ylo, m1.ub = yhi,
+                              ivlike = c(y ~ z, y ~ d, y ~ d * z),
+                              propensity = d ~ z,
+                              mte.dec = TRUE)))
   }
 }
 
@@ -391,5 +472,5 @@ if (requireNamespace("ivmte", quietly = TRUE) && have_solver) {
 # ivmodel 1.9.1 (KClass capitalization), ivDiag >= 1.0.6 (F_stat vector incl.
 # F.effective), ShiftShareSE 1.1.0 (X-vs-W roles), bpbounds >= 0.1.8, ManyIV
 # 0.0.2.9000 (GitHub only, se_hte column and no cluster argument, section 6);
-# optional ivmte 1.4.0 plus an LP solver (section 10).
+# optional ivmte 1.4.0 plus Gurobi, MOSEK, or lpSolveAPI (section 10).
 sessionInfo()

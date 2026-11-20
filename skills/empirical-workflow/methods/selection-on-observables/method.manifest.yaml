@@ -1,6 +1,6 @@
 schema_version: 1
 method: selection-on-observables
-reviewed_at: 2026-08-26
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: doubly robust estimation, double machine learning, overlap, and sensitivity analysis

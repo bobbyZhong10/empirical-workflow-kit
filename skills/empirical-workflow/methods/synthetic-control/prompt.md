@@ -42,23 +42,28 @@ situations where the honest answer is to walk away. Check before estimating:
 - One or a few treated AGGREGATE units (state, market, country, category), a donor pool of
   genuinely comparable untreated units, and outcomes that co-move across units.
 - A long pre-period. But a long T0 cannot repair a bad fit: the bias bound is derived under
-  (near-)perfect predictor fit, and when pre-period fit is poor the recommendation is to not
-  use synthetic control, full stop.
-- Enough post-intervention periods. Abadie, Diamond, and Hainmueller (2015) also require a
-  sizable number of them when the effect emerges gradually after the intervention or changes
-  over time, so a long pre-period with two post-periods does not pass this gate.
+  (near-)perfect predictor fit. When pre-period fit is poor, do not use canonical SC. Take
+  the imperfect-fit routes instead: SDID (boundary section) or augmented SC (Extensions).
+- Enough post-intervention periods. Abadie (2021, sections 5 and 6) warns that effects can
+  take time to emerge. His remedies are waiting for more post-period data or using surrogate
+  outcomes, and he gives no count. This pack's judgment: a long pre-period with two
+  post-periods does not pass this gate.
 - The converse trap: good pre-period fit with a short T0 or a noisy outcome can be spurious
   overfitting on transitory shocks, and a larger donor pool makes overfitting easier, so a
-  bigger J is not automatically better.
+  bigger J is not automatically better. Abadie (2021, footnote 9) adds that a large J can
+  help when T0 is also large (Ferman 2021). The rule targets dissimilar donors; a small pool
+  is not safer by itself.
 - The expected effect must be large relative to unit-specific outcome volatility. Compare
   the effect you expect against the treated unit's pre-period residual volatility (for
   instance the pre-period RMSPE, or the outcome's detrended SD) and report that comparison.
   Sales and attention data are volatile, and when the effect is not clearly larger,
   pre-filter unit-specific noise (denoising a la robust SC) or concede the effect is
   undetectable. The judgment and its basis go in the writeup.
-- No anticipation, or shift T0 earlier than any plausible anticipation (harmless if too
-  early, because the effect path is unrestricted). Forward-buying before an announced price
-  change is the marketing version of the problem.
+- No anticipation, or shift T0 earlier than any plausible anticipation. Backdating does not
+  mechanically bias the per-period effects, because the effect path is unrestricted (Abadie
+  2021, section 5). It has two costs. An averaged post-period effect now includes null
+  periods, and the pre-period left for fitting and for the overfitting screen gets shorter.
+  Forward-buying before an announced price change is the marketing version of the problem.
 - No interference: donors exposed to the treatment (neighboring markets, national campaign
   spillover) are handled in design (drop them, check the fit cost) or kept with the bias
   signed and the estimate reported as a bound.
@@ -84,21 +89,26 @@ OECD economies.
 
 The counterfactual is a convex combination of donors chosen so the synthetic unit matches the
 treated unit's pre-intervention predictors, with predictor-importance weights V. The
-constraints buy transparency and sparsity: at most k donors get positive weight, and you can
-name them. Panel regression on the same data is implicitly a synthetic control whose weights
-sum to one but can be negative, so it extrapolates silently (four donor countries get negative
-regression weights in the reunification example).
+constraints buy transparency and sparsity. When the treated unit lies outside the donors'
+convex hull and the donor columns are in general position, at most k donors get positive
+weight (Abadie 2021, section 5), and you can name them. Panel regression on the same data is
+implicitly a synthetic control whose weights sum to one but can be negative, so it
+extrapolates silently (four donor countries get negative regression weights in the
+reunification example).
 
 The degrees of freedom, each with a discipline:
 
 - Predictors: pre-intervention outcomes PLUS substantive covariates. Pre-outcomes alone push
-  excluded covariates into the unobserved loadings and raise the bias bound. The Mixtape
-  (Cunningham, Causal Inference: The Remix, synthetic-control chapter) reports that
-  researchers increasingly rely solely on lagged outcomes as covariates (Ben-Michael, Feller,
-  and Rothstein 2021); this skill rejects the drift because the excluded covariates are what
-  inflate Abadie's bias bound. The exception is an outcome series known to be driven by
-  strongly co-moving common factors, which is why one pre-period average sufficed for
-  reunification.
+  excluded covariates into the unobserved loadings and raise the bias bound. Including the
+  entire pre-treatment outcome path as predictors has become increasingly popular (Kaul,
+  Klößner, Pfeifer, and Schieler 2022). This skill rejects the drift because the excluded
+  covariates are what inflate Abadie's bias bound. Kaul et al. also show that entering every
+  pre-period outcome as a separate predictor makes all covariates irrelevant to the weights.
+  Use a few pre-period outcome summaries (window means, selected years) as the main
+  specification, never all lags. Report the all-lags fit beside it as the benchmark that
+  Ferman, Pinto, and Possebom (2020) recommend. The exception is an outcome series known to
+  be driven by strongly co-moving common factors, which is why one pre-period average
+  sufficed for reunification.
 - V: inverse-variance as the simple default; better, minimize pre-period MSPE or pick V by a
   training/validation split of the pre-period. Cross-validated V is not always unique, so show
   the estimate is stable across reasonable V choices.
@@ -111,15 +121,19 @@ The degrees of freedom, each with a discipline:
 One continuous decision path, not competing methods:
 
 - DiD is the special case of the SC factor model with constant factor loadings. If the treated
-  unit's pre-trend parallels a plausible comparison average, use did. Long pre-periods are
-  key for SC identification. DiD needs one pre-period to identify the ATT and more
-  only for credibility, so the SC pre-period gate does not transfer to a DiD routing decision.
+  unit's pre-trend parallels a plausible comparison average, use did, provided more than one
+  unit is treated. With one treated cluster, cluster-level inference fails (CV1, CV3, and the
+  wild cluster bootstrap). Stay in this skill after aggregating the micro units to the
+  treated unit, or use did's Fallback B, the cluster-level Fisher randomization test.
+  Long pre-periods are key for SC identification. DiD needs one pre-period to identify the
+  ATT and more only for credibility, so the SC pre-period gate does not transfer to a DiD
+  routing decision.
 - When the pre-period plot shows the donor average diverging from the treated unit before
   treatment, parallel trends has already failed and SC is the tool. The sharpest known
   routing result: under selection on lagged outcomes with autocorrelated errors, DiD is
-  inconsistent even as the pre-period grows while SC is consistent (Arkhangelsky-Hirshberg,
-  via the panel survey). If units select into treatment on recent outcomes, that is the SC
-  regime.
+  inconsistent even as the pre-period grows while SC is consistent (Arkhangelsky and
+  Hirshberg 2023, via the panel survey). If units select into treatment on recent outcomes,
+  that is the SC regime.
 - Synthetic DiD is SC with unit weights plus analogous time weights and a DiD-style
   adjustment: it does not require the pre-fit to be perfect, it differences the remaining gap
   out. The price is a stable-bias assumption on that gap. In simulations calibrated to real
@@ -195,10 +209,11 @@ The primary mode is design-based permutation, honest about its limits:
   fect, MC-NNM) relax the convex-combination restriction entirely; the panel survey's
   unified view is that DiD, SC, unconfoundedness, and matrix completion are one imputation
   objective under different restrictions, so divergence across them is diagnostic.
-- Volatile single-market outcomes with a Bayesian time-series counterfactual: CausalImpact,
-  the tool marketing analytics teams usually already run for geo tests; the canon situates
-  it among SC relatives, so treat its output with this skill's diagnostics, and note its
-  counterfactual leans on one unit's own time series plus covariates.
+- Volatile single-market outcomes with a Bayesian time-series counterfactual: CausalImpact
+  (Brodersen et al. 2015), the tool marketing analytics teams usually already run for geo
+  tests. Abadie (2021) lists it among related work he does not cover. Treat its output with
+  this skill's diagnostics, and note that its counterfactual leans on one unit's own time
+  series plus covariates.
 - SC-type weights with many controls and few pre-periods need regularization; unregularized
   in-sample fit can be perfect and meaningless.
 - Treated outcome outside the donor convex hull: augmented DiD (Li and Van den Bulte 2023),
@@ -251,12 +266,12 @@ Package index with versions, links, and traps in details.md.
 > directly.] The estimand is the effect on [treated unit] alone, and I generalize to
 > [other units] only [not at all / under the stated assumption].
 
-Every claim traces to canon.md; keys live in ../causal-design/references.bib.
+Most claims trace to canon.md; keys live in ../causal-design/references.bib.
 
 ## Handoffs
 
-- did: parallel pre-trends hold, or staggered adoption with many treated units; synthetic
-  DiD lives HERE, did points back for it.
+- did: parallel pre-trends hold with two or more treated units, or staggered adoption with
+  many treated units; synthetic DiD lives HERE, did points back for it.
 - causal-design: whether any panel counterfactual is credible; the taxonomy that routes
   between did, SC, and factor models.
 - rdd: policy-date designs masquerading as RD in time arrive here when one or a few aggregate

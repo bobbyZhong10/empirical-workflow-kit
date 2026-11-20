@@ -1,6 +1,6 @@
 schema_version: 1
 method: conjoint
-reviewed_at: 2026-08-05
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: conjoint methodology, AMCE, choice-based conjoint, and measurement error

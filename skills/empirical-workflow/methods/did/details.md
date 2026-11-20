@@ -2,7 +2,7 @@
 
 Heavy reference content the SKILL.md points into. Current as of 2026-08-26.
 
-## Package index (verified 2026-07-28; CRAN versions and release dates re-checked 2026-08-26)
+## Package index (verified 2026-07-28; CRAN versions and release dates re-checked 2026-08-26; DIDmultiplegtDYN, DIDHAD, DIDmultiplegtSTAT, DIDmultiplegt, triplediff, and the csdid row checked 2026-11-20)
 
 | Package | Where | Version seen | Role |
 |---|---|---|---|
@@ -20,8 +20,11 @@ Heavy reference content the SKILL.md points into. Current as of 2026-08-26.
 | etwfe | CRAN; grantmcdermott.com/etwfe | 0.6.2 (2026-03-23) | Wooldridge extended TWFE, linear and nonlinear (family = "poisson", "logit", "negbin" through fixest::feglm); a nonlinear family forces ivar = NULL and enters cohort and period as explicit dummies (emfx cannot compute SEs with absorbed FEs in nonlinear models); controls on the RHS of fml are demeaned by cohort and the xvar moderator by cohort-by-period cell (source, not docs); nothing unit-level is used, so repeated cross sections run unchanged (run on simulated repeated-cross-section data 2026-08-26, pilot only); emfx returns APEs (predict = "response") or index-scale effects (predict = "link") and compresses to cohort-period cells above 500,000 rows unless compress = FALSE; verified 2026-08-26 |
 | jwdid (Stata) | SSC; github.com/friosavila/stpackages | 2.0 (2024-05-04) | Wooldridge ETWFE; no ivar means repeated cross-section; method(poisson), method(logit), method(ppmlhdfe); covariates demeaned and interacted by default (xasis to disable); verified 2026-08-26 |
 | ppmlhdfe (Stata) | SSC | | PPML with high-dimensional FEs (Correia-Guimarães-Zylkin 2020); R equivalent fixest::fepois |
-| DIDmultiplegtDYN | CRAN; github.com/Credible-Answers | 2.4.0 (2026-06-30) | dCDH intertemporal, on/off treatments; the R port of Stata's did_multiplegt_dyn and the name to use. The older DIDmultiplegt (2.1.0, 2026-02-17) is the static estimator and is not the one the skill's reversal rule calls |
-| csdid / csdid2 (Stata) | SSC (Rios-Avila) | | Callaway-Sant'Anna in Stata. csdid defaults to short gaps and needs `long2`; csdid2 defaults to long differences and is faster. Both from the Mixtape ch. 10 code blocks, option names not API-verified here |
+| DIDmultiplegtDYN | CRAN; github.com/Credible-Answers | 2.4.0 (2026-06-30) | dCDH intertemporal, on/off treatments; the R port of Stata's did_multiplegt_dyn and the name to use. polars is only a Suggests dependency, yet with polars installed but not attached the call fails with "object 'pl' not found" (seen 2026-11-20); install it from rpolars.r-universe.dev and attach it first (template section 8b). DIDmultiplegt (2.1.0, 2026-02-17) is now a wrapper: `did_multiplegt(mode, ...)` with mode "dyn" calls did_multiplegt_dyn, "had" calls did_had, and "old" calls the 2020 estimator (CRAN reference manual, checked 2026-11-20); call did_multiplegt_dyn directly |
+| DIDHAD | CRAN; github.com/Credible-Answers | 2.0.0 (2025-08-18) | did_had, heterogeneous adoption designs with quasi-untreated units (`dechaisemartin2026nountreated`); the name is case-sensitive. The `yatchew` option needs YatchewTest (1.1.1 seen). Signature checked against the installed help 2026-11-20 |
+| DIDmultiplegtSTAT | GitHub ONLY: github.com/Credible-Answers/did_multiplegt_stat (not on CRAN) | 1.0.0 (installed 2026-10-20) | did_multiplegt_stat, static AOSS, WAOSS, and IV-WAOSS estimators with stayers (`dechaisemartin2022stayers`); install with `remotes::install_github("Credible-Answers/did_multiplegt_stat/R")`. `cluster` is in the 1.0.0 formals but missing from the help page's usage block |
+| triplediff | CRAN | 0.2.4 (2026-06-13) | doubly robust triple differences with covariates and staggered adoption, `ddd()` and `agg_ddd()` (Ortiz-Villavicencio and Sant'Anna 2025, `ortizvillavicencio2025better`); template section 8c |
+| csdid / csdid2 (Stata) | SSC (Rios-Avila) | | Callaway-Sant'Anna in Stata. csdid 2.0.0 defaults to `base_period(universal)` (long differences); 1.8x defaulted to varying (short gaps), so on 1.8x pass `long2`, which 2.0.0 keeps only as a deprecated compatibility name. csdid 2.0.0 also made not-yet-treated units the default comparison group, where 1.82 used never-treated; pass `nevertreated` to restore the old group (upstream reading of the changelog at psantanna.com/csdid/news.html, 2026-10-09; not re-run here). The csdid2 default is unverified |
 | summclust | ARCHIVED from CRAN 2025-11-02; install from s3alfisc.r-universe.dev | 0.7.0 (r-universe build 2026-08-03; last CRAN release 0.7.2, 2023-08-10) | CV3 cluster-jackknife vcov, leverage, partial leverage, leave-one-cluster-out betas |
 | fwildclusterboot | ARCHIVED from CRAN 2024-05-29; install from s3alfisc.r-universe.dev | 0.14.3 (r-universe build 2026-08-01; ahead of the last CRAN release 0.13.0) | boottest wild cluster bootstrap: WCR/WCU, Rademacher/Webb weights, MNW "33" variants |
 | clubSandwich | CRAN | 0.7.0 (2026-05-04) | CR2 vcovCR + Satterthwaite coef_test, the CRAN-resident cross-check |
@@ -81,7 +84,7 @@ the rows). Each method with the assumption that is its price:
 | CV3 cluster jackknife with t(G-1) | across-cluster independence only | the default first line at any G, not a few-clusters specialist; sometimes under-rejects; still fails with very few treated clusters |
 | CR2 with Satterthwaite dof | a working model for the dof (identity or random-effects variance); the Imbens-Kolesar variant fails with absorbed cluster FEs | confirmation tool, not first line; the dof can fall far below G-1 |
 | Donald-Lang | homoskedastic Gaussian cluster shocks | few treated and few untreated (the one row MNW do not discuss) |
-| Conley-Taber | treated clusters share controls' error distribution (fails under heterogeneous effects or unequal sizes) | many controls, few treated; RI-beta-like, so under cluster-size heterogeneity prefer RI-t (MacKinnon-Webb 2020b) |
+| Conley-Taber (`conley2011inference`) | treated clusters share controls' error distribution (fails under heterogeneous effects or unequal sizes) | many controls, few treated; RI-beta-like. When treated clusters are systematically larger or smaller than controls, neither RI-beta nor RI-t performs well; RI-t usually does better, and it may need a much larger G than the WCR bootstrap (MNW Section 6.2; MacKinnon and Webb 2020, `mackinnon2020randomization`) |
 | Ferman-Pinto | heteroskedasticity only from observables (size); the restriction is exactly why it can work with one treated cluster (MNW p. 287) | Conley-Taber setting plus size variation |
 | Hagemann permutation | bound on maximal relative heterogeneity; no cluster-specific trend heterogeneity in Y(0); G1 >= 4 and G - G1 >= 4 | few clusters both sides |
 | Cluster wild bootstrap (WCR) | homogeneity conditions that fail with cluster-and-time FEs or heterogeneous effects (Canay-Santos-Shaikh) | not a general fix. With few treated it under-rejects (every other method over-rejects); a bimodal bootstrap distribution is the tell; use Webb 6-point weights plus enumeration when 2^G is small; the rescue is the ordinary wild restricted (WR, observation-level weights) bootstrap |
@@ -104,8 +107,9 @@ Condensed from `mackinnon2023cluster` Section 9:
    intervals, as a matter of course. Agreement means finite-sample problems are probably not
    severe. Disagreement means try more variants and the map.
 5. With few or atypical treated (or control) clusters, even CV3 and WCR are unreliable; verify
-   with randomization inference (RI-t degrades less than RI-beta under cluster-size
-   heterogeneity).
+   with randomization inference. RI-t degrades less than RI-beta under cluster-size
+   heterogeneity, but when treated clusters are systematically larger or smaller neither works
+   well (MNW Section 6.2).
 
 Concern zones, verbatim thresholds (p. 290): "few but balanced clusters (say, G <= 12)";
 "balanced but few treated (or few control) clusters (say G1 <= 6 or G - G1 <= 6)"; "seriously
@@ -145,17 +149,19 @@ whole point of the table: a mechanism can leave PT intact and still wreck the pr
 | Mechanism | Parallel trends | Pre-trends | What to do |
 |---|---|---|---|
 | Common constant trend in Y(0) | cannot be violated, for any assignment rule | clean | nothing; covariates are unnecessary here |
-| Selection on baseline Y(0) (enrolled below a threshold on Y) | holds | broken mechanically, a dip at t = -1, because the baseline is both the selection point and the omitted category | no fix, because no problem. Do not re-base to t = -2: PT held from the original baseline. See the HonestDiD note below |
+| Selection on baseline Y(0) (enrolled below a threshold on Y) | holds only under the martingale condition E[Y_2(0) given the unit effect and the baseline shock] = Y_1(0), a unit-root restriction on the shocks (Ghanem, Sant'Anna, and Wüthrich, arXiv 2203.09001, Corollary 3.3); fails when Y(0) mean-reverts (the Ashenfelter dip) | broken mechanically, a dip at t = -1, because the baseline is both the selection point and the omitted category | under the martingale condition, no fix: do not re-base to t = -2, since PT held from the original baseline (see the HonestDiD note below). Under mean reversion the dip is a real PT violation, before and after treatment, and needs a design that handles it |
 | Selection on fixed effects (only certain types enroll) | holds | clean | nothing |
 | Selection on observables | holds conditional on X | clean given X | conditional PT: RA, IPW, or DR |
 | Imperfect foresight about own gains | holds | clean | nothing |
-| Selection on realized gains (Perfect Doctor, essential heterogeneity) | broken | E[Y(0)] diverges before and after, so pre-trends usually show it | DiD is biased by construction; clean pre-trends are no defense. Route out |
+| Selection on realized gains (Perfect Doctor, essential heterogeneity) | broken | E[Y(0)] diverges before and after, so pre-trends usually show it | DiD is biased by construction; clean pre-trends are no defense. Route out to causal-design (prompt.md refusal list, case 3) |
 
 HonestDiD interaction, the skill's own judgment and stated in neither source: relative
 magnitudes anchors on the largest pre-treatment violation, so a mechanical baseline dip from
-selection on baseline Y(0) inflates the anchor and the robust interval with it. Prefer
-smoothness there, or recompute the anchor from the pre-treatment periods excluding the selection
-period, and say which. The mirror-image failure is that under selection on realized gains the
+selection on baseline Y(0) inflates the anchor and the robust interval with it. That
+inflation happens only under the martingale (random-walk) condition in the table. In that case,
+prefer smoothness, or recompute the anchor from the pre-treatment periods excluding the
+selection period, and say which you did. Under mean reversion, the dip is a real violation and
+the relative-magnitudes anchor is correct. The mirror-image failure is that under selection on realized gains the
 pretest-plus-HonestDiD chain passes a design that is biased by construction.
 
 ## Triple differences: assumption and specifications (Olden and Møen 2022; Gruber 1994)
@@ -236,9 +242,10 @@ the condition that matters, because PT is a statement about Y(0). When dropout i
 outcome (churned users, delisted stores, closed accounts, the worker who leaves because earnings
 fell), PT breaks and forcing balance by dropping units does not fix it: reason about the
 mechanism instead. Options once the mechanism is understood are imputation of the missing
-untreated cells (Heckman 1979; Athey et al. 2021; BJS 2024) and the chained DiD of Bellego,
-Benatia, and Dortet-Bernadet (2024), which chains short-run effects across adjacent-period
-overlaps and so discards nothing. Report attrition rates by cohort either way, since
+untreated cells (Heckman 1979; Athey et al. 2021; BJS 2024) and the chained DiD of Bellégo,
+Benatia, and Dortet-Bernadet (2025, Journal of Econometrics 248, 105783, `bellego2025chained`),
+which chains short-run effects across adjacent-period overlaps and so discards nothing. The R
+package `cdid` implements it (CRAN 1.3.0.1, checked 2026-11-20). Report attrition rates by cohort either way, since
 differential attrition is itself a PT diagnostic. With covariates: if the
 joint distribution of (D, X) is time-invariant, pool across periods for precision; if
 composition may change, do not pool, target ATT(2 | sampled in 2), and run the Sant'Anna-Xu
@@ -257,16 +264,22 @@ unbalanced data no longer equals the CS estimator; replace unit FEs with group d
   and the nonlinear model and comparing them, as a comparison of assumptions.
 - fixest::sunab equals CS-never numerically on balanced panels; on unbalanced panels the
   equivalence fails (see above).
-- lpdid (local projections DiD) is equivalent to the CS-NYT plug-in (Dube-Girardi-Jorda-Taylor).
+- lpdid (local projections DiD; Dube, Girardi, Jordà, and Taylor 2025, Journal of Applied
+  Econometrics 40(7): 741-758, `dube2025local`): the reweighted LP-DiD, which recovers an
+  equally weighted ATT, equals the CS-NYT estimator. The baseline variance-weighted LP-DiD
+  equals the Cengiz et al. stacked regression instead. State which version you ran.
 - dCDH weight diagnostics (TwoWayFEWeights) are not a staggered-adoption tool. Any within
   regression with a time-varying treatment and heterogeneous effects has an implicit weighting
   problem, so the diagnostic is available to a plain fixed-effects fit on an on/off treatment
   too, even with no cohorts and no adoption date. The template files it under divergence
   diagnostics because that is where it usually earns its run, not because staggering is required.
 - Stacked regression (clean-controls stacks) appears in marketing practice and in the AMA
-  Marketing News routing source (Li, Luo, and Pattabhiramaiah 2024; 'AMA' hereafter); its
-  implicit variance weights are a known problem (Baker et al.), so prefer Callaway-Sant'Anna
-  or Sun-Abraham unless the stack weights are examined and reported.
+  Marketing News routing source (Li, Luo, and Pattabhiramaiah 2024; 'AMA' hereafter). Wing,
+  Freedman, and Hollingsworth (2024, NBER 32054, `wing2024stacked`) show that the basic stacked
+  regression identifies no average causal effect, because its implicit weights mix
+  sub-experiments in proportions set by their sample sizes and treatment shares. Their
+  corrective sample weights restore an ATT. Prefer Callaway-Sant'Anna or Sun-Abraham, or run
+  the stack only with those weights applied and reported.
 
 ## Estimand and estimator under heavy tails (Winkler et al. 2026, companion Steps 1-4)
 
@@ -359,3 +372,39 @@ implement the panel form (Wooldridge 2023), which coincides with the 2026 estima
 FEs are dropped. etwfe centers controls by cohort, the 2023 form; that changes only the raw
 δ̂ coefficients, since centering does not affect the ATTs (p. 76).
 
+## Beyond the absorbing binary treatment
+
+The routes prompt.md names, with calls checked against the installed packages on 2026-11-20
+(DIDHAD 2.0.0, DIDmultiplegtSTAT 1.0.0) and run on simulated data in that layout.
+
+- Heterogeneous adoption designs: all units are untreated at first, all treated units start on
+  one date, and their doses differ. With never-treated units, the dCDH guide uses 2SLS of the
+  outcome change on the dose, with 1(dose > 0) as the instrument. Without them, use did_had,
+  which uses quasi-untreated units (dose close to zero) as the control group and tests that
+  such units exist (the QUG test in the output). Its `yatchew` option tests linearity of
+  E[change in Y | dose]. The DIDHAD 2.0.0 help states that, with untreated or quasi-untreated
+  units and under parallel trends, OLS of the outcome change on the dose is unbiased for the WAS
+  if and only if that conditional mean is linear (`dechaisemartin2026nountreated`). With no
+  quasi-untreated units, the design falls under refusal item 2 in prompt.md. The guide's
+  least-treated comparison needs homogeneous effects across doses, which this skill does not
+  accept as a default. Call: `did_had(df, outcome, group, time, treatment, effects = 1,
+  placebo = 0, level = 0.05, kernel = "epa", bw_method = "mse-dpi", trends_lin = FALSE,
+  dynamic = FALSE, yatchew = FALSE, graph_off = FALSE)`. `dynamic = TRUE` scales effect l by
+  the cumulative dose from F to F-1+l, for outcomes that respond to past doses.
+- Static estimators with stayers: did_multiplegt_stat computes the AOSS, the WAOSS, and an IV
+  variant for a binary, discrete, or continuous treatment when some units keep their treatment
+  unchanged between consecutive periods (`dechaisemartin2022stayers`). It assumes no dynamic
+  effects: the period-t outcome depends only on the period-t treatment. The function has no lag
+  argument; to allow effects up to k lags, re-estimate on units whose treatment did not change
+  over the k prior periods, which shrinks the sample. The price of using did_multiplegt_dyn
+  instead is parallel trends over a longer horizon. With no stayers, use did_had or de
+  Chaisemartin, D'Haultfoeuille, and Vazquez-Bare (2024, `dechaisemartin2024nostayers`). Call:
+  `did_multiplegt_stat(df, Y, ID, Time, D, Z = NULL, estimator = c("aoss", "waoss"),
+  estimation_method = NULL, placebo = FALSE, switchers = NULL, other_treatments = NULL,
+  cluster = NULL)`; `estimation_method` takes "ra", "ps", or "dr" (the default) for the WAOSS.
+- Several treatments: TwoWayFEWeights' `other_treatments` argument returns the weights when the
+  TWFE regression includes other treatments, and did_multiplegt_stat takes `other_treatments`
+  too. For sequential treatments, run did_multiplegt_dyn on the units that already received the
+  first treatment, with the first treatment's adoption date in `trends_nonparam`. Source: de
+  Chaisemartin and D'Haultfoeuille (2023, Journal of Econometrics 236(2), 105480,
+  `dechaisemartin2023several`).

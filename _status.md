@@ -1,5 +1,18 @@
 # Kit maintenance status
 
+- Updated: 2026-11-20.
+- Latest maintenance: ported upstream method-pack correctness fixes from
+  `7801e3c` into all nine method packs, the decision tree, and the shared
+  bibliography (53 entries added, one orphan removed). Templates are
+  straight-line with headers and equation comments. Lock entries for the seven
+  method families record `synced_commit: 7801e3c`.
+- Verification: nine templates exit 0 on synthetic data (blocks for
+  uninstalled packages not run; see the audit); contract tests, method-facade
+  and upstream-audit tests, project parity, and whitespace checks pass.
+- Open: canon admissions for Noack and Rothe 2024, Rao 2026, and new did, iv,
+  and synthetic-control keys await user approval; several upstream-sourced
+  figures remain unverified locally. Evidence: docs/upstream-absorption-audit.md,
+  "Method-pack correctness sync: 2026-11-20".
 - Updated: 2026-10-29.
 - Latest maintenance: added a Stage 7 editorial preference to repeat specific
   nouns where demonstrative phrases or pronouns could be ambiguous.

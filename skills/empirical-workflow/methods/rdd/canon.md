@@ -46,9 +46,9 @@ Statistics in Medicine 42(24): 4484-4513. Key: `cattaneo2023guide`.
   threshold, no multiplicity correction); first stage tested inside the bandwidth, never
   full-sample (F 698 valid vs F 1.51 failed); fuzzy-ratio balance; per-check bandwidth
   conventions (fresh per covariate for balance, original for donut, one-sided placebo cutoffs);
-  the two disqualifying red flags (off-cutoff take-up jumps, smallest-window imbalance; the
-  skill conditions the second on outcome relevance, per SKILL.md) and the refusal to estimate
-  when a design fails.
+  the two red flags (off-cutoff take-up jumps, smallest-window imbalance; treating the first as
+  disqualifying on its own and conditioning the second on outcome relevance are this skill's
+  judgment, per SKILL.md) and the refusal to estimate when a design fails.
 - Binds when: executing any RD; every fuzzy design; deciding whether to walk away.
 - Implement: the verbatim R workflow block (reproduced in template.R); replication
   at rdpackages.github.io.
@@ -61,8 +61,10 @@ Statistics in Medicine 42(24): 4484-4513. Key: `cattaneo2023guide`.
 Robust bias-corrected inference (this canon) vs honest uniform-in-bias inference
 (Armstrong-Kolesar; Imbens-Wager; package RDHonest). The canon's critique: a data-driven
 smoothness constant destroys the uniformity, and a manual one is hand-picking the bandwidth by
-another name. Default RBC; offer RDHonest alongside on request with the M choice defended in
-text. Presented as live, not settled.
+another name. RDHonest's data-driven routes are RDSmoothnessBound() and the rule-of-thumb M
+used when M is omitted. Default RBC; offer RDHonest alongside on request with the M choice
+defended in text. The honest school's fuzzy method is Noack and Rothe 2024 (proposed addendum
+below). Presented as live, not settled.
 
 ## Primary papers cited through the canon
 
@@ -75,7 +77,7 @@ elections); Gelman-Imbens 2019 (against global polynomials); Calonico-Cattaneo-F
 Cattaneo-Titiunik-Vazquez-Bare 2017 (inference comparison, binomial test) and 2019 (power);
 Card-Lee-Pei-Weber 2015 (kink); Imbens-Wager 2019 and Armstrong-Kolesar (honest school);
 Kolesar-Rothe 2018 (discrete scores, and the prohibition on clustering standard errors by the
-running variable, which binds for continuous scores too); Pei-Lee-Card-Weber (polynomial order);
+running variable); Pei-Lee-Card-Weber (polynomial order);
 Cattaneo-Idrobo-Titiunik Foundations and Extensions volumes; Ludwig-Miller 2007 (placebo-outcome
 exemplar); Calonico-Cattaneo-Titiunik 2015 (RD plots); Hartman (equivalence testing).
 
@@ -85,6 +87,12 @@ the origin of the data-driven MSE-optimal bandwidth rule this skill enforces); L
 the clustering-on-the-score practice Kolesar-Rothe overturned); Calonico-Cattaneo-Farrell-Titiunik
 2017 (`calonico2017rdrobust`, the rdrobust software paper a methods section cites for the
 implementation).
+
+Proposed addendum 2026-11-20, pending the user's approval (ported from the upstream tier-2
+audit; not yet read by this kit):
+- Noack and Rothe 2024 (`noack2024bias`), Econometrica 92(3): 687-711. Bias-aware confidence
+  sets for fuzzy RD, built like Anderson-Rubin sets. Binds for a weak in-bandwidth first stage,
+  a discrete score, or a donut. Caveat: not on CRAN; the authors' code is unchecked here.
 
 ## Exemplar rows
 

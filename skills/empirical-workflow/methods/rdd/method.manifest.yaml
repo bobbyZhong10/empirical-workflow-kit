@@ -1,6 +1,6 @@
 schema_version: 1
 method: rdd
-reviewed_at: 2026-07-28
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: regression discontinuity, robust bias correction, local randomization, and discrete scores

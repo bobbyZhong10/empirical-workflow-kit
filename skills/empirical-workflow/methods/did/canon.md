@@ -107,7 +107,9 @@ Journal of Econometrics 232(2): 272-299. Key: `mackinnon2023cluster`.
   standard error of this coefficient can easily be too small by a factor of five or more" at
   G1 = 1, and CV3 helps but still fails when G1 is very small) while WCR fails the other way
   (under-rejection, bimodal bootstrap distribution as the tell, ordinary WR bootstrap as the
-  rescue); RI-t over RI-beta under cluster-size heterogeneity; the five concern zones (G <= 12;
+  rescue); RI-t over RI-beta under cluster-size heterogeneity, with the Section 6.2 caveat that
+  neither works well when treated clusters are systematically larger or smaller, and RI-t may
+  need a much larger G than WCR; the five concern zones (G <= 12;
   G1 <= 6 or G - G1 <= 6; seriously unbalanced sizes; atypical treated clusters; leverage
   concentration); reporting G, cluster sizes, leverage, partial leverage, and effective
   clusters is part of the method.
@@ -116,10 +118,11 @@ Journal of Econometrics 232(2): 272-299. Key: `mackinnon2023cluster`.
 - Implement: Stata boottest, summclust, edfreg, randcmd (the paper's own stack); in R,
   fwildclusterboot 0.14.3 and summclust 0.7.0 (both archived from CRAN, r-universe builds),
   clubSandwich CR2/Satterthwaite, sandwich vcovBS jackknife (details.md package index and
-  did_template.R section 10); no R package implements RI-t, hand-roll it.
-- Scope limits: IV with clustered data explicitly out of scope (theory and simulations
-  insufficient; the iv skill must not cite it for clustered-IV fixes); two-way clustering
-  theory still developing; model-based inference only, with the design-based AAIW branch set
+  template.R section 10); no R package implements RI-t, hand-roll it.
+- Scope limits: on IV, Section 5 says only that IV coefficients are biased in finite samples
+  and recommends the equal-tail bootstrap P value; the guide does not develop clustered-IV
+  inference further (an earlier "explicitly out of scope" reading was not found in the text,
+  per the upstream audit of 2026-10-09); two-way clustering theory still developing; model-based inference only, with the design-based AAIW branch set
   aside; Donald-Lang is the one map row the guide does not discuss.
 - Quote: "it is therefore absolutely essential to report the number of clusters, G, whenever
   inference is based on a CRVE. This is even more important than reporting N."
@@ -189,17 +192,20 @@ AEA Papers and Proceedings 116: 75-80. Key: `wooldridge2026nonlinear`.
 
 ## Ghanem, Sant'Anna, and Wüthrich
 
-"Selection and Parallel Trends". Key: `ghanem2022selection` (still a preprint, SSRN 4215029;
-the circulating version is dated 2024, which is how the Mixtape cites it).
+"Selection and Parallel Trends". Key: `ghanem2022selection` (still a preprint, SSRN 4215029 and
+arXiv 2203.09001; the Mixtape cites a 2024 version). Companion: "When Should Pre-trends Be
+Parallel?", AEA Papers and Proceedings 116: 64-69 (2026), key `ghanem2026when`.
 
 - Role: the assignment-mechanism half of parallel trends, and the source for SKILL.md's "Why
   these units were treated". Read alongside Marx, Tamer, and Tang (2024) on forward-looking
   choice.
 - Settles: which selection mechanisms are compatible with PT (common constant trend, selection
-  on baseline Y(0), selection on fixed effects, selection on observables, imperfect foresight)
-  and which is not (selection on realized gains, Heckman-Urzua-Vytlacil essential heterogeneity,
-  after Roy 1951); and that selection on baseline Y(0) breaks pre-trends mechanically while
-  leaving PT intact, because the baseline is both the selection point and the omitted category.
+  on baseline Y(0) under the martingale condition of Corollary 3.3, selection on fixed effects,
+  selection on observables, imperfect foresight) and which is not (selection on realized gains,
+  Heckman-Urzua-Vytlacil essential heterogeneity, after Roy 1951). Selection on baseline Y(0)
+  breaks pre-trends mechanically, because the baseline is both the selection point and the
+  omitted category. It leaves PT intact only under the martingale condition (a unit-root
+  restriction on the shocks). When Y(0) mean-reverts, PT fails (the Ashenfelter dip).
 - Binds when: reading a pre-trend picture; deciding whether a baseline dip is a problem; setting
   the HonestDiD relative-magnitudes anchor.
 - Implement: names no software. The mechanism table and the HonestDiD interaction are in
@@ -219,8 +225,8 @@ working paper; this is the published version.
   comparable to CS or TWFE coefficients.
 - Binds when: choosing `base_period`; reading someone else's CS or dCDH event study; deciding
   whether to overlay estimators on one plot.
-- Implement: `base_period = "universal"` in R's did; `long2` in Stata's csdid (csdid2 already
-  defaults to long differences).
+- Implement: `base_period = "universal"` in R's did. Stata's csdid 2.0.0 defaults to the
+  universal base period; on csdid 1.8x pass `long2`. The csdid2 default is unverified.
 
 ## Named disagreements the skill carries
 
@@ -284,8 +290,10 @@ date: `wooldridge2023simple` (nonlinear DiD with panel data, Econometrics Journa
 revised April 2026, preprint, cited by Wooldridge as Deb et al. 2025); `santossilva2006log`
 (PPML consistency, the log of gravity); `solon2015weighting` (what are we weighting for);
 `correia2020ppmlhdfe` (ppmlhdfe); `ciani2019multiplicative` (multiplicative DiD and the
-variance-shift diagnostic, J. Econometric Methods 8(1)). Wooldridge 1997 (the QMLE consistency
-result the companion cites) is cited in prose only; it has no entry yet.
+variance-shift diagnostic, J. Econometric Methods 8(1)). Wooldridge 1997, the QMLE consistency
+source the companion cites, did not resolve on Crossref (upstream check, 2026-10-09); prompt.md
+cites the primary result instead, Gourieroux, Monfort, and Trognon 1984
+(`gourieroux1984pseudo`).
 
 ## Exemplar rows
 

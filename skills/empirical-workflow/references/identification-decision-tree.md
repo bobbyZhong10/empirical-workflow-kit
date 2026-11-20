@@ -39,8 +39,8 @@ which date defines exposure and why the response cannot occur earlier.
 | Question | Required record or action |
 |---|---|
 | Can actors react before the actual treatment? | Define an **anticipation** window; exclude it, model it as a lead, or explain why anticipation is impossible. Do not classify anticipated outcomes as untreated. |
-| Is treatment binary, an intensity, repeated, or reversible? | Record first exposure, dose, every repeat treatment, and duration. A dose model needs a dose-response assumption; repeated events need non-overlapping or event-specific windows. |
-| Can treatment end? | Record the **treatment exit** date and the rule for post-exit observations. Do not use an absorbing-treatment estimator when treatment switches off. |
+| Is treatment binary, an intensity, repeated, or reversible? | Record first exposure, dose, every repeat treatment, and duration. A dose model needs a dose-response assumption; repeated events need non-overlapping or event-specific windows. A dose that starts on one date for every treated unit is a heterogeneous adoption design (`did_had` in the did pack); a dose that changes while some units keep theirs uses the dCDH static estimators with stayers (`did_multiplegt_stat`). |
+| Can treatment end? | Record the **treatment exit** date and the rule for post-exit observations. Do not use an absorbing-treatment estimator when treatment switches off. Plain fixed effects fit an on/off treatment only when all units switch together; otherwise use the dCDH intertemporal estimator (`did_multiplegt_dyn` in the did pack). |
 | Can one unit affect another? | Name plausible **spillover** or interference paths, the exposure mapping, and the credible SUTVA scope. Use buffers, network/market exposure, or a design that models interference; otherwise limit the claim. |
 | Does treatment affect being observed? | Report entry and exit, attrition, and post-treatment sample selection by treatment status. Do not condition the main sample on a post-treatment variable without a recorded design argument. |
 | Does the data unit match assignment? | Aggregate or disaggregate only in a way consistent with treatment assignment. State the assigned unit, outcome unit, aggregation rule, and clustering level; avoid creating pseudo-replication. |
@@ -56,7 +56,7 @@ Once the design is locked, load exactly one focused pack:
 | Design decision | Focused method prompt |
 |---|---|
 | No defensible design selected yet | `methods/causal-design/prompt.md` |
-| Plain within-unit panel comparison | `methods/fixed-effects/prompt.md` |
+| Plain within-unit panel comparison: a continuous intensity with no comparison group, or a binary on/off treatment that all units switch together | `methods/fixed-effects/prompt.md` |
 | Conditional exchangeability on measured covariates | `methods/selection-on-observables/prompt.md` |
 | Difference-in-differences, event study, or DDD | `methods/did/prompt.md` |
 | Instrumental variables | `methods/iv/prompt.md` |
@@ -98,9 +98,20 @@ and state that reason. TWFE is reference-only, clearly labeled as such.
 - Show cohort/event-time estimates and distinguish never-treated from
   not-yet-treated comparisons.
 - If treatment exit occurs, use an estimator that permits non-absorbing,
-  on/off treatment; do not recode exits as continued exposure.
+  on/off treatment; do not recode exits as continued exposure. Plain fixed
+  effects apply only when all units switch together; otherwise use
+  `did_multiplegt_dyn`, or `did_multiplegt_stat` when past treatments
+  plausibly do not affect the current outcome.
 - For intensity or repeat treatment, define the estimand, comparison state,
-  carryover rule, and event overlap rule before estimation.
+  carryover rule, and event overlap rule before estimation. A dose that every
+  treated unit starts on one date goes to `did_had`, which needs quasi-untreated
+  units with doses close to zero; a changing dose with stayers goes to
+  `did_multiplegt_stat`. Several simultaneous treatments need the dCDH
+  several-treatments route in the did pack; a TWFE coefficient on one treatment
+  can be contaminated by the others.
+- With one treated unit or cluster, CV1, CV3, and the wild cluster bootstrap
+  all fail. Route to synthetic control after aggregating to the treated unit,
+  or to a cluster-level Fisher randomization test.
 - Pre-trend non-rejection is weak evidence with short or noisy pre-periods.
   Report a Rambachan-Roth-style sensitivity analysis stating the violation that
   would overturn the conclusion.
@@ -159,9 +170,13 @@ sample selection identified in Tree 0.
 | Duration | Hazard model | State censoring and risk-set construction. |
 | Ordinal | Linear and ordered model | Interpret cautiously. |
 
-Cluster at treatment assignment. Report the number of clusters; with roughly
-fewer than 40 clusters, use wild-cluster bootstrap or an equally justified
-small-cluster method.
+Cluster at the level where treatment was assigned or the sample was drawn, and
+say which. Report the number of clusters. When clusters are few or unbalanced,
+the first line is CV3 (the cluster jackknife) with the wild cluster restricted
+bootstrap, cross-checked with CR2 and Satterthwaite degrees of freedom
+(`methods/causal-design/shared-rules.md`). The wild cluster bootstrap fails with
+one treated cluster: route to synthetic control or Fisher randomization
+inference.
 
 ## Recording the path
 
