@@ -70,8 +70,8 @@ Statistical Science 23(2): 237-249. Key: `freedman2008logistic`.
 Annals of Applied Statistics 7(1). Key: `lin2013agnostic`. Approved addendum.
 
 - Role: closes Freedman's OLS critique; the covariate-adjustment default.
-- Settles: OLS with demeaned covariates and full treatment interactions cannot hurt
-  asymptotic precision and is weakly more efficient than uninteracted adjustment; the
+- Settles: under complete randomization, OLS with demeaned covariates and full treatment
+  interactions cannot hurt asymptotic precision and is weakly more efficient than uninteracted adjustment; the
   sandwich variance is consistent or asymptotically conservative under the Neyman model;
   equal arms make the legacy specification benign, imbalanced arms are where interactions
   protect; adjustment bias is order 1/n with an estimable leading term; covariates chosen
@@ -144,12 +144,24 @@ Read: NBER WP 11721 (numbers quoted are the WP's).
 
 Resolver-verified entries in causal.bib (field-experiment block): Neyman 1923/1990 and
 Fisher 1935 (foundations); Imbens-Rubin 2015 (the long-form source); Freedman 2008
-Adv. Appl. Math. (OLS critique); Imbens-Kolesar 2016 (small-sample robust SEs); Young 2019
+Adv. Appl. Math. (OLS critique, two arms); Imbens-Kolesar 2016 (small-sample robust SEs); Young 2019
 (Channeling Fisher); Athey-Imbens 2016 and Wager-Athey 2018 (honest trees, causal forests);
 List-Shaikh-Xu 2019 (multiple testing); Hudgens-Halloran 2008, Athey-Eckles-Imbens 2018,
 Crepon et al. 2013 (interference); Imbens-Manski 2004 and Horowitz-Manski 2000 (bounds and
 intervals); Rosenblum-van der Laan 2010 and Ye et al. 2023 (standardization robustness);
 Cohen-Fogarty 2024 (no-harm calibration); Bai 2022 (matched pairs); Tauchmann 2014
-(leebounds); Semenova 2025 (generalized Lee bounds, the published "Better Lee Bounds", now
-J. Econometrics 251); plus reused iv-block entries imbens1994identification,
+(leebounds); Semenova 2025 ("Generalized Lee bounds", J. Econometrics 251); plus reused iv-block entries imbens1994identification,
 angrist1996identification, balke1997bounds and the shared abadie2023clustering.
+
+Additions of 2026-11-20, ported from the upstream method audit (each entry is in the upstream
+causal.bib with its Crossref record). Each settles one rule in prompt.md or details.md:
+`cytrynbaum2024covariate` and `liu2020regression` (Lin adjustment under stratified
+assignment needs stratum indicators), `bai2024covariate` (pair fixed effects with matched
+pairs), `freedman2008several` (pooled adjustment can hurt with several arms),
+`negi2021revisiting` and `negi2025robust` (separate per-arm adjustment keeps the guarantee),
+`chen2024logs` (no log route for outcomes with zeros), `johari2022always`,
+`waudbysmith2024time`, and `ham2026design` (confidence sequences under continuous
+monitoring; not implemented), `stoye2009more` (the Imbens-Manski interval assumes
+superefficient estimation of the bound width), `bertanha2020external` (complier
+comparability tests, built for fuzzy RD), and `leung2022causal` and `savje2021average`
+(network asymptotics under decaying or bounded unknown interference).

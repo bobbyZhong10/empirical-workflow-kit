@@ -12,7 +12,7 @@ Borda aggregation mixing preference direction and intensity (AKM Prop 1; BHHY Pr
 generalizes it to any independent-profiles randomization), a positive AMCE does not imply
 a majority preference, and the AMCE identifies the effect on expected vote share in the
 election defined by the design's attribute and voter distributions, for any preference
-structure and any number of candidates (BHHY Prop 2). The claims firewall is bilateral:
+structure and any number of candidates (BHHY Prop 2, p. 510). The claims firewall is bilateral:
 BHHY's own reporting rules ban reading an AMCE as a majority preference, a
 proportion-preferring difference, or a probability-of-winning effect. Contested: BHHY show
 vote share is the modal estimand of empirical election research (87% of 82 reviewed
@@ -22,9 +22,10 @@ consequence, their handedness case); AKM show the modal conjoint paper writes ma
 sentences anyway (83% preference talk, 51% electoral framing). The audits sample different
 literatures and both hold; the defect is in applied prose, and both papers say so.
 Asymmetries carried honestly: AKM's bounds (their Prop 2) and sign condition (Prop 3) are
-undisputed and are the only practical route to a proportion claim, because BHHY show
-direct estimation of the fraction preferring from typical conjoint data is biased toward
-0.5; AKM's ceteris paribus definition of attribute preference is the weak flank (with
+undisputed and are the only practical route to a proportion claim, because BHHY (p. 502)
+call the fraction preferring infeasible to estimate from typically sized conjoint data,
+where individual-level data are sparse ("biased toward 0.5" is unconfirmed: the main text
+does not say it, and the Supplementary Material was not read); AKM's ceteris paribus definition of attribute preference is the weak flank (with
 three binary attributes only 1/7 of comparisons per attribute inform it; undefined under
 non-separability, which AKM's own Prop 4 concedes). Design dependence is absorbed rather
 than refuted: the AMCE is indexed by a stated target election, so cross-design AMCEs are
@@ -49,11 +50,10 @@ pi = 0, tau = 2, K = 4 gives [1/3, 2/3], so a zero AMCE tolerates a two-thirds m
 either way. Audit result: of the top-three-journal forced-choice conjoints 2016-2019Q1,
 only one paper's largest effect (0.30, binary, small K) clears the majority bound.
 
-    akm_bounds <- function(pi, K, tau) {
-      den <- K * (tau - 1) + tau
-      c(lo = max((pi * tau * K + tau) / den, 0),
-        hi = min((pi * tau * K + K * (tau - 1)) / den, 1))
-    }  # separability assumed; see Abramson et al. 2022 Prop 2 and their SI C
+    # separability assumed; see Abramson et al. 2022 Prop 2 and their SI C
+    den    <- K_prof * (n_lev - 1) + n_lev       # K_prof profiles, n_lev levels
+    akm_lo <- max((pi_amce * n_lev * K_prof + n_lev) / den, 0)
+    akm_hi <- min((pi_amce * n_lev * K_prof + K_prof * (n_lev - 1)) / den, 1)
 
 Sign-correspondence escape hatch (their Prop 3): if direction and intensity are
 uncorrelated for the attribute, the AMCE's sign matches the majority and understates the
@@ -195,17 +195,23 @@ ratings/rankings/choose-one-of-many without new research.
 
 FWER 1-(1-.05)^m: .401 at 10 tests, .642 at 20. Headline: >90% of 1,000 global-null
 simulations of the HHY immigration design (41 tests) contain at least one significant
-AMCE; mode 2. Ten-true-effects scenario: exact truth recovered 248/1,000 uncorrected vs
-~600-650 corrected; Bonferroni misses at least one true effect in ~30% of trials; BH
-almost never misses but is most lenient; Ash between, and it also shrinks point
+AMCE; fewer than 75 of 1,000 show none, and the Figure 1 histogram peaks at 2
+significant AMCEs (about 210 data sets, read off the bars). Ten-true-effects scenario:
+exact truth recovered 248/1,000 uncorrected vs 589-645 corrected (Table 2: BH 589,
+Bonferroni 625, uniform-mixture Ash 620, normal-mixture Ash 645); Bonferroni misses at
+least one true effect in ~30% of trials; BH is the method least likely to miss a true
+AMCE (their Section 4.2) but is most lenient; Ash between, and it also shrinks point
 estimates (smaller MSE, the only method improving magnitudes). Matched default: Ash when
-prior knowledge is weak (preregister the mixture family; insensitive at social-science
-test counts); BH at FDR .05 exploratory; BC confirmatory with the preregistered family m
-(count attribute-level comparisons minus constraint-excluded combinations, plus subgroup,
-balance, and quality tests). BC here is Liu-Shiraito's own recommendation, and the skill
-substitutes Holm at the same alpha and the same family: Holm rejects everything BC rejects
-under the same assumptions, so every BC simulation number above is a bound on Holm's (the
-~30% miss rate is a ceiling, not an estimate). Family discipline: realism-only attributes excluded from the
+prior knowledge is weak (preregister the mixture family; the uniform-mixture and
+normal-mixture families performed similarly in their simulations); BH at the family's FDR
+level (q = .10, ../causal-design/shared-rules.md) for screening. Liu and Shiraito's
+matched default for confirmatory work is BC with the preregistered family m (count
+attribute-level comparisons minus constraint-excluded combinations, plus subgroup,
+balance, and quality tests). This skill's confirmatory default is Romano-Wolf by
+respondent block bootstrap, with Holm as the fallback at the same alpha and the same
+family. Holm rejects everything BC rejects under the same assumptions, so every BC
+simulation number above is a bound on Holm's (the ~30% miss rate is a ceiling, not an
+estimate). Family discipline: realism-only attributes excluded from the
 family are excluded from reported findings. Always report corrected and uncorrected side
 by side and discuss status changes. Reanalysis anchor: Ash removed the
 construction-worker bonus in Hainmueller-Hopkins-Yamamoto 2014, and BC and Ash removed
@@ -240,8 +246,18 @@ posterior-mean partworths, move to mixtures or rhierMnlDP if skewed/multimodal;
 sign-constrain price only with the full explicit Prior; (4) run rhierMnlRwMixture with
 a large R (the man page: "Large R values may be required (>20,000)"; 50,000 keep 10 is
 a sane opening), Z centered with no
-intercept; (5) converge on trace + ACF + ESS via summary()/plot(), burn-in 10% default;
-(6) report mixture-implied population moments (nmix), individual partworths post-burn-in,
+intercept; (5) judge convergence by the Vehtari, Gelman, Simpson, Carpenter, and Bürkner
+(2021, Bayesian Analysis 16(2): 667-718) standard: four chains, split rank-normalized
+R-hat below 1.01 and bulk and tail ESS above 400 for every parameter, and rank plots in
+place of trace plots. bayesm runs one chain per call, so run four calls with different
+seeds, stack each `betadraw` (respondents x variables x draws) into an iterations x
+chains x variables array, and pass it to `posterior::summarise_draws()` with `rhat`,
+`ess_bulk`, and `ess_tail` (template section 8). A single chain's split R-hat cannot
+detect chains that settle in different regions, which is what four chains are for. The
+`summary()` default of a 10% burn-in is a convention. The template discards the first
+half of each chain and lets R-hat and the rank plots judge it. If any parameter fails,
+raise R and rerun all four chains;
+(6) report mixture-implied population moments (nmix), individual partworths post-warm-up,
 and QUANTILES, never just posterior means and sds (the authors' explicit instruction).
 
 Unconstrained prior defaults (man page, vignette, and source agree): a = rep(5, ncomp);
@@ -259,8 +275,10 @@ transform beta = SignRes*exp(beta*) shrinks WTP-relevant tails.
 Relatives: rhierMnlDP (Dirichlet-process heterogeneity; check posteriors of a, nu, v not
 piled at support ends); rhierLinearMixture (ratings analog); rhierBinLogit deprecated.
 Camera data: 332 respondents x 16 tasks, 4 brands + none, price in hundreds so defaults
-work. Citation hygiene: the package's own citation strings say "Rossi, Allenby and
-McCulloch (second edition 2024)"; the 2e's third author is Misra. Version-pin bayesm and
+work. Citation hygiene: the DESCRIPTION file's Description field says "Rossi, Allenby
+and McCulloch (Wiley second edition 2024)"; the 2e's third author is Misra.
+`citation("bayesm")` returns only the package itself (Rossi 2025, version 3.1-7) and names
+no book (both checked 2026-11-20). Version-pin bayesm and
 record sessionInfo; defaults changed across 2.0-2, 3.0, 3.1-0, 3.1-2, 3.1-3.
 
 ## WTP space (the Sonnier numbers)
@@ -268,16 +286,29 @@ record sessionInfo; defaults changed across 2.0-2, 3.0, 3.1-0, 3.1-2, 3.1-3.
 Trap: normal partworths over a lognormal price coefficient put prior mass near a zero
 price coefficient, so the implied WTP prior is fat-tailed and with 14-15 tasks the
 posterior never escapes it. Remedy: surplus parameterization, index
-(x'beta_i - p)/mu_i, theta_i = (beta_i', log mu_i)' ~ N; same sampler. Evidence: surplus
-recovers true WTP better in all four simulation DGPs including both generated by the
-utility model (worst case RMSE 1.52 vs 18.73, and in-sample LMD preferred the WRONG
-model there); sedans: utility-model WTP means 2-3x, sds 5-6x the surplus model's
-(Camry-vs-Passat mean $16,230 vs $7,000; sd $47,870 vs $9,730); a quarter of respondents
-implied to need a free Passat plus a subsidy; optimal prices $33,200 vs $25,800 (Taurus,
-largest shown relative difference $9,000) and >$1,500 vs ~$522 (camera, max shown $499);
-holdout LPD favors surplus in both data sets. Medians are much less prior-sensitive than
-means/sds (the Sawtooth practitioner dodge), but the median fix fails for
-decision-theoretic uses since actions depend on the whole distribution. Guardrails: the
+(x'beta_i - p)/mu_i, theta_i = (beta_i', log mu_i)' ~ N; same sampler. Evidence (page
+numbers from the published article): the surplus model has the lower average WTP RMSE
+in all four simulated data sets (Table 3, p. 320). In D1 and D2, generated by the
+utility model, the RMSEs are 49.23 vs 51.63 and 1.32 vs 1.74 (surplus vs utility). In
+D3 and D4, generated by the surplus model, they are 1.52 vs 18.73 and 0.92 vs 1.24. In
+D3 the in-sample LMD preferred the utility model although it recovered WTP badly
+(p. 321). LMD also preferred the utility model in D1 and D2, where it is the true
+model. Sedans: utility-model WTP means 2-3x, sds 5-6x the surplus model's (p. 323;
+Camry mean $16,230 vs $7,000, sd $47,870 vs $9,730, Table 7, p. 324); a quarter of
+respondents implied to need a free Passat plus a subsidy; optimal prices $33,200 vs
+$25,800 (Taurus, largest price difference shown in the experiment $9,000) and >$1,500 vs
+~$522 (camera, max shown $499; p. 329); holdout LPD favors surplus in both data sets
+(p. 324). Medians are much less prior-sensitive than means/sds (the Sawtooth
+practitioner dodge), but the median fix fails for decision-theoretic uses since actions
+depend on the whole distribution. The cause of the exploding means: in partworth space,
+WTP is the ratio of a partworth to the price coefficient, and when the heterogeneity
+distribution of the price coefficient has density at zero (a normal, or any mixture of
+normals), the ratio has no finite mean or variance (Daly, Hess, and Train 2012,
+Transportation 39(1): 19-31). Posterior means and sds of WTP then estimate nothing. WTP
+moments exist when the price coefficient is lognormal (bayesm's sign constraint, beta =
+-exp(beta*)) or otherwise bounded away from zero. Compute WTP draw by draw, as
+-beta_ik^(r) / beta_i,price^(r) for each respondent i and draw r, never as a ratio of
+posterior means, and report posterior quantiles (template section 9). Guardrails: the
 fit ranking is contested (Train-Weeks found the reverse ordering; Scarpa-Thiene-Train
 2008 records both), so the rule is "prior on the quantity you report"; finite WTP for
 everyone is an assumption when price screening is plausible; reservation prices need a
@@ -302,21 +333,27 @@ fielded no-buy option, equalization prices do not.
   paramorphic to the true underlying decision process." Fit and prediction never license
   a process claim.
 
-## Package index (versions verified 2026-07-29/31; signature-level details in
-## conjoint_template.R comments)
+## Package index
+
+Versions verified 2026-07-29/31. On 2026-11-20: estimatr, bayesm, posterior, and bayesplot
+were run in the template; projoint, factorEx, and logitr were checked against their CRAN
+reference manuals (and the projoint and factorEx sources); cregg's release was checked in
+the CRAN archive. Signature-level details are in the template.R comments.
 
 | Tool | Version | Role | Traps |
 |---|---|---|---|
-| projoint | 1.1.2 (CRAN 2026-07-15) | choice-level MMs/AMCEs, IRR estimation (repeated-task + extrapolation), tau correction, corrected SEs, plots | the maintained code path for the correction; methodology = clayton2026correcting; binary forced choice only |
-| factorEx | 1.1.0 (CRAN 2025-11-28) | design-based and model-based pAMCE | depends genlasso; target distributions supplied as per-factor marginals or joints |
+| projoint | 1.1.4 (CRAN 2026-08-28) | choice-level MMs/AMCEs, IRR estimation (repeated-task + extrapolation), tau correction, corrected SEs, plots | the maintained code path for the correction; methodology = clayton2026correcting; binary forced choice only; choice level takes one contrast per call through a `set_qoi()` object and stops without one, profile level sweeps all attributes |
+| factorEx | 1.1.0 (CRAN 2025-11-28) | design-based and model-based pAMCE | depends genlasso; target distributions supplied as per-factor marginals or joints, covering every formula factor in the sample's factor and level order; `pair` defaults to FALSE; `decompose_pAMCE` needs `effect_name = c(factor, level)` |
 | FindIt | 1.3.0 (CRAN 2025-09-23, verified 2026-08-05) | CausalANOVA for AMEs and AMIEs; test.CausalANOVA, ConditionalEffect, cv.CausalANOVA | maintained by Egami, well past the paper's 1.1.x; screen=TRUE delegates to glinternet, so the invariance claim covers collapse and estimation, not screening (our reading); vcov and CI.table are returned ONLY when screen and collapse are both FALSE; AME/AMIE2 are reported against the GRAND MEAN, so they do not match dummy-regression coefficients; docs disagree on boot (Usage and the code say 100, the argument text says 50), pass it explicitly |
 | cjoint | 2.1.3 (CRAN 2026-05-19) | AMCE reference implementation (HHY lineage) | AMCE-centered, not MM-centered |
-| cregg | 0.3.7 (ARCHIVED off CRAN 2024-09-05; GitHub dormant since 2020) | mm, mm_diffs, cj_anova, amce_by_reference API as the method reference | cite, do not depend; hand-roll MMs instead |
-| estimatr | 1.0.6 | lm_robust with clusters= for AMCEs/MMs by hand | the family's experiment workhorse; shared pin with field-experiment/causal-design |
+| cregg | 0.4.0 (last CRAN release 2020-06-28; ARCHIVED off CRAN 2024-09-05; GitHub dormant since 2020) | mm, mm_diffs, cj_anova, amce_by_reference API as the method reference | cite, do not depend; hand-roll MMs instead |
+| estimatr | 2.0.1 (run 2026-11-20) | lm_robust with clusters= for AMCEs/MMs by hand | the family's experiment workhorse; shared pin with field-experiment/causal-design |
+| posterior | 1.7.0 (run 2026-11-20) | summarise_draws() with rhat, ess_bulk, ess_tail on the four stacked bayesm chains | expects an iterations x chains x variables array; variable names go in the third dimension |
+| bayesplot | 1.16.0 (run 2026-11-20) | mcmc_rank_overlay() rank plots for the HB chains | takes the posterior draws_array directly |
 | ashr | 2.2-63 (CRAN 2023-08-21) | adaptive shrinkage: ash(betahat, sebetahat) on estimates + clustered SEs | composes with any estimator's output; BH/BC need only p.adjust |
 | CRTConjoint | 0.1.0 (verified 2026-07-31) | Ham-Imai-Janson carryover/profile-order randomization test | named in Clayton's appendix; signature verified in the template; re-verify at use |
-| bayesm | 3.1-7 (CRAN 2025-11-11) | rhierMnlRwMixture, rhierMnlDP, rhierLinearMixture, createX | the defaults/discrepancy traps above; unit-scale assumption; pass full Prior when sign-constrained |
-| logitr | 1.2.0 (verified 2026-07-31) | preference-space AND WTP-space MNL/mixed logit | the Sonnier rule's code path; the space switch is scalePar = "price"; re-verify at use |
+| bayesm | 3.1-7 (CRAN 2025-11-11, run 2026-11-20) | rhierMnlRwMixture, rhierMnlDP, rhierLinearMixture, createX | the defaults/discrepancy traps above; unit-scale assumption; pass full Prior when sign-constrained |
+| logitr | 1.2.0 (verified 2026-07-31; manual checked 2026-11-20) | preference-space AND WTP-space MNL/mixed logit | the Sonnier rule's code path; the space switch is scalePar = "price"; randScale = "ln" gives the lognormal scale of Sonnier's surplus model; re-verify at use |
 
 Hand-rolled MM in three lines (the cregg-independent route): per feature,
 estimatr::lm_robust(Y ~ 0 + factor(level), clusters = id) gives level MMs with

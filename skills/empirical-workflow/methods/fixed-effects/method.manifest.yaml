@@ -1,6 +1,6 @@
 schema_version: 1
 method: fixed-effects
-reviewed_at: 2026-08-26
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: panel fixed effects, strict exogeneity, clustered inference, and heterogeneous slopes

@@ -212,3 +212,39 @@ optional" rule is rejected; and `literature-review` now runs
 `bibliography-audit` on every entry a run adds before replying, marking the
 `.bib` `% UNAUDITED` when the audit cannot run. Evidence:
 `docs/evidence/upstream-tooling-port-2026-11-20.md`.
+
+## 2026-11-20: Port upstream method-pack correctness fixes
+
+Port the upstream Tier 1 and Tier 2 correctness fixes and the later did,
+conjoint, and iv fixes from `ericluo04/claude-academic-workflow` at `7801e3c`
+into all nine method packs. Each work-list item in
+`docs/evidence/upstream-delta-2026-11-20.md` was checked against the upstream
+commits and, for code, against the installed package or its source. Where
+upstream was wrong at the installed version (augsynth `multisynth` with a
+`unit` column, estimatr pins, cdid version, CLR with many instruments), the
+local text follows the checked behavior instead.
+
+Templates are straight-line reference scripts: user-defined functions,
+closures, and S3 adapters were inlined, each opens with a purpose, inputs,
+outputs, and constructed-variable header, and each estimator call has an
+estimating-equation comment. Upstream's `clustered` branching and closure
+structure were not imported, and Tier 3 restructures were rejected as a class.
+
+Oster's delta: the family does not treat it as a reporting standard (Masten
+and Poirier 2026). When a coauthor or referee asks for it, report it beside
+the Cinelli-Hazlett values and state its limits. This adapts upstream, which
+drops the delta.
+
+The decision tree routes dose-response and heterogeneous adoption to dCDH
+`did_had` and `did_multiplegt_stat`, sends on/off treatment to plain FE only
+when all units switch together, and replaces the "fewer than 40 clusters"
+bootstrap rule with the shared-rules clustering rule. `scripts/audit_upstream.py`
+accepts a per-entry `synced_commit`, and the seven synced lock entries record
+`7801e3c`. New canon admissions (Noack and Rothe 2024, Rao 2026, and the new
+did, iv, and synthetic-control keys) await user approval.
+
+Verification: all nine templates ran to exit 0 on synthetic data, with blocks
+for uninstalled packages not executed (listed in the audit). Contract tests,
+method-facade and upstream-audit tests, project parity, and `git diff --check`
+passed. Dispositions: `docs/upstream-absorption-audit.md`, section
+"Method-pack correctness sync: 2026-11-20".

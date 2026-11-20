@@ -1,22 +1,26 @@
 # RDD lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
+Heavy reference content the SKILL.md points into. Current as of 2026-07-28; package rows for
+rdrobust, rdlocrand, and RDHonest re-checked 2026-11-20.
 
-## Package index (every row re-verified against CRAN 2026-08-26; suite home rdpackages.github.io)
+## Package index (re-verified against CRAN 2026-08-26; suite home rdpackages.github.io)
+
+The rdrobust, rdlocrand, and RDHonest rows were re-checked against the installed packages'
+help and source on 2026-11-20.
 
 | Package | CRAN version | Role | Traps |
 |---|---|---|---|
-| rdrobust | 4.0.0 (2026-05-16) | rdrobust, rdbwselect, rdplot | `all=` removed from rdrobust(), now summary(fit, all=TRUE); cluster= needs vce="cr1/2/3" (use cr2, our default across these skills, following the small-G cluster-robust literature); masspoints="adjust" default |
+| rdrobust | 4.1.1 (2026-10-07) | rdrobust, rdbwselect, rdplot | `stdvars` defaults to TRUE in 4.1.1 (x and y are standardized before bandwidth selection), and ginv.tol is 1e-15, so state the version when comparing against a 4.0.0 run; `fit$bws` is a 2 x 2 matrix (rows h and b, columns left and right), so index it by name; passing h without b sets b = h. Since 4.0.0: `all=` removed from rdrobust(), now summary(fit, all=TRUE); cluster= needs vce="cr1/2/3" (use cr2, our default across these skills, following the small-G cluster-robust literature); masspoints="adjust" default |
 | rddensity | 3.0 (2026-05-21) | density + built-in binomial table, rdplotdensity | argument is camelCase `massPoints`; binomial via bino/binoW/binoNW; imports lpdensity (>= 2.2), so R needs no separate install where Stata does |
-| rdlocrand | 2.0 (2026-05-14) | rdwinselect, rdrandinf, rdsensitivity, rdrbounds | rdwinselect needs covariates; level=0.15 default is the loose balance threshold by design |
+| rdlocrand | 3.0 (2026-10-04) | rdwinselect, rdrandinf, rdsensitivity, rdrbounds | the cutoff argument is `cutoff=`, not `c=`; rdwinselect needs covariates; level=0.15 default is the loose balance threshold by design; 3.0 adds vce="HC1"/"HC2"/"HC3" (HC3 default, used only when p > 0) and rdrandinf(firststage=), and deprecates obsstep; rdrandinf's fuzzy= is list(treatment, "ar" or "tsls"), with "ar" (Anderson-Rubin) the default |
 | rdpower | 3.0 (2026-05-17) | rdpower, rdsampsi, rdmde | `rdpow` is the Stata name only; data = cbind(Y, X) |
 | rdmulti | 2.0.0 (2026-05-17) | rdmc, rdms, rdmcplot | C is an observation-level cutoff vector |
 | binsreg | 2.2 (2026-08-21) | binsreg, binsregselect, binstest: the general binscatter tool (Cattaneo, Crump, Farrell, Feng 2024) | no cutoff argument, so fit each side with subset= or by=; bins are quantile-spaced by default (binspos="qs"); rdplot with its IMSE-optimal bins stays the default RD figure |
-| RDHonest | 1.0.1 (2024-12-16) | honest-school intervals | manual smoothness constant M; the canon's critique applies; the only package here without a 2026 release, so pin it and re-check before relying on it |
+| RDHonest | 1.0.2 (2026-09-15) | RDHonest (sharp and fuzzy honest intervals), RDHonestBME (discrete scores), RDSmoothnessBound | M bounds the second derivative (fuzzy RD takes a length-2 M, outcome then treatment). RDSmoothnessBound() estimates a lower bound on M, and RDHonest() uses the Armstrong-Kolesar (2020) rule-of-thumb M when M is omitted (MROT in the 1.0.2 source). The canon's critique aims at these data-driven routes. RDHonestBME implements Kolesar-Rothe 2018 for a discrete score: sharp RD, uniform kernel, bounded misspecification error class |
 
-The chapter's footnote 8 sends R users to cran.r-project.org/web/packages/rdd, which is the old
-orphaned `rdd` package and not rddensity. Do not use `rdd` or any other pre-rdpackages
-implementation. The chapter's other R loads (fixest for the hand-bandwidth OLS, haven for .dta)
+A footnote in the Mixtape's online ch. 6 (footnote number unconfirmed) sends R users to
+cran.r-project.org/web/packages/rdd, which is the old orphaned `rdd` package and not
+rddensity. Do not use `rdd` or any other pre-rdpackages implementation. The chapter's other R loads (fixest for the hand-bandwidth OLS, haven for .dta)
 are not RD tools and stay out of this index; lpdensity stays out too, since R users get it as an
 rddensity dependency and never call it directly.
 
@@ -54,6 +58,10 @@ contradiction (ART: 121 vs 2,593 observations).
 
 - First stage inside the bandwidth/window only. Anchors: F about 698 (valid ART design) vs
   F = 1.51 (failed chemotherapy design, first-stage effect 0.15 with Fisherian p = 0.32).
+- Weak in-bandwidth first stage: report weak-identification-robust intervals, never the fuzzy
+  2SLS t. In the window, rdrandinf(fuzzy = list(d, "ar")), whose default statistic is
+  Anderson-Rubin; "tsls" relies on a large-sample approximation. In the continuity framework,
+  the bias-aware confidence sets of Noack and Rothe (2024), which are not on CRAN.
 - Fuzzy-ratio balance tests: instrument strength amplifies covariate bias.
 - One MSE-optimal bandwidth for the ratio, not separate numerator/denominator bandwidths.
 - Exclusion argued concretely: crossing the cutoff must move the outcome only through
@@ -64,9 +72,12 @@ contradiction (ART: 121 vs 2,593 observations).
 
 Roughly 30 or fewer distinct values: treat as discrete. Local randomization applies as-is; RD
 plots need no binning (plot mass-point means); continuity methods extrapolate from the nearest
-mass points and their effective N is the number of mass points (Kolesar-Rothe for honest
-inference in that case). Marketing norm, not exception: weeks of tenure, order counts, months
-since signup, integer spend tiers.
+mass points and their effective N is the number of mass points. For honest continuity-based
+inference in that case, RDHonestBME() implements Kolesar-Rothe 2018 (sharp RD only, uniform
+kernel). A fuzzy design with a discrete score goes to local randomization or to Noack and Rothe
+(2024). Never cluster on the score: Kolesar and Rothe show that the confidence interval
+clustered on a discrete score can undercover. Marketing norm, not exception: weeks of tenure,
+order counts, months since signup, integer spend tiers.
 
 ## Estimation defaults and their citations
 
@@ -88,13 +99,15 @@ methods paragraph says the estimate is local to the cutoff, full stop.
 ## Power and MDE
 
 Ex-post power from observed effects is unreliable. For nulls that matter, report minimum
-detectable effects (rdpower: rdpow, rdsampsi). For ex-ante design (choosing which threshold
-experiment to run), rdsampsi gives the required N near the cutoff.
+detectable effects (rdpower: rdmde() for the MDE; rdpow is the Stata name). For ex-ante
+design (choosing which threshold experiment to run), rdsampsi gives the required N near the
+cutoff.
 
 ## Canonical cases and what each teaches
 
-The long form of the recognition table in SKILL.md. All six are worked in Cunningham, Causal
-Inference: The Remix, ch. 6.
+The long form of the recognition table in SKILL.md. Cunningham, Causal Inference: The Remix,
+online ch. 6, works four of the six (Card-Dobkin-Maestas, Hansen, Almond and Barreca, and
+Lee-Moretti-Butler); Hoekstra gets the take-up point and Black one historical sentence.
 
 - Card, Dobkin, and Maestas 2008 (AER 98(5)), Medicare at 65. The compound-treatment discipline.
   Retirement also happens at 65, so the authors brought in a third dataset on the same running

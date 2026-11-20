@@ -39,9 +39,9 @@ scaffolds, not a required paper outline or a list to copy into the manuscript.
   was written down before drawing. No written rule means p-values are only interpretable as
   conservative. Prefer building balance into strata.
 - Clustered assignment: choose the estimand before the estimator. The cluster-average effect
-  and the unit-average effect differ whenever effects covary with cluster size, and with
-  very unequal clusters the unit-weighted estimand can be nearly unlearnable while the
-  cluster-average stays precise. Cluster-level analysis is the primary, most transparent
+  and the unit-average effect differ whenever effects covary with cluster size. With very
+  unequal clusters the unit-average estimand can be far less precise than the
+  cluster-average one. Cluster-level analysis is the primary, most transparent
   specification; report both estimands when cluster sizes vary a lot. Geo experiments and
   store-level rollouts are exactly this case (average-store vs average-customer effect).
 - Power before the experiment, with the closed-form minimum-N formula (worked example and
@@ -78,17 +78,27 @@ Beyond those two, this family declines.
   with Neyman/HC2 machinery.
 - Continuous monitoring and optional stopping are not covered by the canon. The design-time
   answer is a stopping rule fixed in the preregistration (the preregister skill's field). If
-  the platform peeked at interim results, fixed-sample p-values are invalid, and this family
-  has no always-valid inference route to offer.
+  the platform peeked at interim results, fixed-sample p-values are invalid. The valid route
+  is a confidence sequence, which holds at any stopping time. Always-valid p-values from the
+  mixture sequential probability ratio test are one form (Johari, Koomen, Pekelis, and Walsh
+  2022). Asymptotic confidence sequences for the ATE are another (Waudby-Smith et al. 2024).
+  Design-based confidence sequences cover finite-population estimands, A/B tests included
+  (Ham et al. 2026). The template does not implement any of them.
 
 ## Covariate adjustment, the settled version
 
 - The unadjusted difference in means comes first in every table. It is the hands-above-the-
   table number, visibly not the product of a specification search.
 - If adjusting with OLS: demeaned covariates, full treatment-by-covariate interactions, HC2.
-  That estimator cannot hurt asymptotic precision relative to the difference in means (Lin
-  2013); both conditions are key, and uncentered interactions lose the guarantee
-  entirely. With near-equal arms the uninteracted legacy specification is asymptotically
+  Under complete randomization that estimator cannot hurt asymptotic precision relative to
+  the difference in means (Lin 2013); both conditions are key, and uncentered interactions
+  lose the guarantee entirely. The guarantee does not carry over to stratified assignment.
+  There, the interacted regression without stratum terms can have a larger variance than
+  the unadjusted estimator (Cytrynbaum 2024). For stratified designs, center the covariates
+  and the stratum indicators and interact both with treatment; under equal treatment
+  fractions within strata this estimator keeps the guarantee (Liu and Yang 2020). In
+  estimatr, add factor(stratum) to the lm_lin covariates. Matched-pair designs get pair
+  fixed effects (Bai, Jiang, Romano, Shaikh, and Zhang 2024). With near-equal arms the uninteracted legacy specification is asymptotically
   harmless; with a 90/10 holdout the interactions are what protect you. estimatr::lm_lin is
   the reference implementation.
 - Choose covariates for outcome prediction, fixed before outcomes are seen. A pre-period
@@ -109,8 +119,12 @@ Beyond those two, this family declines.
 - Nonlinear outcomes generally (Guo-Basse 2023): impute each arm's missing potential outcomes
   from separate per-arm fits and average. Routing by outcome type: binary to logistic
   imputation, counts to Poisson (45 percent shorter intervals than linear adjustment in their
-  worked example), skewed-positive (revenue) to log-OLS with second-stage-OLS recalibration,
-  otherwise Lin. Canonical links calibrate automatically; anything else gets recalibrated.
+  worked example), nonnegative outcomes with zeros (revenue per user) to Poisson
+  quasi-likelihood imputation, strictly positive skewed outcomes to log-OLS with
+  second-stage-OLS recalibration, otherwise Lin. The log route is closed to outcomes with
+  zeros: log(y) is undefined at zero, and log-like transforms of such outcomes do not
+  identify a percentage effect (Chen and Roth 2024). Canonical links calibrate
+  automatically; anything else gets recalibrated.
   Three pre-trust checks: no separation (fitted values near 0/1), per-arm R2 not both near 1,
   model flexibility small relative to arm sizes. There is NO universal never-worse guarantee
   for nonlinear imputation; platforms that want one use linear imputation or no-harm
@@ -125,8 +139,9 @@ discipline (exclusion by compliance type, monotonicity by instrument direction).
 and per-protocol comparisons are uninterpretable mixtures, ruled out entirely: exposed-vs-
 unexposed comparisons in ad experiments are this error. Report compliance shares, Balke-Pearl
 bounds when exclusion is doubtful, and, before generalizing beyond compliers, the two
-Bertanha-Imbens comparability tests (always-takers vs treated compliers, never-takers vs
-untreated compliers). Ghost ads and PSA holdouts are one-sided noncompliance: ITT is lift on
+comparability tests (always-takers vs treated compliers, never-takers vs untreated
+compliers). Bertanha and Imbens (2020) built these tests for fuzzy RD, and Athey and Imbens
+(2017) apply them to the LATE in experiments. Ghost ads and PSA holdouts are one-sided noncompliance: ITT is lift on
 assignment, LATE is lift on exposure.
 
 ## Attrition and gated outcomes (the Lee block)
@@ -142,11 +157,15 @@ perfect experiment identifies nothing about the gated outcome without more assum
    effect for the always-observed stratum; the untrimmed estimate is the efficient choice
    there.
 3. Otherwise Lee bounds are the primary analysis: trim the higher-observation arm's outcome
-   distribution by the excess share p0 = (s_T - s_C)/s_T from the top for the lower bound and
-   the bottom for the upper bound; sharp under randomization plus monotone selection, no
+   distribution by the excess share p0 = |s_T - s_C| / max(s_T, s_C). When the treated arm
+   is observed more, trim it from the top for the lower bound and from the bottom for the
+   upper bound; when the control arm is observed more, trim it instead, from the bottom for
+   the lower bound and from the top for the upper bound; sharp under randomization plus monotone selection, no
    exclusion restriction and no bounded support needed. Report the Imbens-Manski interval
-   (the effect is the target, and it is narrower than set coverage). Tighten with cells built
-   from predicted-outcome quintiles on baseline covariates.
+   (the effect is the target, and it is narrower than set coverage). That interval assumes
+   superefficient estimation of the bound width (Stoye 2009). When the width is near zero
+   relative to its standard error, say so. Tighten with cells built from predicted-outcome
+   quintiles on baseline covariates.
 4. Every bounds writeup carries one signed-selection sentence: who the marginal observed
    units are and therefore which end of the interval is credible (a retention intervention
    keeping marginal low-spenders biases the survivor comparison down, so the upper end is the
@@ -156,7 +175,11 @@ perfect experiment identifies nothing about the gated outcome without more assum
    credible excluded instrument for selection, which field experiments rarely have.
 
 Monotonicity failure (imbalance among the selected despite equal rates) means two-way flows,
-and the bounds themselves are compromised; there is no within-model fix.
+and the bounds themselves are compromised. The next step is to test monotonicity within
+covariate cells. Generalized Lee bounds (Semenova 2025) allow the direction of selection to
+differ across cells and need monotonicity only conditional on covariates. The template does
+not implement them. Horowitz-Manski bounds are the fallback only when conditional
+monotonicity also fails.
 
 ## Heterogeneity and multiple testing
 
@@ -169,8 +192,8 @@ and the bounds themselves are compromised; there is no within-model fix.
 - Data-driven heterogeneity requires honesty: any CI you will report needs sample splitting
   (one sample picks the partition, an independent one estimates). Coverage survives high
   dimension; MSE does not. Honest trees for interpretable subgroups, causal forests for the
-  CATE surface with pointwise inference, plus the rank-average-treatment-effect test for
-  detectable heterogeneity; this is also the uplift-modeling stack.
+  CATE surface with pointwise inference, plus the rank-weighted average treatment effect
+  (RATE) test for detectable heterogeneity; this is also the uplift-modeling stack.
 - The constant-effect test (series regression of both arms' conditional means) tells you
   whether a single ATE is an incomplete summary; rejection routes to the toolkit above.
 - Quantile effects are differences of marginal quantiles, never quantiles of unit-level
@@ -185,8 +208,11 @@ interactions: randomize at the group level (markets, stores). Direct-vs-indirect
 two-stage saturation designs (randomize treated fractions across groups, then units within);
 if within-market treatment-control differences vary with the market-level treated share,
 displacement is present, the marketplace-cannibalization check. One general network: exact
-randomization tests with focal, buffer, and auxiliary units, since there is no coherent
-large-network asymptotic. Platform experiments should default to market-level clustering
+randomization tests with focal, buffer, and auxiliary units. Exact tests are the default
+because large-network asymptotics need extra assumptions. Leung (2022) assumes interference
+that decays with network distance, and his network HAC variance is conservative. Savje,
+Aronow, and Hudgens (2021) assume a bounded amount of unknown interference. Clustered SEs do
+not substitute for the exact test. Platform experiments should default to market-level clustering
 when cannibalization or budget spillover is plausible. Marketplace and two-sided settings:
 multiple randomization designs assign treatment to buyer-seller pairs (Bajari et al. 2023;
 Johari et al. 2022 analyzes the bias of one-sided designs).
@@ -199,8 +225,11 @@ Johari et al. 2022 analyzes the bias of one-sided designs).
 2. Adjusted vs unadjusted side by side: adjustment should barely move the point estimate and
    shrink the SE by roughly sqrt(1 - R2). A large movement signals compromised
    randomization, attrition, or specification problems, and is never a precision story.
-3. Design-consistent variance check: the design-aware variance should be weakly smaller than
-   the complete-randomization one; larger means the analysis mis-specifies the design.
+3. Design-consistent variance check, for stratified and paired designs only: the
+   design-aware variance should be weakly smaller than the complete-randomization one;
+   larger means the analysis mis-specifies the design. Under clustered assignment the
+   design-aware variance is larger by construction (Abadie et al. 2023), and this check
+   does not apply.
 4. Both cluster estimands when cluster sizes vary; the gap between them is itself evidence
    that effects covary with cluster size.
 5. Zero-effect coverage simulation before reporting: hold outcomes fixed, re-randomize, check
@@ -219,9 +248,9 @@ with every call verified against package documentation. The core:
 
 ```r
 library(randomizr); library(estimatr)
-Z <- block_ra(blocks = strata, prob = 0.5)          # design: stratified assignment
-difference_in_means(y ~ z, blocks = strata, data = df)   # analyze as randomized
-lm_lin(y ~ z, covariates = ~ pre_y + x1, data = df)      # Lin adjustment, HC2 default
+Z <- block_ra(blocks = df$stratum, prob = 0.5)      # design: stratified assignment
+difference_in_means(y ~ z, blocks = stratum, data = df)   # analyze as randomized
+lm_lin(y ~ z, covariates = ~ pre_y + x1 + factor(stratum), data = df)  # stratified Lin, HC2
 # binary outcome, marginal risk difference via standardization:
 fit <- glm(y ~ z * (pre_y + x1), family = binomial, data = df)
 marginaleffects::avg_comparisons(fit, variables = "z")

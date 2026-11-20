@@ -1,6 +1,6 @@
 schema_version: 1
 method: causal-design
-reviewed_at: 2026-08-05
+reviewed_at: 2026-11-20
 refresh:
   max_age_days: 365
   query: quasi-experimental methods in marketing, panel estimators, and text in causal inference

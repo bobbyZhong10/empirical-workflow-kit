@@ -18,8 +18,8 @@ Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
 - Clustered: for the cluster-average estimand, difference in means on cluster means
   (equivalently unit-level WLS with weights 1/N_g); for the unit-average estimand,
   unweighted unit OLS with Liang-Zeger CR (CR2 small-sample correction and Satterthwaite
-  dof), or cluster-level WLS with weights N_g. One mega-cluster can make the unit-weighted
-  estimand essentially unlearnable.
+  dof), or cluster-level WLS with weights N_g. One mega-cluster can make the unit-average
+  estimand far less precise than the cluster-average one.
 - Clustered sampling with unit-level randomization is a different problem: Neyman for the
   sample ATE, clustered SEs only for the population ATE (abadie2023clustering).
 
@@ -39,8 +39,13 @@ matches up to the t-vs-normal refinement; stratified and clustered designs by si
   the 1 - R2 factor.
 - For uninteracted adjustment to hurt with one covariate, more than three quarters of
   subjects must sit in one arm, or the covariate must covary more with the effect than with
-  the outcome level. With more than two arms, pooled adjustment can hurt even balanced;
-  separate per-arm regressions keep the guarantee.
+  the outcome level. With more than two arms, pooled adjustment can hurt even in a balanced
+  design when effects are heterogeneous (Freedman 2008, Annals of Applied Statistics,
+  `freedman2008several`, Section 4). Separate per-arm regressions keep the guarantee (Negi
+  and Wooldridge 2021 for two arms; Negi and Wooldridge 2025 for more).
+- Stratified assignment: Lin's guarantee needs the stratum indicators among the covariates
+  (Liu and Yang 2020, under equal treatment fractions within strata); without them the
+  interacted regression can lose precision (Cytrynbaum 2024).
 - Bias is order 1/n; leading term is a covariance of outcomes with squared demeaned
   covariates, estimable by plug-in (ALO example: -0.0002 against SE 0.146). Report it when
   arms are small and covariates skewed.
@@ -48,8 +53,10 @@ matches up to the t-vs-normal refinement; stratified and clustered designs by si
   times, compute empirical coverage for every planned estimator-variance pair. A coverage
   benchmark, not a permutation test.
 - Sandwich sweep: HC0-HC3 agreed (94.4-95.1 percent coverage) in Lin's 250k-replication
-  check; HC0 degrades first with leverage; the Guo-Basse Fatalities footnote has HC0
-  undercovering for Lin's estimator, a concrete HC2-by-default argument.
+  check; HC0 degrades first with leverage. In the Guo-Basse Fatalities example (footnote 8)
+  HC0 had poor coverage and they used HC3; the footnote says nothing about HC2. The HC2
+  default rests on Lin: HC2 equals the Neyman estimator (his remark (v)), and his Table 3
+  sweep gives 94.4 to 95.1 percent coverage.
 - Poststratification is lm_lin with partition indicators; then the estimator is exactly
   unbiased over the randomization distribution.
 
@@ -109,9 +116,10 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
   MEM; do not report it.
 - Discrete and multivalued treatments: OLS on arm dummies reads out each arm's risk
   difference against control directly. Multi-arm logit coefficients are conditional log-odds
-  contrasts carrying the same noncollapsibility problem, and per Lin the multi-arm OLS
-  adjustment should be separate per-arm regressions (pooled adjustment can hurt even in
-  balanced designs beyond two arms).
+  contrasts carrying the same noncollapsibility problem, and the multi-arm OLS adjustment
+  should be separate per-arm regressions (pooled adjustment can hurt even in balanced
+  designs beyond two arms; Freedman 2008, Annals of Applied Statistics; Negi and Wooldridge
+  2025).
 - The three-tier summary of this skill's position: LPM coefficients are read directly
   (primary); logit coefficients are never read (banned); the logit as an imputation engine
   whose coefficient is never read is an optional precision upgrade (Guo-Basse, with its
@@ -119,12 +127,16 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
 
 ## Lee bounds mechanics
 
-- p0 = (s_T - s_C)/s_T where s is the observation rate; trim the higher-observation arm by
-  p0: top for the lower bound, bottom for the upper bound. Sharp for
+- p0 = |s_T - s_C| / max(s_T, s_C) where s is the observation rate; trim the
+  higher-observation arm by p0. A trimmed treated arm loses its top for the lower bound and
+  its bottom for the upper bound; a trimmed control arm loses its bottom for the lower bound
+  and its top for the upper bound. Sharp for
   E[Y1 - Y0 | always observed] under randomization + monotone selection.
 - Estimator: sample trimming share, quantile threshold, trimmed mean; root-n normal with a
   three-part variance (trimmed mean, quantile, trimming share); the third part was largest
   in Job Corps. Bootstrap over the whole pipeline is the practical route (our judgment).
+  Near s_T = s_C the trim share sits at the kink of |s_T - s_C|, draws trim different
+  arms, and the bootstrap is unreliable; the template counts those draws.
 - Imbens-Manski interval covers the effect (default); the set-coverage interval is wider and
   only for identified-set claims.
 - Covariate tightening: cells from quintiles of OLS-predicted outcomes, trim within cells,
@@ -148,12 +160,14 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
 - Honest trees: sample-split so the partition sample and estimation sample are independent;
   within-leaf means inherit randomization justification. Causal forests: pointwise
   asymptotic normality; average_treatment_effect, best_linear_projection for interpretable
-  summaries, rank_average_treatment_effect as the modern detectable-heterogeneity test.
+  summaries, rank_average_treatment_effect (the rank-weighted average treatment effect,
+  RATE) as the modern detectable-heterogeneity test.
 - Constant-effect test (Crump-Hotz-Imbens-Mitnik): series fit of both conditional means,
   test equality of coefficients.
-- Bertanha-Imbens LATE-generalization pair: E[Y(1)] equal for always-takers vs treated
-  compliers; E[Y(0)] equal for never-takers vs untreated compliers; test separately,
-  possibly after covariate adjustment.
+- Complier comparability pair: E[Y(1)] equal for always-takers vs treated compliers; E[Y(0)]
+  equal for never-takers vs untreated compliers; test separately, possibly after covariate
+  adjustment. Bertanha and Imbens (2020) built the tests for fuzzy RD; the Athey-Imbens
+  chapter applies them to experiments.
 - QTE: marginal-quantile differences; bootstrap invalid at mass points (0.10 quantile
   bootstrap SE exactly 0 with 30 percent zeros); use the exact test with the QTE statistic.
 
@@ -164,7 +178,9 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
   then units within; identifies direct and indirect effects (Hudgens-Halloran). The Crepon
   displacement check: within-market differences varying with market-level treated share.
 - General networks: exact tests of sharp nulls with focal units, buffer units, and auxiliary
-  assignments (Athey-Eckles-Imbens); no coherent large-network asymptotics, so do not
+  assignments (Athey-Eckles-Imbens). Large-network asymptotics exist only under extra
+  assumptions: decaying interference with a conservative network HAC variance (Leung 2022),
+  or a bounded amount of unknown interference (Savje, Aronow, and Hudgens 2021). Do not
   substitute clustered SEs for the exact test.
 - Marketing instances: marketplace cannibalization, social-ad spillovers, budget-constrained
   auctions, referral programs, two-sided marketplace network effects.
@@ -177,8 +193,10 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
   framing; lm_lin with the pre-period metric is the design-based version.
 - Conversion/click/churn lifts: report percentage-point risk differences, never adjusted
   odds ratios; noncollapsibility breaks cross-segment and cross-platform OR comparisons.
-- Revenue per user: skewed, zero-inflated; log-OLS imputation with second-stage
-  recalibration, never the log-coefficient-as-lift.
+- Revenue per user: skewed, zero-inflated; Poisson quasi-likelihood imputation per arm,
+  reported in levels or as a share of the control mean (Chen and Roth 2024). Log-OLS with
+  second-stage recalibration only when every value is positive. Never the
+  log-coefficient-as-lift.
 - Retention experiments: post-period behavior among survivors is the Lee case; differential
   churn is the trimming share.
 - Uplift modeling: honest forests + policy learning; report the RATE test before claiming
@@ -186,16 +204,16 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
 - Geo experiments: cluster-level analysis primary, both estimands when market sizes vary;
   displacement checks before scaling a winning arm.
 
-## Package index (verified against package docs 2026-07-28)
+## Package index (randomizr, estimatr, DeclareDesign, grf, marginaleffects, and qte checked against the installed packages and ri2 against CRAN on 2026-11-20; other rows as of 2026-07-28)
 
 | Package | Version | Role | Traps |
 |---|---|---|---|
-| randomizr | 1.0.1 (CRAN) | complete_ra / block_ra / cluster_ra / block_and_cluster_ra, declare_ra for ri2 | block_ra has no N (inferred from blocks); per-block counts are block_m, not m_each |
-| estimatr | 1.0.6 (CRAN) | difference_in_means (auto-detects blocked/clustered/matched-pair designs), lm_robust, lm_lin, iv_robust | difference_in_means se_type is only "default"/"none" (HC/CR strings error there); lm_lin formula is Y ~ Z only, covariates in a separate one-sided formula; CR2 is the clustered default (pinned also in causal-design's details; update the two pins together on refresh) |
-| ri2 | 0.4.1 (CRAN, 2025-10, maintained) | conduct_ri Fisher tests with declared designs; custom test statistics via test_function | data argument must be named; IPW = TRUE by default |
+| randomizr | 2.0.1 (CRAN, 2026-08-27) | complete_ra / block_ra / cluster_ra / block_and_cluster_ra, declare_ra for ri2 | block_ra has no N (inferred from blocks); per-block counts are block_m, not m_each; 2.0 added declare_ra arguments before permutation_matrix, so name every argument past the first few |
+| estimatr | 2.0.1 (CRAN, 2026-10-10) | difference_in_means (auto-detects blocked/clustered/matched-pair designs), lm_robust, lm_lin, iv_robust | difference_in_means se_type is only "default"/"none" (HC/CR strings error there); lm_lin formula is Y ~ Z only, covariates in a separate one-sided formula; CR2 is the clustered default (pinned also in causal-design's details; update the two pins together on refresh) |
+| ri2 | 0.5.0 (CRAN, 2026-07-29) | conduct_ri Fisher tests with declared designs; custom test statistics via test_function | data argument must be named; IPW = TRUE by default; versions before 0.5.0 gave anti-conservative null distributions when the assignment enters more than one formula term (y ~ z * x), so pin at least 0.5.0 |
 | DeclareDesign | 1.1.1 (CRAN) | design declaration and power by simulation (diagnose_design) | estimator method arg is .method (with dot); declare_estimand is the deprecated alias of declare_inquiry |
 | grf | 2.6.1 (CRAN) | causal_forest, average_treatment_effect, best_linear_projection, rank_average_treatment_effect, test_calibration | dot-separated args (num.trees, W.hat); pass known W.hat in experiments; RATE priorities must come from a held-out forest (man page requires, signature does not enforce) (pinned also in causal-design's details; update the two pins together on refresh) |
-| marginaleffects | 0.32.0 (CRAN) | avg_comparisons for standardization (risk difference; lnoravg for the marginal log OR) | "oravg" does not exist; use comparison = "lnoravg" with transform = exp; vcov accepts "HC2"/"HC3" strings (pinned also in causal-design's details; update the two pins together on refresh) |
+| marginaleffects | 1.0.0 (CRAN) | avg_comparisons for standardization (risk difference; lnoravg for the marginal log OR) | "oravg" does not exist; use comparison = "lnoravg" with transform = exp; vcov accepts "HC2"/"HC3" strings (pinned also in causal-design's details; update the two pins together on refresh) |
 | RobinCar | 1.2.0 (CRAN) | covariate adjustment under covariate-adaptive randomization (ANOVA/ANCOVA/ANHECOVA) | strata argument is car_strata_cols; quoted column names, unlike estimatr's bare names |
 | qte | 2.0.0 (CRAN, 2026-07) | QTE with bootstrap inference | ci.qte deprecated in 2.0.0; use unc_qte(yname, dname, xformla = ~1); all pre-2026-07 tutorials show the dead API |
 | wildrwolf | 0.7.0 (r-universe; ARCHIVED from CRAN 2024-05) | Romano-Wolf stepdown p-values | needs archived fwildclusterboot; accepts only fixest models; budget the p.adjust(holm) fallback |

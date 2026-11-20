@@ -1,7 +1,8 @@
 # Fixed-effects canon
 
-Current as of 2026-08-26. Verified through 2026-08-26 against the read records inherited from the
-upstream causal-design canon. Bibliographic keys live in `../causal-design/references.bib`.
+Current as of 2026-11-20. Verified through 2026-11-20 against the read records inherited from the
+upstream causal-design canon, with upstream corrections at commit `7801e3c`. Bibliographic keys
+live in `../causal-design/references.bib`.
 
 ## Wooldridge (2010), *Econometric Analysis of Cross Section and Panel Data*
 
@@ -23,7 +24,9 @@ upstream causal-design canon. Bibliographic keys live in `../causal-design/refer
   within-cluster outcome correlation.
 - Binds when: choosing uncertainty estimates for the fixed-effects coefficient.
 - Implement: record the sampling and assignment cluster before choosing robust or clustered variance.
-- Scope limits: linear estimators and a many-cluster asymptotic framework.
+- Scope limits: linear estimators and a many-cluster asymptotic framework. Clustered standard
+  errors are conservative and never anti-conservative only asymptotically in the number of
+  clusters.
 - Named disagreements: conventional automatic clustering may be conservative or inappropriate under
   unit-level random assignment.
 - Excluded: no software-specific few-cluster solution is supplied by this source.

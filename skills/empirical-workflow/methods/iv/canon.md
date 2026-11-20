@@ -49,7 +49,7 @@ Annual Review of Economics 16: 185-212. Key: `keane2024practical`.
   instrument-strength standards.
 - Settles: abandon the 2SLS t-test at every instrument strength (power asymmetry: the 2SLS
   standard error is spuriously small when the estimate lands near OLS, rank correlation -0.92
-  at population F 29.4); AR always (CLR overidentified), intervals only by inversion; the F
+  at population F 73.75, rho 0.8); AR always (CLR overidentified), intervals only by inversion; the F
   ladder (sample 10 certifies population 2.3; 50 certifies 29.4; 104.7 certifies 73.75 at 5
   percent size); target robust F about 50, scaled 50/K^(3/4); below 3.84 do not run IV;
   just-identified AR is the reduced-form robust t; overidentified use LIML/CUE + CLR, avoid
@@ -166,15 +166,15 @@ version arXiv 2511.03572. User-supplied addendum, read 2026-08-04.
   balance regression manufactures; the joint F on the examiner dummies is invalid with many
   examiners; the same machinery on a post-assignment variable tests exclusion; average
   monotonicity (Frandsen-Lefgren-Leslie 2023) is the operative condition, weaker than
-  Imbens-Angrist uniform monotonicity and necessary and sufficient for nonnegative weights, but
-  it is not invariant to first-stage misspecification; average monotonicity is testable, by
-  running UJIVE on v_i times treatment for a pre-assignment binary v_i and checking the estimate
-  lands in [0, 1]; the same trick with non-binary v_i characterizes compliers and probes external
+  Imbens-Angrist uniform monotonicity, sufficient for nonnegative weights (FLL) and, as GHK
+  state, also necessary, but it is not invariant to first-stage misspecification; average
+  monotonicity is testable, by running UJIVE on v_i times treatment for a binary v_i and checking
+  whether the 95 percent interval overlaps [0, 1], since the bound holds for the estimand; the same trick with non-binary v_i characterizes compliers and probes external
   validity; the first-stage F is the wrong strength diagnostic for UJIVE, which stays
   approximately unbiased as E[F] goes to one provided sqrt(K) times (E[F] - 1) is large; the
   heterogeneity-robust plug-in variance also absorbs the Bekker many-instrument term; under
-  independent assignment plain robust standard errors suffice and clustering by examiner is never
-  justified; clustered assignment changes the estimator as well as the standard error, requiring
+  independent assignment plain robust standard errors suffice, and clustering by examiner is not
+  justified by the assignment process; clustered assignment changes the estimator as well as the standard error, requiring
   leave-own-cluster-out UJIVE.
 - Binds when: any design where cases are assigned to decision-makers who differ in strictness and
   the assignment is as good as random within a stratum. Judges, patent examiners, disability
@@ -199,8 +199,9 @@ version arXiv 2511.03572. User-supplied addendum, read 2026-08-04.
 ## Named disputes the skill carries
 
 1. Just-identified t-test: Keane-Neal (abandon it; power asymmetry is the binding problem) vs
-   Angrist-Kolesár 2024 (size is fine at realistic endogeneity) and Lee et al. 2022 (tF/VtF
-   critical values fix size). Default: AR/CLR and the F-50 standard; report both when pushed,
+   Angrist-Kolesár 2024 (size is fine at realistic endogeneity), Lee et al. 2022 (tF critical
+   values fix size), and Lee, McCrary, Moreira, Porter, and Yap 2023 (VtF intervals, NBER
+   w31893). Default: AR/CLR and the F-50 standard; report both when pushed,
    cite the dispute. Presented as live, not settled.
 2. Overid rejections: invalidity vs heterogeneity (both canon papers, plus
    Mogstad-Torgovitsky-Walters 2021). Not a dispute between authors but a fork in
@@ -214,9 +215,10 @@ version arXiv 2511.03572. User-supplied addendum, read 2026-08-04.
    the sqrt(K)(E[F] - 1) reading inside one, and name the estimator either way, since the bar
    is a statement about 2SLS and not about IV in general.
 4. Weak-instrument fallback in leniency designs: the skill's general default is AR/CLR, but
-   Goldsmith-Pinkham-Hull-Kolesár flag that the many-instrument AR of Mikusheva-Sun 2022 and
-   Matsushita-Otsu 2024 are not robust to treatment-effect heterogeneity, which a leniency
-   design has by construction. Inside a leniency design the fallback is Yap 2025 instead.
+   Goldsmith-Pinkham-Hull-Kolesár flag that the jackknife AR of Mikusheva-Sun 2022 and the
+   jackknife LM test of Matsushita-Otsu 2024 are not robust to treatment-effect
+   heterogeneity, which a leniency design has by construction. Inside a leniency design the
+   fallback is Yap 2025 instead.
 
 ## Primary papers cited through the canon
 
@@ -238,8 +240,8 @@ Jaeger-Ruist-Stuhler 2018 (dynamic shift-share caveat).
 
 Added with the leniency addendum (2026-08-04): Kolesár 2013 (UJIVE's origin);
 Frandsen-Lefgren-Leslie 2023 (average monotonicity, and their own test of the stronger
-condition); Sigstad 2026 (monotonicity is often violated in judicial panels, and the
-disagreements are too small to bias the estimates much); Chyn-Frandsen-Leslie 2025 (the
+condition); Sigstad 2026 (monotonicity is often violated in judicial panels, yet the
+violations cause little bias); Chyn-Frandsen-Leslie 2025 (the
 companion examiner-design practitioner's guide in JEL); Blandhol et al. 2026 (linearity of
 E[z|w] in the covariates as a necessary condition); Yap 2025 (many-weak-instrument inference
 that survives treatment-effect heterogeneity); Frandsen-Leslie-McIntyre 2025 (cluster jackknife

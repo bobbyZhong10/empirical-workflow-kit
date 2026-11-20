@@ -51,8 +51,11 @@ starts at 65 and so does retirement, so Card, Dobkin, and Maestas (2008) went to
 on the same running variable (the March CPS 1996-2004) and showed employment does not jump. When
 the confounder is not in your data, find a dataset on the same score where it is.
 
-Two red flags, the first disqualifying on its own (from the failed Oncotype-DX application in
-Cattaneo-Keele-Titiunik 2023):
+Two red flags come from the failed Oncotype-DX application in Cattaneo-Keele-Titiunik (2023).
+The guide read take-up jumps at scores away from the cutoff as evidence that the guideline was
+not followed, and it rejected the design on the weak first stage (F = 1.51) and on imbalance in
+the smallest windows. Treating the first flag as disqualifying on its own is this skill's
+judgment: off-cutoff jumps mean the official cutoff is not the rule that assigns treatment.
 
 1. Treatment take-up jumps at score values away from the official cutoff (the rule was soft:
    reps contact leads below the threshold, managers grant status matches early). Plot take-up
@@ -83,8 +86,10 @@ Continuity vs local randomization is decided by the score:
   number of observations. Discrete running variables (weeks of tenure, order counts, months
   since signup) are the norm in marketing data, which makes this branch more common than the
   econ literature suggests.
-- Local randomization needs a strictly stronger assumption (potential outcomes unrelated to the
-  score inside the window), which must be argued, not assumed.
+- Local randomization needs a stronger and different assumption (potential outcomes unrelated
+  to the score inside the window), which must be argued, not assumed. The two are not nested:
+  local randomization stays valid for discrete scores where continuity methods may fail
+  (Cattaneo-Keele-Titiunik 2023, sec. 2.3).
 
 When both frameworks apply, run both; agreement is a robustness result, and the local
 randomization CIs covering the continuity point estimate counts as consistency. Expect the
@@ -96,8 +101,9 @@ difference, not a contradiction.
 
 Local linear regression, triangular kernel, MSE-optimal bandwidth, robust bias-corrected
 confidence intervals (Calonico-Cattaneo-Titiunik). Report both the conventional and the robust
-interval. The one-line justification: conventional 95 percent intervals at the MSE-optimal
-bandwidth cover only about 80 percent, and bias correction with the matching variance adjustment
+interval. The one-line justification: in the survey's back-of-the-envelope calculation
+(Cattaneo and Titiunik 2022), conventional 95 percent intervals at the MSE-optimal bandwidth
+cover only about 80 percent, and bias correction with the matching variance adjustment
 restores coverage at the same bandwidth. Two things get called robust: the Mixtape (Cunningham,
 Causal Inference: The Remix, ch. 6) moves between heteroskedasticity-robust OLS standard errors
 and rdrobust's Robust row without flagging the difference, and this skill keeps them apart
@@ -114,23 +120,26 @@ Hard rules from the review, stated as prohibitions because that is how it states
   for reproducing a paper that predates the criterion-optimal machinery.
 - Never cluster standard errors on the running variable. The Mixtape (ch. 6) reports the practice
   as history, recommended by Lee 2008 and Lee and Card 2008 and then discouraged; this skill
-  states it as a prohibition because Kolesar and Rothe 2018 show it inflates Type I error. Use
-  heteroskedasticity-robust variance, honest intervals for a discrete score, and cluster only on
-  a real assignment unit that is not the score. Replicating or refereeing an older RD, expect to
-  find this and fix it.
+  states it as a prohibition because Kolesar and Rothe 2018 show that the confidence interval
+  clustered on a discrete score can undercover. Use heteroskedasticity-robust variance, honest
+  intervals for a discrete score (RDHonestBME, details.md section "Discrete scores"), and
+  cluster only on a real assignment unit that is not the score. Replicating or refereeing an
+  older RD, expect to find this and fix it.
 - Global polynomial fits are visualization only, never estimation (Gelman-Imbens): boundary
   behavior, counterintuitive weighting, overfitting.
 - Polynomial order: p = 1 default, p = 2 as the robustness check, never high order. Underfitting
   biases in the other direction, and the Mixtape's cubic simulation with a true zero effect makes
   it vivid: -176,368.30 from a linear fit and 61,866.33 from a quadratic against 1.14 from the
-  cubic. Curvature is handled by narrowing the window, since the MSE-optimal bandwidth shrinks as
-  curvature rises. h_MSE also grows with p, so the p = 2 check runs on a wider window and a
-  different effective sample. In the Mixtape's Table 6.8 the left bandwidth goes 0.020, 0.033,
+  cubic. Curvature is handled by narrowing the window, since the common MSE-optimal bandwidth
+  shrinks as the curvature difference across the cutoff rises (Imbens and Kalyanaraman 2012).
+  h_MSE also grows with p, so the p = 2 check runs on a wider window and a different effective
+  sample. In the Mixtape's Table 6.8 the left bandwidth goes 0.020, 0.033,
   0.038 and the effective N 13,794, 16,774, 17,545 as the fit goes from no polynomial term to BAC
   to BAC and BAC-squared. When p = 2 moves the estimate, check the window.
-- Covariates are for precision only; they cannot restore identification of the canonical RD
-  parameter, and adjusting an invalid design changes the parameter rather than rescuing it. The
-  point estimate should barely move when covariates enter; a large move signals imbalance.
+- Covariates are for precision only (Calonico, Cattaneo, Farrell, and Titiunik 2019); they
+  cannot restore identification of the canonical RD parameter, and adjusting an invalid design
+  changes the parameter rather than rescuing it. The point estimate should barely move when
+  covariates enter; a large move signals imbalance.
 
 ## The local-randomization recipe
 
@@ -148,8 +157,11 @@ monotonicity, so the iv skill's habits transfer:
   F overstates strength. The guide's contrast is the anchor: F around 698 in the valid design
   against F = 1.51 in the failed one, where the first-stage effect is 0.15 with a Fisherian
   p-value of 0.32. An in-bandwidth first-stage F that is neither the strong nor the hopeless
-  extreme goes to the iv skill's ladder: read it against the F targets there and report
-  Anderson-Rubin/CLR intervals rather than the 2SLS t.
+  extreme goes to the iv skill's ladder for reading F. The weak-first-stage intervals come from
+  RD-native tools. In the window, use rdrandinf(fuzzy = list(d, "ar")), whose default statistic
+  is Anderson-Rubin. In the continuity framework, use the bias-aware confidence sets of Noack and
+  Rothe (2024), which are built like Anderson-Rubin sets and stay valid under weak
+  identification. Do not report the fuzzy 2SLS t.
 - Argue exclusion qualitatively and concretely: it fails if crossing the cutoff changes behavior
   through anything other than treatment (a low churn score triggering a retention call AND a
   flag another team acts on).
@@ -199,8 +211,17 @@ Robust bias correction (this canon's school) vs honest uniform-in-bias inference
 (Armstrong-Kolesar, Imbens-Wager; R package RDHonest). The honest school bounds the second
 derivative by a constant M and gets uniformly valid intervals; the canon's objection is that a
 data-driven M destroys the uniformity that motivates the method, and a manual M is equivalent to
-choosing the bandwidth by hand. Default here: RBC. When a referee or coauthor asks for honest
-intervals, report RDHonest alongside with the M choice justified in text, and cite both sides.
+choosing the bandwidth by hand. RDHonest has two data-driven routes: RDSmoothnessBound()
+estimates a lower bound on M, and RDHonest() falls back to the Armstrong-Kolesar (2020) rule of
+thumb when M is omitted (checked in the 1.0.2 source). Default here: RBC. When a referee or
+coauthor asks for honest intervals, report RDHonest alongside with the M choice justified in
+text, and cite both sides.
+
+The honest school's fuzzy answer is Noack and Rothe (2024). Their bias-aware confidence sets
+match the usual procedures under strong identification and a continuous score, and they stay
+valid with a discrete score, a donut, or a weak first stage, where the delta-method interval
+relies on approximations that can fail. Report them when the in-bandwidth first stage is weak.
+They are not on CRAN; the authors distribute their own code, which this pack has not checked.
 
 ## Extensions, briefly
 
@@ -227,7 +248,7 @@ summary(rdrobust(y, x, c = cutoff))           # sharp: local linear, triangular,
 summary(rdrobust(d, x, c = cutoff))           # first stage / ITT on take-up
 summary(rdrobust(y, x, c = cutoff, fuzzy = d))# fuzzy ratio
 summary(rddensity(x, c = cutoff))             # manipulation
-w <- rdwinselect(x, Z, c = cutoff)            # local-randomization window
+w <- rdwinselect(x, Z, cutoff = cutoff)       # local-randomization window
 rdrandinf(y, x, cutoff = cutoff, wl = w$w_left, wr = w$w_right)
 ```
 
@@ -261,7 +282,8 @@ Every claim traces to canon.md; keys live in ../causal-design/references.bib.
 
 - causal-design: whether an RD exists at all; where to go when the design gate fails.
 - iv: the fuzzy branch's in-bandwidth first stage and exclusion argument live here;
-  weak-instrument inference (the F ladder, AR/CLR intervals) lives in iv, along with
-  many-instrument and shift-share logic.
+  the F ladder for reading an in-bandwidth F lives in iv, along with many-instrument and
+  shift-share logic. Weak-first-stage intervals stay here, from RD-native tools (section
+  "Fuzzy designs").
 - did / synthetic-control: policy-date designs masquerading as RD in time.
 - preregister: pre-specifying an RD on an upcoming threshold change.

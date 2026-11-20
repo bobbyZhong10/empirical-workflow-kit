@@ -23,13 +23,17 @@ error is not evidence you needed it.
 
 Both errors are live and they are not symmetric. Robust standard errors can be ANTI-conservative,
 severely so when clusters explain much of the heterogeneity in treatment effects or potential
-outcomes. Clustered standard errors are always conservative and never anti-conservative, but the
-conservativeness scales with average sampled cluster size, so clustering "just in case" is not
-free.
+outcomes. Clustered standard errors are conservative and never anti-conservative asymptotically
+in the number of clusters. The conservativeness scales with average sampled cluster size, so
+clustering "just in case" is not free. With few clusters the asymptotics do not hold, and the
+small-G rule below governs.
 
 Under random sampling with unit-level random assignment, do not cluster at all. Under clustered
 assignment, cluster at the assignment level. When the sampled clusters are a small fraction of
-the population, or few units are sampled per cluster, the choice stops mattering.
+the population, clustered standard errors stop being conservative and remain correct under
+clustered assignment, while robust standard errors still understate the variance. When few units
+are sampled per cluster, robust and clustered standard errors coincide (AAIW, Sections 3.2 and
+3.3).
 
 One half of this decision is untestable and the skill states it rather than estimating it: the
 sample "is not informative" about what fraction of clusters was sampled, so "information about
@@ -64,6 +68,19 @@ Scope: linear estimators only (least squares and fixed effects). Once the level 
 few-cluster inference is a separate problem with its own answer (MacKinnon, Nielsen, and Webb
 2023; the map is in did). `rambachan2025design` is the DiD instance of `abadie2023clustering`.
 
+The family's small-G rule. The few-clusters map in did's details gives the thresholds and the
+full ladder. When the number of clusters is small, the first line is CV3, the cluster
+jackknife, paired with the wild cluster restricted bootstrap. CR2 with Satterthwaite degrees of
+freedom is the cross-check, reported beside it. MacKinnon, Nielsen, and Webb (2023) recommend CV3
+and the restricted wild cluster bootstrap for routine use when clusters are few or unbalanced.
+With few treated clusters, both CV3 and the wild cluster bootstrap become unreliable; verify them
+by randomization inference (did's few-clusters battery, step 5). With one treated cluster, CV1,
+CV3, and the wild cluster bootstrap all fail. Prefer synthetic-control, after aggregating the
+micro units to the treated unit, or did's Fallback B, the cluster-level Fisher randomization
+test. When neither is feasible, the map has two rescues: Ferman-Pinto, under its restriction
+that heteroskedasticity comes only from observables, and the ordinary wild restricted bootstrap
+with observation-level weights.
+
 ## Multiplicity, staged by what a false positive costs
 
 One correction applied at every stage is wrong in both directions at once, so match the procedure
@@ -79,8 +96,9 @@ that share respondents. The choice is design-dependent, and say which you took a
 
 CONFIRMATORY, where each hypothesis is named and defended: FWER by a resampling method that
 bootstraps the actual dependence among the test statistics (Romano-Wolf stepdown, Westfall-Young
-maxT), uniformly at least as powerful as Holm and equal to it only under independence. Where
-resampling is impractical, Holm. Never plain Bonferroni: Holm step-down dominates it at zero cost
+maxT). It is at least as powerful as Holm, and the gain grows with the dependence among the
+tests (Romano and Wolf 2005, `romano2005exact`). Where resampling is impractical, Holm. Never
+plain Bonferroni: Holm step-down dominates it at zero cost
 under no extra assumptions, so Bonferroni is never the right answer to a question Holm also
 answers.
 
@@ -93,6 +111,12 @@ families), and any screen over a machine-generated candidate list.
 
 ## Interference routing, by structure
 
+This routing applies to prospective designs, where the researcher still controls assignment. In
+an observational design no prospective fix is available, and did and synthetic-control carry the
+observational fixes (buffer or drop adjacent controls, drop exposed donors, sign the bias).
+Observational interference outside a panel design has no owner. Network spillovers in platform
+data, where nobody assigned treatment, are unrouted in this family, and the router says so.
+
 Designs, estimators, and diagnostics live in field-experiment. Clustered interference routes to
 two-stage randomization (Hudgens and Halloran 2008, Crepon et al. 2013). Network interference
 routes to exposure mappings (Aronow and Samii 2017) with exact tests (Athey, Eckles, and Imbens
@@ -101,9 +125,12 @@ routes to exposure mappings (Aronow and Samii 2017) with exact tests (Athey, Eck
 
 ## Combined experimental and observational data
 
-The surrogate index gets long-run outcomes (retention, LTV) from short experiments, valid only
-when all causal paths from treatment to the long-run outcome pass through the surrogates (Athey,
-Chetty, Imbens, and Kang 2026). The family ships no estimation template for the surrogate index.
+The surrogate index gets long-run outcomes (retention, LTV) from short experiments. Athey,
+Chetty, Imbens, and Kang (2026) identify it under three assumptions. Treatment is unconfounded
+in the experimental sample. Surrogacy holds: all causal paths from treatment to the long-run
+outcome pass through the surrogates. The experimental and observational samples are comparable,
+so the surrogate-to-outcome relation carries over. A paper that argues surrogacy alone has not
+argued identification. The family ships no estimation template for the surrogate index.
 Athey, Chetty, Imbens, and Kang's own empirical implementation is the recipe to follow, and
 causal-design's deliverable stops at the validity argument.
 
@@ -114,8 +141,9 @@ audit positivity (a representation that nearly encodes the treatment leaves no c
 As outcome or discovered treatment, never train the measurement function on the estimation sample
 (split-sample, via Egami). As treatment,
 disentangle the named aspect from correlated aspects, and random assignment of texts leaves
-reader-side confounding. Any machine-coded variable in any design gets the PPI rectifier logic
-before it enters a regression.
+reader-side confounding. Any machine-coded variable in any design gets a correction before it
+enters a regression: PPI for a predicted outcome, DSL (Egami, Hinck, Stewart, and Wei 2023) or
+Battaglia et al. 2025 for a predicted treatment or covariate.
 
 One revision the family makes to Feder: his supervised text-as-confounder route (fine-tuned
 causally sufficient embeddings, Veitch 2020) is superseded. The GPI results say never fit the

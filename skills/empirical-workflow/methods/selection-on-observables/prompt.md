@@ -21,9 +21,13 @@ scaffolds, not a required paper outline or a list to copy into the manuscript.
 2. State conditional exchangeability, consistency, and positivity for the target population.
 3. Inspect propensity overlap before estimating effects. Poor overlap changes who can be learned
    about: trim with a declared rule or switch to the overlap population, then rename the estimand.
+   Trimming breaks double robustness, so prefer overlap weights when the outcome model is not
+   trusted.
 4. Default to doubly robust estimation. Cross-fit flexible nuisance functions when model complexity
    warrants it; preserve held-out discipline for heterogeneity and policy learning.
-5. Run calibrated unobserved-confounding sensitivity analysis. If a plausible
+5. Run calibrated unobserved-confounding sensitivity analysis: Cinelli-Hazlett robustness values,
+   stated as belonging to a linear proxy when the focal estimate is a forest AIPW, and not
+   Oster's delta as the standard (`details.md` gives the reason). If a plausible
    benchmark changes the conclusion, reassess the affected claim under the
    recorded rule. This shows sensitivity, not that the confounder exists or the
    effect is absent. Do not respond by switching estimators to recover significance.

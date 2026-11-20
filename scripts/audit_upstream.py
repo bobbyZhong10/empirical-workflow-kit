@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Compare locked upstream source objects with a Git ref and local destinations."""
+"""Compare locked upstream source objects with a Git ref and local destinations.
+
+An entry is anchored at the lock's baseline_commit unless it records its own
+synced_commit, which marks a family re-synchronized at a later upstream commit.
+"""
 
 from __future__ import annotations
 
@@ -59,6 +63,9 @@ def validate_lock(data: Any) -> list[str]:
         oid = entry.get("source_oid", "")
         if not isinstance(oid, str) or len(oid) != 40:
             errors.append(f"invalid source_oid for {source}")
+        synced = entry.get("synced_commit")
+        if synced is not None and (not isinstance(synced, str) or len(synced) != 40):
+            errors.append(f"invalid synced_commit for {source}")
         if not isinstance(entry.get("destinations"), list):
             errors.append(f"destinations must be a list for {source}")
     return errors
@@ -88,11 +95,12 @@ def upstream_rows(
     for entry in entries:
         source = entry["source"]
         expected = entry["source_oid"]
-        locked = object_id(upstream, baseline, source)
+        anchor = entry.get("synced_commit", baseline)
+        locked = object_id(upstream, anchor, source)
         current = object_id(upstream, revision, source)
         if locked != expected:
             status = "LOCK_MISMATCH"
-            detail = f"expected {expected}; baseline has {locked or 'missing'}"
+            detail = f"expected {expected}; {anchor[:12]} has {locked or 'missing'}"
         elif current is None:
             status = "SOURCE_MISSING"
             detail = f"absent at {revision}"

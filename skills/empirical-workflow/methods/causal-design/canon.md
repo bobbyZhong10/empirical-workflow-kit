@@ -30,17 +30,20 @@ Annual Review of Statistics and Its Application 11:123-152. Key: `imbens2024caus
   assumption that licenses it and the estimand it identifies; the review's structure is
   itself the decision tree, and this skill adopts it nearly verbatim.
 - Settles: the assignment-based taxonomy (randomized / unconfounded-observational /
-  confounded-observational / combined data); doubly robust estimators as "the most
-  attractive" under unconfoundedness with many covariates (consistent if either nuisance
-  is, tolerate ML-rate convergence); weighting by the ESTIMATED propensity score beats the
-  true one (Hirano-Imbens-Ridder); fixed-match matching never fully efficient, bias
-  non-vanishing in high dimensions; IV identifies the LATE for compliers only, the ATE
+  confounded-observational / combined data); doubly robust estimators, which combine a
+  propensity-score estimate with an outcome-model estimate, as "the most attractive" (sec.
+  4.1.4; consistent if either nuisance is; the cross-fitting condition for ML nuisances,
+  a product of error rates of o(n^-1/2), is from Chernozhukov et al. 2018,
+  `chernozhukov2018double`, not this review); weighting by the ESTIMATED propensity
+  score beats the true one (Hirano-Imbens-Ridder); fixed-match matching never fully
+  efficient, and with two or more continuous covariates its bias does not vanish at the
+  root-N rate; IV identifies the LATE for compliers only, the ATE
   needs substantially stronger assumptions; TWFE negative weights under staggered adoption
   (points to the did canon); local linear over global polynomials in RDD; ex post
   regression adjustment unbiased and precision-improving, design-stage covariate use
   preferred; naive sample means from adaptive/bandit experiments are biased; overlap
   violations move the estimand (Crump trimming, overlap weights); the graded sensitivity
-  ladder (Manski bounds, calibrated Rosenbaum-Rubin, Rosenbaum design sensitivity);
+  ladder (Manski bounds, calibrated Rosenbaum-Rubin, Rosenbaum sensitivity bounds);
   interference designs chosen by interference structure (clustered / network /
   marketplace); the surrogate index for long-run outcomes.
 - Binds when: every triage; the selection-on-observables branch end to end; any
@@ -75,7 +78,8 @@ Key: `li2024quasiexperimental`.
   with inference procedure chosen by data shape; PSM "called into question," replaced by
   AIPW, double ML, causal forests; unconfoundedness often defensible in marketing because
   targeting rules are known and observable; the Li-Sonnier result that the gsynth
-  parametric bootstrap yields biased CIs ("false precision or false imprecision... lead to
+  parametric bootstrap gives biased coverage when treated and control error variances
+  differ ("false precision or false imprecision... lead to
   incorrect business decisions"); the field vocabulary (design rigor vs statistical rigor,
   ATT-first, clean controls).
 - Binds when: routing within the panel branch; arguing a method is accepted marketing
@@ -117,10 +121,12 @@ Transactions of the Association for Computational Linguistics 10:1138-1158. Key:
 
 ## Abadie, Athey, Imbens, and Wooldridge (2023)
 
-QJE 138(1): 1-35. Key: `abadie2023clustering`. Read: the latest arXiv e-print (1710.02926),
-which cites Rambachan-Roth 2022 and so postdates the 2017 posting; the QJE PDF is
-Cloudflare-blocked and the NBER copy is the 2017 vintage, so the version of record is
-unverified in detail. Appendix regularity conditions and proofs not read. Promoted from a
+QJE 138(1): 1-35. Key: `abadie2023clustering`. Provenance, as corrected by the upstream
+2026-10-08 audit: the quotations below come from the accepted version dated 2022-09-19 (MIT
+copy, economics.mit.edu/sites/default/files/2022-09/cluster-6.pdf). arXiv v3 (May 2022)
+contains none of them and does not cite Rambachan-Roth. The QJE PDF is Cloudflare-blocked, so
+the version of record is unverified in detail. The judge-leniency sentence cites Chyn,
+Frandsen, and Leslie (2022). Appendix regularity conditions and proofs not read. Promoted from a
 header cross-reference on 2026-08-05 because five skills lean on it.
 
 - Role: the family-wide clustering rule, and the reason it is a design question. Replaces "are
@@ -137,9 +143,11 @@ header cross-reference on 2026-08-05 because five skills lean on it.
   difference in the magnitude of the standard errors"; robust standard errors can be
   ANTI-conservative, since the gap can take either sign and "the robust variance formula can
   severely underestimate the variance" when clusters explain much of the heterogeneity;
-  clustered standard errors are always conservative and never anti-conservative, with the
-  conservativeness equal to (p n / m) q times the cluster-size-weighted variance of cluster
-  ATEs, so it scales with average sampled cluster size and can be extreme; when p is small all
+  clustered standard errors are conservative and never anti-conservative asymptotically in
+  the number of clusters, with the conservativeness equal to (p n / m) q times the
+  cluster-size-weighted variance of cluster ATEs, so it scales with average sampled cluster
+  size and can be extreme (with few clusters the asymptotics fail and the small-G rule in
+  shared-rules.md governs); when p is small all
   three coincide; under random sampling and random assignment the correction to the robust term
   is the familiar Neyman finite-sample correction, which vanishes with homogeneous effects or a
   small sampling fraction, so robust standard errors are conservative rather than exact when
@@ -158,7 +166,8 @@ header cross-reference on 2026-08-05 because five skills lean on it.
   errors and are inapplicable (TSCB) or useless (CCV) under perfectly clustered assignment. No
   implementation anywhere in this family, and no package check has been done.
 - Scope limits, from their own conclusion: LINEAR estimators only, least squares and fixed
-  effects, with Xu (2019) named for the nonlinear extension; and the particular sampling and
+  effects, with Xu (2019) named for the nonlinear extension (Ruonan Xu, working paper on
+  M-estimators under cluster sampling and cluster assignment); and the particular sampling and
   assignment processes modelled here, with `rambachan2025design` named as the extension to
   other designs. The framework is asymptotic in the number of clusters and treats growing
   cluster sizes explicitly, so it is a many-clusters result.
@@ -172,9 +181,10 @@ New to the bib with this skill: `hirano2003efficient` (estimated propensity scor
 `li2018balancing` (overlap weights), `bang2005doubly` (doubly robust), `athey2021policy`
 (policy learning), `aronow2017estimating` (exposure mappings), `bajari2023experimental` and
 `johari2022experimental` (marketplace designs), `athey2026surrogate` (the surrogate index,
-published REStud July 2026, no longer the NBER WP), the sensitivity ladder
+REStud 93(4):2284-2312, online 2025-09-30, no longer the NBER WP), the sensitivity ladder
 (`manski1990nonparametric`, `rosenbaum1983assessing`, `imbens2003sensitivity`,
-`oster2019unobservable`, `cinelli2020making`, `rosenbaum2002observational`), and the AMA
+`cinelli2020making`, `rosenbaum2002observational`; `oster2019unobservable` stays in the bib, but
+Oster's delta is no longer a reporting standard here, see details.md), and the AMA
 panel family (`hsiao2012panel`, `li2020inference`, `li2023augmented`, `li2024forward`,
 `li2023statistical` for Li-Sonnier). Already in the bib from
 method skills and reused here: `crump2009dealing`, `wager2018estimation`,
@@ -191,3 +201,25 @@ the panel methods that section leaves out, random effects among them. Added 2026
 the reference list of Cunningham's "Causal Inference: The Remix" panel-data chapter, whose
 footnote 1 names it for the same purpose. A textbook, so it carries no reading notes and
 does not sit alongside the four read sources above.
+
+## Primary sources added 2026-11-20 from the upstream 2026-10-08 audit
+
+Shelf, not canon. Bibliographic details come from the upstream bib, whose notes record the
+Crossref or arXiv check; none of these has local reading notes.
+
+- `robins1994estimation`: the AIPW estimator (JASA 89:846-866); `bang2005doubly` named the
+  double-robustness property.
+- `abadie2006large`: matching with k continuous covariates has bias of order N^(-1/k), so with
+  two or more it is not root-N consistent in general (Econometrica 74:235-267).
+- `rosenbaum2004design`: design sensitivity, the limiting Gamma as the sample grows (Biometrika
+  91:153-164), distinct from the sensitivity bounds of `rosenbaum2002observational`, ch. 4.
+- Sensitivity analysis beyond Oster's delta: `masten2026effect` (AER 116(7):2685-2710) shows
+  omitted variables can flip a sign far more easily than drive it to zero.
+  `diegert2022assessing` (arXiv 2206.02303) allows omitted variables correlated with the
+  included controls. Both ship the Stata module regsensitivity. `chernozhukov2026long` (REStat
+  2026, "Long Story Short") bounds omitted-variable bias for ATEs and other linear functionals
+  in machine-learned models; Python DoubleML implements it as sensitivity_analysis(), and R
+  DoubleML 1.0.2 has no equivalent (checked 2026-11-20).
+- `wing2024stacked`: the stacked-regression weighting caveat cited in the panel branch.
+- `arkhangelsky2023large`: the DiD-versus-SC routing result in the panel branch (arXiv
+  2311.13575, Section 1).

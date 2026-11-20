@@ -3164,17 +3164,6 @@
   doi     = {10.1198/016214504000000539}
 }
 
-@article{clarke2020romano,
-  title   = {The {Romano--Wolf} multiple-hypothesis correction in {Stata}},
-  author  = {Clarke, Damian and Romano, Joseph P. and Wolf, Michael},
-  journal = {The Stata Journal},
-  volume  = {20},
-  number  = {4},
-  pages   = {812--843},
-  year    = {2020},
-  doi     = {10.1177/1536867X20976314}
-}
-
 @article{benjamini2006adaptive,
   title   = {Adaptive linear step-up procedures that control the false discovery rate},
   author  = {Benjamini, Yoav and Krieger, Abba M. and Yekutieli, Daniel},
@@ -4153,4 +4142,625 @@
   number  = {2},
   pages   = {267--309},
   doi     = {10.3368/jhr.54.2.0217.8561r1}
+}
+
+% ---- causal-design, selection-on-observables, and fixed-effects: entries ported 2026-11-20 from
+% ---- upstream causal.bib at 7801e3c (upstream verification notes kept above each entry) ----
+
+% Crossref record checked 2026-10-09. The AIPW estimator; bang2005doubly named the property.
+@article{robins1994estimation,
+  author  = {Robins, James M. and Rotnitzky, Andrea and Zhao, Lue Ping},
+  title   = {Estimation of Regression Coefficients When Some Regressors Are Not Always Observed},
+  journal = {Journal of the American Statistical Association},
+  year    = {1994},
+  volume  = {89},
+  number  = {427},
+  pages   = {846--866},
+  doi     = {10.1080/01621459.1994.10476818}
+}
+
+% Crossref record checked 2026-10-09.
+@article{abadie2006large,
+  author  = {Abadie, Alberto and Imbens, Guido W.},
+  title   = {Large Sample Properties of Matching Estimators for Average Treatment Effects},
+  journal = {Econometrica},
+  year    = {2006},
+  volume  = {74},
+  number  = {1},
+  pages   = {235--267},
+  doi     = {10.1111/j.1468-0262.2006.00655.x}
+}
+
+% Crossref record checked 2026-10-09.
+@article{rosenbaum2004design,
+  author  = {Rosenbaum, Paul R.},
+  title   = {Design Sensitivity in Observational Studies},
+  journal = {Biometrika},
+  year    = {2004},
+  volume  = {91},
+  number  = {1},
+  pages   = {153--164},
+  doi     = {10.1093/biomet/91.1.153}
+}
+
+% Crossref record checked 2026-10-09 (issued 2026-07-01).
+@article{masten2026effect,
+  author  = {Masten, Matthew A. and Poirier, Alexandre},
+  title   = {The Effect of Omitted Variables on the Sign of Regression Coefficients},
+  journal = {American Economic Review},
+  year    = {2026},
+  volume  = {116},
+  number  = {7},
+  pages   = {2685--2710},
+  doi     = {10.1257/aer.20230242}
+}
+
+% arXiv abstract page checked 2026-10-09. v1 2022-06-06, v6 2026-02-04; no journal reference.
+@misc{diegert2022assessing,
+  author        = {Diegert, Paul and Masten, Matthew A. and Poirier, Alexandre},
+  title         = {Assessing Omitted Variable Bias when the Controls are Endogenous},
+  year          = {2022},
+  howpublished  = {arXiv preprint arXiv:2206.02303},
+  eprint        = {2206.02303},
+  archiveprefix = {arXiv},
+  primaryclass  = {econ.EM},
+  url           = {https://arxiv.org/abs/2206.02303}
+}
+
+% Crossref record checked 2026-10-09: REStat online 2026-02-04, pages 1-45 (advance article,
+% no volume yet). arXiv 2112.13398 and NBER w30302 are the earlier versions.
+@article{chernozhukov2026long,
+  author  = {Chernozhukov, Victor and Cinelli, Carlos and Newey, Whitney K. and Sharma, Amit and Syrgkanis, Vasilis},
+  title   = {Long Story Short: Omitted Variable Bias in Causal Machine Learning},
+  journal = {The Review of Economics and Statistics},
+  year    = {2026},
+  pages   = {1--45},
+  doi     = {10.1162/rest.a.1705}
+}
+
+@techreport{wing2024stacked,
+  author      = {Wing, Coady and Freedman, Seth and Hollingsworth, Alex},
+  title       = {Stacked Difference-in-Differences},
+  institution = {National Bureau of Economic Research},
+  type        = {Working Paper},
+  number      = {32054},
+  year        = {2024},
+  month       = {1},
+  doi         = {10.3386/w32054}
+}
+
+% PREPRINT. v1 November 2023, v2 December 2023; no journal version found.
+@misc{arkhangelsky2023large,
+  author        = {Arkhangelsky, Dmitry and Hirshberg, David},
+  title         = {Large-Sample Properties of the Synthetic Control Method under Selection on Unobservables},
+  year          = {2023},
+  note          = {arXiv:2311.13575},
+  eprint        = {2311.13575},
+  archiveprefix = {arXiv},
+  primaryclass  = {econ.EM},
+  doi           = {10.48550/arXiv.2311.13575}
+}
+
+% ---- rdd, field-experiment, iv, synthetic-control, and conjoint: entries ported 2026-11-20 from
+% ---- upstream causal.bib at 7801e3c (upstream verification notes kept above each entry) ----
+
+% Journal entries from Crossref records fetched 2026-10-09; preprints from arXiv abstract pages.
+@article{noack2024bias,
+  author  = {Noack, Claudia and Rothe, Christoph},
+  title   = {Bias-Aware Inference in Fuzzy Regression Discontinuity Designs},
+  journal = {Econometrica},
+  year    = {2024},
+  volume  = {92},
+  number  = {3},
+  pages   = {687--711},
+  doi     = {10.3982/ECTA19466}
+}
+
+@article{cytrynbaum2024covariate,
+  author  = {Cytrynbaum, Max},
+  title   = {Covariate Adjustment in Stratified Experiments},
+  journal = {Quantitative Economics},
+  year    = {2024},
+  volume  = {15},
+  number  = {4},
+  pages   = {971--998},
+  doi     = {10.3982/QE2475}
+}
+
+@article{liu2020regression,
+  author  = {Liu, Hanzhong and Yang, Yuehan},
+  title   = {Regression-Adjusted Average Treatment Effect Estimates in Stratified Randomized Experiments},
+  journal = {Biometrika},
+  year    = {2020},
+  volume  = {107},
+  number  = {4},
+  pages   = {935--948},
+  doi     = {10.1093/biomet/asaa038}
+}
+
+@article{bai2024covariate,
+  author  = {Bai, Yuehao and Jiang, Liang and Romano, Joseph P. and Shaikh, Azeem M. and Zhang, Yichong},
+  title   = {Covariate Adjustment in Experiments with Matched Pairs},
+  journal = {Journal of Econometrics},
+  year    = {2024},
+  volume  = {241},
+  number  = {1},
+  pages   = {105740},
+  doi     = {10.1016/j.jeconom.2024.105740}
+}
+
+% Crossref-verified 2026-10-09; second author is Koomen (Crossref). Distinct from
+% johari2022experimental (two-sided platforms).
+@article{johari2022always,
+  author  = {Johari, Ramesh and Koomen, Pete and Pekelis, Leonid and Walsh, David},
+  title   = {Always Valid Inference: Continuous Monitoring of A/B Tests},
+  journal = {Operations Research},
+  year    = {2022},
+  volume  = {70},
+  number  = {3},
+  pages   = {1806--1821},
+  doi     = {10.1287/opre.2021.2135}
+}
+
+% Crossref-verified 2026-10-09; Crossref lists no volume, issue, or pages (online 2026-08-10).
+@article{ham2026design,
+  author  = {Ham, Dae Woong and Lindon, Michael and Tingley, Martin and Bojinov, Iavor},
+  title   = {Design-Based Confidence Sequences: A General Approach to Risk Mitigation in Panel Experiments},
+  journal = {Management Science},
+  year    = {2026},
+  doi     = {10.1287/mnsc.2024.08235}
+}
+
+% Crossref-verified 2026-10-09.
+@article{waudbysmith2024time,
+  author  = {Waudby-Smith, Ian and Arbour, David and Sinha, Ritwik and Kennedy, Edward H. and Ramdas, Aaditya},
+  title   = {Time-Uniform Central Limit Theory and Asymptotic Confidence Sequences},
+  journal = {The Annals of Statistics},
+  year    = {2024},
+  volume  = {52},
+  number  = {6},
+  pages   = {2613--2640},
+  doi     = {10.1214/24-AOS2408}
+}
+
+% Crossref-verified 2026-10-09; pages from the journal header on arXiv 0803.3757. Key avoids
+% freedman2008regression, which is the two-arm Advances in Applied Mathematics paper.
+@article{freedman2008several,
+  author  = {Freedman, David A.},
+  title   = {On Regression Adjustments in Experiments with Several Treatments},
+  journal = {The Annals of Applied Statistics},
+  year    = {2008},
+  volume  = {2},
+  number  = {1},
+  pages   = {176--196},
+  doi     = {10.1214/07-AOAS143}
+}
+
+% Crossref-verified 2026-10-09; Crossref "issued" is 2020 (online first), year is the print issue.
+@article{negi2021revisiting,
+  author  = {Negi, Akanksha and Wooldridge, Jeffrey M.},
+  title   = {Revisiting Regression Adjustment in Experiments with Heterogeneous Treatment Effects},
+  journal = {Econometric Reviews},
+  year    = {2021},
+  volume  = {40},
+  number  = {5},
+  pages   = {504--534},
+  doi     = {10.1080/07474938.2020.1824732}
+}
+
+% Crossref-verified 2026-10-09 (online 2024-10-08, issue 43(2) dated 2025); arXiv 2010.01800.
+% The multi-arm companion of negi2021revisiting.
+@article{negi2025robust,
+  author  = {Negi, Akanksha and Wooldridge, Jeffrey M.},
+  title   = {Robust and Efficient Estimation of Potential Outcome Means Under Random Assignment},
+  journal = {Journal of Business \& Economic Statistics},
+  year    = {2025},
+  volume  = {43},
+  number  = {2},
+  pages   = {454--467},
+  doi     = {10.1080/07350015.2024.2394576}
+}
+
+% Crossref-verified 2026-10-09; online 2019-04-02, print 2020.
+@article{bertanha2020external,
+  author  = {Bertanha, Marinho and Imbens, Guido W.},
+  title   = {External Validity in Fuzzy Regression Discontinuity Designs},
+  journal = {Journal of Business \& Economic Statistics},
+  year    = {2020},
+  volume  = {38},
+  number  = {3},
+  pages   = {593--612},
+  doi     = {10.1080/07350015.2018.1546590}
+}
+
+% Crossref-verified 2026-10-09.
+@article{leung2022causal,
+  author  = {Leung, Michael P.},
+  title   = {Causal Inference Under Approximate Neighborhood Interference},
+  journal = {Econometrica},
+  year    = {2022},
+  volume  = {90},
+  number  = {1},
+  pages   = {267--293},
+  doi     = {10.3982/ECTA17841}
+}
+
+% Crossref-verified 2026-10-09.
+@article{savje2021average,
+  author  = {S{\"a}vje, Fredrik and Aronow, Peter M. and Hudgens, Michael G.},
+  title   = {Average Treatment Effects in the Presence of Unknown Interference},
+  journal = {The Annals of Statistics},
+  year    = {2021},
+  volume  = {49},
+  number  = {2},
+  pages   = {673--701},
+  doi     = {10.1214/20-AOS1973}
+}
+
+% Crossref-verified 2026-10-09; author missing from Crossref, taken from the Econometric
+% Society landing page.
+@article{stoye2009more,
+  author  = {Stoye, J{\"o}rg},
+  title   = {More on Confidence Intervals for Partially Identified Parameters},
+  journal = {Econometrica},
+  year    = {2009},
+  volume  = {77},
+  number  = {4},
+  pages   = {1299--1315},
+  doi     = {10.3982/ECTA7347}
+}
+
+@techreport{lee2023what,
+  author      = {Lee, David and McCrary, Justin and Moreira, Marcelo and Porter, Jack and Yap, Luther},
+  title       = {What to Do When You Can't Use `1.96' Confidence Intervals for {IV}},
+  institution = {National Bureau of Economic Research},
+  type        = {Working Paper},
+  number      = {31893},
+  year        = {2023},
+  month       = {11},
+  doi         = {10.3386/w31893}
+}
+
+@article{cunningham2013parental,
+  author  = {Cunningham, Scott and Finlay, Keith},
+  title   = {Parental Substance Use and Foster Care: Evidence from Two Methamphetamine Supply Shocks},
+  journal = {Economic Inquiry},
+  year    = {2013},
+  volume  = {51},
+  number  = {1},
+  pages   = {764--782},
+  doi     = {10.1111/j.1465-7295.2012.00481.x}
+}
+
+@article{andrews2017unbiased,
+  author  = {Andrews, Isaiah and Armstrong, Timothy B.},
+  title   = {Unbiased Instrumental Variables Estimation under Known First-Stage Sign},
+  journal = {Quantitative Economics},
+  year    = {2017},
+  volume  = {8},
+  number  = {2},
+  pages   = {479--503},
+  doi     = {10.3982/QE700}
+}
+
+@article{mikusheva2022inference,
+  author  = {Mikusheva, Anna and Sun, Liyang},
+  title   = {Inference with Many Weak Instruments},
+  journal = {The Review of Economic Studies},
+  year    = {2022},
+  volume  = {89},
+  number  = {5},
+  pages   = {2663--2686},
+  doi     = {10.1093/restud/rdab097}
+}
+
+@article{matsushita2024jackknife,
+  author  = {Matsushita, Yukitoshi and Otsu, Taisuke},
+  title   = {A Jackknife {Lagrange} Multiplier Test with Many Weak Instruments},
+  journal = {Econometric Theory},
+  year    = {2024},
+  volume  = {40},
+  number  = {2},
+  pages   = {447--470},
+  doi     = {10.1017/S0266466622000433}
+}
+
+@article{huntingtonklein2020instruments,
+  author  = {Huntington-Klein, Nick},
+  title   = {Instruments with Heterogeneous Effects: Bias, Monotonicity, and Localness},
+  journal = {Journal of Causal Inference},
+  year    = {2020},
+  volume  = {8},
+  number  = {1},
+  pages   = {182--208},
+  doi     = {10.1515/jci-2020-0011}
+}
+
+@article{chan2022selection,
+  author  = {Chan, David C. and Gentzkow, Matthew and Yu, Chuan},
+  title   = {Selection with Variation in Diagnostic Skill: Evidence from Radiologists},
+  journal = {The Quarterly Journal of Economics},
+  year    = {2022},
+  volume  = {137},
+  number  = {2},
+  pages   = {729--783},
+  doi     = {10.1093/qje/qjab048}
+}
+
+@book{cunningham2026remix,
+  author    = {Cunningham, Scott},
+  title     = {Causal Inference: The Remix},
+  publisher = {Yale University Press},
+  address   = {New Haven, CT},
+  edition   = {Second},
+  year      = {2026},
+  isbn      = {9780300272444},
+  url       = {https://mixtape.scunning.com/},
+  urldate   = {2026-10-08},
+  note      = {Online edition accessed 2026-10-08}
+}
+
+@article{kaul2022standard,
+  author  = {Kaul, Ashok and Kl{\"o}{\ss}ner, Stefan and Pfeifer, Gregor and Schieler, Manuel},
+  title   = {Standard Synthetic Control Methods: The Case of Using All Preintervention Outcomes Together With Covariates},
+  journal = {Journal of Business \& Economic Statistics},
+  year    = {2022},
+  volume  = {40},
+  number  = {3},
+  pages   = {1362--1376},
+  doi     = {10.1080/07350015.2021.1930012}
+}
+
+@article{kim2020bayesian,
+  author  = {Kim, Sungjin and Lee, Clarence and Gupta, Sachin},
+  title   = {Bayesian Synthetic Control Methods},
+  journal = {Journal of Marketing Research},
+  year    = {2020},
+  volume  = {57},
+  number  = {5},
+  pages   = {831--852},
+  doi     = {10.1177/0022243720936230}
+}
+
+@article{pang2022bayesian,
+  author  = {Pang, Xun and Liu, Licheng and Xu, Yiqing},
+  title   = {A {Bayesian} Alternative to Synthetic Control for Comparative Case Studies},
+  journal = {Political Analysis},
+  year    = {2022},
+  volume  = {30},
+  number  = {2},
+  pages   = {269--288},
+  doi     = {10.1017/pan.2021.22}
+}
+
+@article{ferman2021properties,
+  author  = {Ferman, Bruno},
+  title   = {On the Properties of the Synthetic Control Estimator with Many Periods and Many Controls},
+  journal = {Journal of the American Statistical Association},
+  year    = {2021},
+  volume  = {116},
+  number  = {536},
+  pages   = {1764--1772},
+  doi     = {10.1080/01621459.2021.1965613}
+}
+
+% Crossref-verified 2026-11-17 (DOI 10.1007/978-3-032-00894-7). 2nd edition; 1st was Springer 2014.
+@book{rao2026applied,
+  author    = {Rao, Vithala R.},
+  title     = {Applied Conjoint Analysis: From Product and Service Design to Market and Pricing Strategies},
+  edition   = {2},
+  series    = {Springer Texts in Business and Economics},
+  publisher = {Springer Nature Switzerland},
+  address   = {Cham},
+  year      = {2026},
+  isbn      = {9783032008930},
+  doi       = {10.1007/978-3-032-00894-7}
+}
+
+@article{vehtari2021rank,
+  author  = {Vehtari, Aki and Gelman, Andrew and Simpson, Daniel and Carpenter, Bob and B{\"u}rkner, Paul-Christian},
+  title   = {Rank-Normalization, Folding, and Localization: An Improved {$\widehat{R}$} for Assessing Convergence of {MCMC} (with Discussion)},
+  journal = {Bayesian Analysis},
+  year    = {2021},
+  volume  = {16},
+  number  = {2},
+  pages   = {667--718},
+  doi     = {10.1214/20-BA1221}
+}
+
+@article{daly2012assuring,
+  author  = {Daly, Andrew and Hess, Stephane and Train, Kenneth},
+  title   = {Assuring Finite Moments for Willingness to Pay in Random Coefficient Models},
+  journal = {Transportation},
+  year    = {2012},
+  volume  = {39},
+  number  = {1},
+  pages   = {19--31},
+  doi     = {10.1007/s11116-011-9331-3}
+}
+
+@article{hauser2005impact,
+  author  = {Hauser, John R. and Toubia, Olivier},
+  title   = {The Impact of Utility Balance and Endogeneity in Conjoint Analysis},
+  journal = {Marketing Science},
+  year    = {2005},
+  volume  = {24},
+  number  = {3},
+  pages   = {498--507},
+  doi     = {10.1287/mksc.1040.0108}
+}
+
+@article{liu2007investigating,
+  author  = {Liu, Qing and Otter, Thomas and Allenby, Greg M.},
+  title   = {Investigating Endogeneity Bias in Marketing},
+  journal = {Marketing Science},
+  year    = {2007},
+  volume  = {26},
+  number  = {5},
+  pages   = {642--650},
+  doi     = {10.1287/mksc.1060.0256}
+}
+
+% ---- did: entries ported 2026-11-20 from upstream causal.bib at 7801e3c ----
+
+@article{conley2011inference,
+  author  = {Conley, Timothy G. and Taber, Christopher R.},
+  title   = {Inference with ``Difference in Differences'' with a Small Number of Policy Changes},
+  journal = {Review of Economics and Statistics},
+  year    = {2011},
+  volume  = {93},
+  number  = {1},
+  pages   = {113--125},
+  doi     = {10.1162/rest_a_00049}
+}
+
+% Distinct from the same authors' preprint ghanem2022selection.
+@article{ghanem2026when,
+  author  = {Ghanem, Dalia and {Sant'Anna}, Pedro H. C. and W{\"u}thrich, Kaspar},
+  title   = {When Should Pre-trends Be Parallel?},
+  journal = {AEA Papers and Proceedings},
+  year    = {2026},
+  volume  = {116},
+  pages   = {64--69},
+  doi     = {10.1257/pandp.20261109}
+}
+
+% did tier 2, 2026-10-09. Crossref checked that day (online 2017, print 2018).
+@article{pustejovsky2018small,
+  author  = {Pustejovsky, James E. and Tipton, Elizabeth},
+  title   = {Small-Sample Methods for Cluster-Robust Variance Estimation and Hypothesis Testing in Fixed Effects Models},
+  journal = {Journal of Business \& Economic Statistics},
+  year    = {2018},
+  volume  = {36},
+  number  = {4},
+  pages   = {672--683},
+  doi     = {10.1080/07350015.2016.1247004}
+}
+
+% did tier 2, 2026-10-09. Crossref checked that day.
+@article{daw2018matching,
+  author  = {Daw, Jamie R. and Hatfield, Laura A.},
+  title   = {Matching and Regression to the Mean in Difference-in-Differences Analysis},
+  journal = {Health Services Research},
+  year    = {2018},
+  volume  = {53},
+  number  = {6},
+  pages   = {4138--4156},
+  doi     = {10.1111/1475-6773.12993}
+}
+
+@article{ding2019bracketing,
+  author  = {Ding, Peng and Li, Fan},
+  title   = {A Bracketing Relationship between Difference-in-Differences and Lagged-Dependent-Variable Adjustment},
+  journal = {Political Analysis},
+  year    = {2019},
+  volume  = {27},
+  number  = {4},
+  pages   = {605--615},
+  doi     = {10.1017/pan.2019.25}
+}
+
+% PREPRINT. v1 May 2025, v3 July 2025; no journal version found.
+@misc{ortizvillavicencio2025better,
+  author        = {Ortiz-Villavicencio, Marcelo and {Sant'Anna}, Pedro H. C.},
+  title         = {Better Understanding Triple Differences Estimators},
+  year          = {2025},
+  note          = {arXiv:2505.09942},
+  eprint        = {2505.09942},
+  archiveprefix = {arXiv},
+  primaryclass  = {econ.EM},
+  doi           = {10.48550/arXiv.2505.09942}
+}
+
+% did tier 2, 2026-10-09. Crossref and OpenAlex give first page 681 only. End page 700 is
+% inferred from the companion Poisson paper starting at 701 (Crossref); bibcheck should confirm.
+@article{gourieroux1984pseudo,
+  author  = {Gouri{\'e}roux, Christian and Monfort, Alain and Trognon, Alain},
+  title   = {Pseudo Maximum Likelihood Methods: Theory},
+  journal = {Econometrica},
+  year    = {1984},
+  volume  = {52},
+  number  = {3},
+  pages   = {681--700},
+  doi     = {10.2307/1913471}
+}
+
+% did tier 2, 2026-10-09. Crossref checked that day (volume dated 2025; online 2024).
+% R package cdid on CRAN.
+@article{bellego2025chained,
+  author  = {Bell{\'e}go, Christophe and Benatia, David and Dortet-Bernadet, Vincent},
+  title   = {The Chained Difference-in-Differences},
+  journal = {Journal of Econometrics},
+  year    = {2025},
+  volume  = {248},
+  pages   = {105783},
+  doi     = {10.1016/j.jeconom.2024.105783}
+}
+
+% did tier 2, 2026-10-09. Crossref checked that day. Supersedes NBER WP 31184.
+@article{dube2025local,
+  author  = {Dube, Arindrajit and Girardi, Daniele and Jord{\`a}, {\`O}scar and Taylor, Alan M.},
+  title   = {A Local Projections Approach to Difference-in-Differences},
+  journal = {Journal of Applied Econometrics},
+  year    = {2025},
+  volume  = {40},
+  number  = {7},
+  pages   = {741--758},
+  doi     = {10.1002/jae.70000}
+}
+
+% did tier 2, 2026-10-09. Crossref checked that day.
+@article{mackinnon2020randomization,
+  author  = {MacKinnon, James G. and Webb, Matthew D.},
+  title   = {Randomization Inference for Difference-in-Differences with Few Treated Clusters},
+  journal = {Journal of Econometrics},
+  year    = {2020},
+  volume  = {218},
+  number  = {2},
+  pages   = {435--450},
+  doi     = {10.1016/j.jeconom.2020.04.024}
+}
+
+% VoR; Crossref-verified 2026-11-17.
+@article{dechaisemartin2023several,
+  author  = {Cl{\'e}ment de Chaisemartin and Xavier {D'Haultf{\oe}uille}},
+  title   = {Two-Way Fixed Effects and Differences-in-Differences Estimators with Several Treatments},
+  journal = {Journal of Econometrics},
+  year    = {2023},
+  volume  = {236},
+  number  = {2},
+  pages   = {105480},
+  doi     = {10.1016/j.jeconom.2023.105480}
+}
+
+% VoR; Crossref-verified 2026-11-17. Crossref title reads "Difference-in-Difference" (singular).
+@article{dechaisemartin2024nostayers,
+  author  = {Cl{\'e}ment de Chaisemartin and Xavier {D'Haultf{\oe}uille} and Gonzalo Vazquez-Bare},
+  title   = {Difference-in-Difference Estimators with Continuous Treatments and No Stayers},
+  journal = {AEA Papers and Proceedings},
+  year    = {2024},
+  volume  = {114},
+  pages   = {610--613},
+  doi     = {10.1257/pandp.20241049}
+}
+
+% Preprint; arXiv metadata checked 2026-11-17 (latest revision 2026-10-12; no journal version
+% found on Crossref). R package DIDHAD.
+@misc{dechaisemartin2026nountreated,
+  author        = {Cl{\'e}ment de Chaisemartin and Diego Ciccia and Xavier {D'Haultf{\oe}uille} and Felix Knau},
+  title         = {Difference-in-Differences Estimators When No Unit Remains Untreated},
+  year          = {2026},
+  eprint        = {2405.04465},
+  archiveprefix = {arXiv}
+}
+
+% Preprint; checked 2026-11-17. The SSRN DOI deposit (2022) lists four authors; the current
+% version (HAL hal-03873926 v2, 2025; arXiv 2201.06898, revised 2026-07-22) adds Doulo Sow.
+% SSRN itself returned 403. No journal version found on Crossref. R package DIDmultiplegtSTAT.
+@misc{dechaisemartin2022stayers,
+  author       = {Cl{\'e}ment de Chaisemartin and Xavier {D'Haultf{\oe}uille} and F{\'e}lix Pasquier and Doulo Sow and Gonzalo Vazquez-Bare},
+  title        = {Difference-in-Differences for Continuous Treatments and Instruments with Stayers},
+  year         = {2025},
+  howpublished = {SSRN Working Paper 4011782},
+  doi          = {10.2139/ssrn.4011782}
 }

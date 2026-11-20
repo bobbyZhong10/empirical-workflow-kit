@@ -1,31 +1,32 @@
 # Kit maintenance status
 
 - Updated: 2026-11-20.
-- Latest maintenance: rules for recurring user corrections (causal default,
-  proportionate caution, artifact hygiene, correction scope, self-review, R
-  script style, language) and a scoped upstream review at `7801e3c`.
-  Evidence: docs/evidence/recurring-corrections-2026-11-20.md.
-- Open follow-ups: about 70 upstream method-pack correctness fixes and
-  presentation/source tooling ports, listed in
-  docs/evidence/upstream-delta-2026-11-20.md. Method packs remain at baseline.
-- Maintenance verification (2026-11-20): 34 workflow contract tests and the
-  full non-smoke suite (448 tests) passed; project runtime parity OK; registry
-  CLI reports 2.8; offline upstream audit local_ok=31; whitespace checks pass.
-  Smoke scripts were not run because no bootstrap, analysis, or presentation
-  code changed. Research Checkpoints B/C do not apply to kit maintenance.
-- Updated: 2026-11-20 (tooling port).
-- Latest maintenance: ported the upstream presentation and source tooling
-  (canvas-sized gates, `auto-stage`/`back-returns` filter keys, single-run
-  slide capture, `paper.py` rate limiter and fallbacks without browser
-  spoofing, per-entry BibTeX verification, re-dispatch and coded title
-  overlap, coded TikZ numbers, runtime-profile PDF routing, narrative rules).
-  Evidence: docs/evidence/upstream-tooling-port-2026-11-20.md.
-- User decisions: Editorial and Dark lab themes not made defaults; shrink-to-fit
-  classes rejected (cut-or-split stands); "speaker notes optional" rejected;
-  literature-review now audits every new entry with bibliography-audit.
-- Maintenance verification (2026-11-20): 34 contract tests, the full non-smoke
-  suite, and the presentation smoke passed; project runtime parity OK;
-  whitespace checks pass. Research Checkpoints B/C do not apply.
+- Latest maintenance, three merged changes:
+  1. Rules for recurring user corrections: causal default with downgrade as a
+     Mandatory pause, preregistration limited to experiments and future events,
+     proportionate caution, artifact hygiene, correction scope, pre-completion
+     self-review, R script style, and the wider language rule. Upstream
+     instruction-level changes from `7801e3c` adopted. Evidence:
+     docs/evidence/recurring-corrections-2026-11-20.md.
+  2. Upstream presentation and source tooling port. Evidence:
+     docs/evidence/upstream-tooling-port-2026-11-20.md. User decisions: Editorial
+     and Dark lab themes not made defaults; shrink-to-fit classes rejected;
+     "speaker notes optional" rejected; literature-review audits every new
+     entry with bibliography-audit.
+  3. Upstream method-pack correctness fixes in all nine packs, the decision
+     tree, and the shared bibliography (53 entries added, one orphan removed).
+     Templates are straight-line with headers and equation comments. Seven
+     method families record `synced_commit: 7801e3c` in the lock. Evidence:
+     docs/upstream-absorption-audit.md, "Method-pack correctness sync: 2026-11-20".
+- Open: canon admissions for Noack and Rothe 2024, Rao 2026, and new did, iv,
+  and synthetic-control keys await user approval; several upstream-sourced
+  figures remain unverified locally (audit "Open items"); template blocks for
+  uninstalled packages were not executed.
+- Verification after both merges (2026-11-20): 34 contract tests and the full
+  non-smoke suite (457 tests) passed; project runtime parity OK; registry CLI
+  reports 2.8; offline upstream audit local_ok=31; whitespace checks pass. The
+  presentation smoke and the nine template runs passed on their branches
+  before merge and were not repeated. Research Checkpoints B/C do not apply.
 - Updated: 2026-10-29.
 - Latest maintenance: added a Stage 7 editorial preference to repeat specific
   nouns where demonstrative phrases or pronouns could be ambiguous.
