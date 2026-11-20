@@ -186,3 +186,29 @@ and two literature-tool fixes. Method-pack correctness fixes and tooling ports
 are deferred to separate changes with executed tests. Evidence:
 `docs/evidence/recurring-corrections-2026-11-20.md` and
 `docs/evidence/upstream-delta-2026-11-20.md`. No empirical checkpoint applies.
+
+## 2026-11-20: Port upstream presentation and source tooling
+
+Port the presentation and source tooling listed in the 2026-11-20 upstream
+delta after checking each item against the upstream diff `8958cc2..7801e3c`.
+The fit and step-0 gates now size their window to the deck's canvas, and
+`stage-slide.lua` accepts `auto-stage: false` and `back-returns: fixed`.
+`slide-review` captures through one headless `capture.mjs` run whose viewport
+is derived from the deck's canvas, so screenshots are at scale 2.0 on any pixel
+canvas, and it no longer drives a shared browser or a local server.
+`paper.py` gains a cross-process per-host rate limiter, a daily OpenAlex budget
+marker, Crossref DOI aliases, and open-access fallbacks, without browser
+User-Agent or Referer spoofing. `literature-review` verifies each BibTeX entry
+by identifier or tags it `UNVERIFIED`; `bibliography-audit` re-dispatches
+entries with no report and computes title overlap with a tested script;
+`tikz-reviewer` computes its numbers in code; stale PDF-tool text routes
+through `runtime-profile.yaml`. `research-talk` gains a theme-independent
+narrative reference.
+
+User decisions on the four open items: the Editorial and Dark lab themes are
+not made defaults; their shrink-to-fit overflow classes are rejected, so the
+local "cut or split, don't shrink" rule stands; upstream's "speaker notes
+optional" rule is rejected; and `literature-review` now runs
+`bibliography-audit` on every entry a run adds before replying, marking the
+`.bib` `% UNAUDITED` when the audit cannot run. Evidence:
+`docs/evidence/upstream-tooling-port-2026-11-20.md`.

@@ -144,9 +144,9 @@ so write the shared brief into every prompt in full. Agent 6 additionally gets t
 
 > You are reviewing an academic empirical manuscript. Read every file listed at
 > the end of this prompt, completely, before writing anything. Files are LaTeX source unless
-> noted. The Read tool cannot open a `.pdf` here, so get PDF text with
-> `$EWF_PDF_HELPER text <file.pdf>` (add `--pages 1-20` to work through a long
-> document in chunks). `pdftotext` and `pdftoppm` are not installed in this setup; do not call them.
+> noted. Get PDF text with the command `runtime-profile.yaml` declares
+> (`documents.pdf_text_command`, or `$EWF_PDF_HELPER text <file.pdf>`; add `--pages 1-20` to work
+> through a long document in chunks). Do not assume which PDF tools a machine has; use the profile.
 >
 > Ignore LaTeX markup unless the markup is itself the problem. For every finding, quote the exact
 > text and give a location precise enough to find it without searching: file and section for

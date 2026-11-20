@@ -492,7 +492,7 @@ Reproducibility and metadata
 - Archive destination not given: ask for it, and say it will not be guessed. Nothing is written until there is an answer.
 - Destination inside `$HOME/Library/CloudStorage/Dropbox*/Apps/Overleaf/`: refuse, say it syncs to Overleaf, ask for another folder.
 - Code lives on the cluster: stop and have the user sync it locally first.
-- A PDF needs reading: use `$EWF_PDF_HELPER`. In this setup the Read tool fails on PDFs and `pdftotext` and `pdftoppm` do not exist.
+- A PDF needs reading: use the PDF commands `runtime-profile.yaml` declares (`documents.pdf_text_command`, or `$EWF_PDF_HELPER`). Do not assume which PDF tools the machine has.
 - `Rscript` missing: write the placeholder, flag it, keep going.
 - `pip freeze` with no active virtualenv: it lists the global environment and is misleading. Prefer `uv pip freeze` or the static import scan, and say which was used.
 - Live credential found: stop before zipping, show file and line, ask for a decision.

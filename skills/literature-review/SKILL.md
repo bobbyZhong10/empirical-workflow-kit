@@ -69,7 +69,9 @@ Write two or three query strings, not one. Strip filler, keep substantive nouns,
 (DiD becomes "difference-in-differences"), and vary the vocabulary across fields: economists write
 "algorithmic collusion", computer scientists write "multi-agent reinforcement learning pricing".
 Run the variants concurrently only when the runtime profile and user policy authorize it;
-otherwise run them sequentially and merge the same JSON records.
+otherwise run them sequentially and merge the same JSON records. When search is delegated to a
+worker, the worker returns its results as text in its reply and writes no report file; the merge
+happens here, from the replies.
 
 ## Step 1b: sweep the field's journals
 
@@ -170,7 +172,10 @@ Reading is where the value is, and the research-sources skill documents the
 pattern: one isolated review record per paper, followed by synthesis. When the
 runtime and user policy authorize parallel workers, use one reader per paper.
 Otherwise perform the same reads sequentially and keep their records isolated
-until synthesis. API backoff, caching, and arXiv politeness apply in either mode.
+until synthesis. API backoff, caching, and arXiv politeness apply in either mode: `paper.py`
+rate-limits each host across processes (arXiv calls are spaced 3.2 seconds apart), so readers past
+what a host allows queue rather than fail, and four to six readers is enough when most hits are
+arXiv preprints.
 
 Read the papers scoring 4 and 5, capped at twelve by default. Ask before going past that. Hand each
 reader an identifier, never a title: a DOI or arXiv id costs 1 OpenAlex credit, a title costs 10.
@@ -211,6 +216,12 @@ Build the BibTeX from the metadata paper.py returned, or from the Zotero item wh
 Never write one from memory: a fabricated year, volume, or page range is the failure mode this
 whole pipeline exists to avoid. Fill author, title, year, journal or booktitle, volume, number,
 pages, and doi, and leave a field out rather than guess it.
+
+Verify the entry before returning it: run `paper.py resolve "<doi or arXiv id>" --json` (or
+Crossref `https://api.crossref.org/works/<doi>` when paper.py has no record) and confirm that the
+author surnames, year, venue, volume, and pages you wrote match. On any mismatch, use the canonical
+value and note the change in one line under the entry. If neither source knows the identifier,
+put `UNVERIFIED` on the bibtex line.
 
 If no free full text is reachable, say so plainly, set version_read to `abstract only`, and
 return what the abstract supports. Never paraphrase an abstract as if you read the paper.
@@ -275,10 +286,31 @@ user would have to do to close each gap.
 
 `docs/literature/references.bib` gets the `bibtex:` field every reader returned, one entry per paper in the
 list, verbatim. Append to an existing `references.bib` and match the key style already in it. Never
-rewrite an entry that is already there.
+rewrite an entry that is already there. An entry a reader returned as `UNVERIFIED` goes in with
+`% UNVERIFIED: no index recognizes <identifier>` on the line above it, and the same entry is
+flagged in the `.tex` block and the chat reply.
 
-The chat reply is the two paths and the ranked list, nothing else. Takeaways, the synthesis, and
-the coverage line live in the `.tex` and are not repeated in chat.
+Before the chat reply, run the `bibliography-audit` skill on the entries this run added to
+`references.bib`, scoped to their keys (its cited-keys scoping, with this run's keys as the list).
+Then act on its report:
+
+- PASS entries stay unchanged.
+- WARN corrections that are pure metadata (accents, archived URLs, missing pages) are applied to
+  this run's entries from the audit's `corrected.bib`. A year WARN on an entry whose print year
+  agrees with its volume and issue keeps the print year. Entries that were already in the file
+  before this run are never rewritten, whatever the audit says.
+- Every FAIL is listed in the chat reply with its diagnostic, and the entry stays in the `.bib`
+  under the audit's `% bibliography-audit:FAIL <diagnostic>` comment until the user decides.
+
+A review is not finished until the audit has run. If it cannot run (no network, no lookup tool),
+say so in the reply and put `% UNAUDITED: bibliography-audit did not run` as the first line of the
+`.bib`.
+
+The chat reply is the two paths, the ranked list, the audit summary line (PASS, WARN, FAIL,
+possibly fabricated) with the path to `bibliography-audit_report.md`, every FAIL and `UNVERIFIED`
+entry, and anything else the user has to act on now (Zotero looked closed, a source failed),
+nothing else. Takeaways, the synthesis, and the coverage line live in the `.tex` and are not
+repeated in chat.
 
 Stop there. Ask before adding anything to Zotero; writes need the web key and the user did not ask
 for a library edit unless they said so.
@@ -314,6 +346,9 @@ another field's terms and merge.
 
 Results dominated by one field's journals: the venue pass covered one field's set only. Sweep the
 other fields' Tier 1 sets from `references/journal-scope.md` and merge before scoring.
+
+A `.bib` entry that no index recognizes: report it as unverified in the chat reply and the `.tex`.
+Never include it silently.
 
 ## Out of scope
 

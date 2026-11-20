@@ -13,6 +13,19 @@
   CLI reports 2.8; offline upstream audit local_ok=31; whitespace checks pass.
   Smoke scripts were not run because no bootstrap, analysis, or presentation
   code changed. Research Checkpoints B/C do not apply to kit maintenance.
+- Updated: 2026-11-20 (tooling port).
+- Latest maintenance: ported the upstream presentation and source tooling
+  (canvas-sized gates, `auto-stage`/`back-returns` filter keys, single-run
+  slide capture, `paper.py` rate limiter and fallbacks without browser
+  spoofing, per-entry BibTeX verification, re-dispatch and coded title
+  overlap, coded TikZ numbers, runtime-profile PDF routing, narrative rules).
+  Evidence: docs/evidence/upstream-tooling-port-2026-11-20.md.
+- User decisions: Editorial and Dark lab themes not made defaults; shrink-to-fit
+  classes rejected (cut-or-split stands); "speaker notes optional" rejected;
+  literature-review now audits every new entry with bibliography-audit.
+- Maintenance verification (2026-11-20): 34 contract tests, the full non-smoke
+  suite, and the presentation smoke passed; project runtime parity OK;
+  whitespace checks pass. Research Checkpoints B/C do not apply.
 - Updated: 2026-10-29.
 - Latest maintenance: added a Stage 7 editorial preference to repeat specific
   nouns where demonstrative phrases or pronouns could be ambiguous.

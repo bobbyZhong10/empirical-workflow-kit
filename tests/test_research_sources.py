@@ -1,5 +1,8 @@
 import importlib.util
+import json
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,3 +79,122 @@ def test_abstract_only_page_is_not_classified_as_full_text():
     paper = load_module()
     short_page = "# Abstract\n" + ("brief result " * 80)
     assert paper.classify_page(short_page) == "abstract-only"
+
+
+class _FakeResponse:
+    def __init__(self, status_code=200, body=b"", headers=None, payload=None):
+        self.status_code = status_code
+        self.content = body
+        self.text = body.decode("utf-8", "replace")
+        self.headers = headers or {}
+        self._payload = payload
+
+    def json(self):
+        if self._payload is None:
+            raise ValueError("no json")
+        return self._payload
+
+
+def test_rate_limiter_reserves_consecutive_slots_per_host(tmp_path, monkeypatch):
+    paper = load_module()
+    monkeypatch.setattr(paper, "RATE_DIR", tmp_path)
+    sleeps = []
+    monkeypatch.setattr(paper.time, "sleep", sleeps.append)
+    monkeypatch.setattr(paper.time, "time", lambda: 1000.0)
+    for _ in range(3):
+        paper._throttle("https://export.arxiv.org/api/query")
+    state = json.loads((tmp_path / "export.arxiv.org.json").read_text())
+    assert state["next"] == pytest.approx(1009.6)
+    assert sleeps == pytest.approx([3.2, 6.4])
+    paper._throttle("https://api.crossref.org/works")
+    assert (tmp_path / "api.crossref.org.json").exists()
+    assert len(sleeps) == 2
+
+
+def test_openalex_daily_budget_heuristic_and_dated_marker(tmp_path, monkeypatch):
+    paper = load_module()
+    monkeypatch.setattr(paper, "RATE_DIR", tmp_path)
+    daily = _FakeResponse(429, payload={"message": "Daily budget exceeded"})
+    per_second = _FakeResponse(429, payload={"message": "Too many requests per second"})
+    header_zero = _FakeResponse(429, headers={"X-RateLimit-Remaining-Credits": "0"})
+    assert paper._oa_budget_exhausted(daily)
+    assert not paper._oa_budget_exhausted(per_second)
+    assert paper._oa_budget_exhausted(header_zero)
+    assert not paper._oa_exhausted()
+    paper._oa_sentinel().write_text("{}")
+    assert paper._oa_exhausted()
+    assert paper._oa_sentinel().name.startswith("openalex-budget-exhausted-")
+
+
+def test_doi_aliases_read_relations_and_sage_reissue_url():
+    paper = load_module()
+    record = {
+        "relation": {"is-identical-to": [{"id-type": "doi", "id": "10.1177/0022243718817004"}]},
+        "alternative-id": ["10.1509/jmr.15.0474"],
+        "resource": {"primary": {"URL": "https://journals.sagepub.com/doi/10.1177/0022243718817004"}},
+    }
+    assert paper.doi_aliases("10.1509/jmr.15.0474", record) == ["10.1177/0022243718817004"]
+    assert paper.doi_aliases("10.1/x", None) == []
+
+
+def test_normalize_crossref_matches_resolve_shape():
+    paper = load_module()
+    record = paper.normalize_crossref({
+        "DOI": "10.1/x",
+        "title": ["A Title"],
+        "container-title": ["Marketing Science"],
+        "issued": {"date-parts": [[2021, 3]]},
+        "author": [{"given": "Ada", "family": "Lovelace"}, {"family": "Babbage"}],
+    })
+    assert record == {
+        "doi": "10.1/x",
+        "title": "A Title",
+        "venue": "Marketing Science",
+        "year": 2021,
+        "authors": ["Ada Lovelace", "Babbage"],
+    }
+
+
+def test_fallback_helpers_detect_walls_and_rank_text_mining_links():
+    paper = load_module()
+    assert paper._is_challenge(_FakeResponse(200, b"<title>Just a moment...</title>"))
+    assert not paper._is_challenge(_FakeResponse(403, b"Just a moment"))
+    links = paper.crossref_fulltext_links({"link": [
+        {"URL": "https://p/x.pdf", "content-type": "application/pdf", "intended-application": "similarity-checking"},
+        {"URL": "https://p/x.xml", "content-type": "text/xml", "intended-application": "text-mining"},
+        {"URL": "https://p/x.html", "content-type": "text/html"},
+    ]})
+    assert links == ["https://p/x.xml", "https://p/x.pdf"]
+    jats = (b'<article><front><article-meta><title-group><article-title>T</article-title>'
+            b'</title-group></article-meta></front><body><sec><title>Intro</title><p>Body text.</p>'
+            b'</sec></body></article>')
+    md = paper.jats_to_markdown(jats)
+    assert "# T" in md and "Intro" in md and "Body text." in md
+
+
+def test_wayback_snapshot_url_requests_raw_bytes(monkeypatch):
+    paper = load_module()
+    monkeypatch.setattr(paper, "cached_get", lambda *a, **k: {"archived_snapshots": {"closest": {
+        "available": True, "status": "200",
+        "url": "http://web.archive.org/web/20200101000000/https://repo.example/x.pdf"}}})
+    assert paper.wayback_url("https://repo.example/x.pdf") == (
+        "http://web.archive.org/web/20200101000000id_/https://repo.example/x.pdf")
+
+
+def test_requests_never_impersonate_a_browser():
+    source = MODULE_PATH.read_text()
+    for marker in ("Mozilla/", "BROWSER_UA", '"Referer"', "_fetch_headers"):
+        assert marker not in source
+    paper = load_module()
+    assert paper.UA.startswith("paper.py (mailto:")
+
+
+def test_bibliography_audit_title_overlap_is_computed_in_code():
+    path = ROOT / "skills/bibliography-audit/scripts/title_overlap.py"
+    spec = importlib.util.spec_from_file_location("title_overlap", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.tokens("The {Value} of Peña's A.I.") == {"value", "pena", "s", "i"}
+    assert module.overlap("The Value of Data", "Value of data") == 1.0
+    assert module.overlap("Value of Pena data", "Value of Pena data evidence") == 0.75
+    assert module.overlap("", "") == 0.0

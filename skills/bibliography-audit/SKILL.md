@@ -173,7 +173,15 @@ only when the entry has no identifier at all.
 
    Title match rule: lowercase, strip LaTeX braces and accents, strip punctuation, drop the
    stopwords {a, an, the, of, on, in, for, and, to}, tokenize on whitespace, and compute Jaccard
-   overlap of the token sets. Accept at ≥ 0.85.
+   overlap of the token sets. Accept at ≥ 0.85. Run the comparison in code, never by inspection,
+   and record the printed value in the report:
+
+   ```bash
+   <skills_root>/bibliography-audit/scripts/title_overlap.py "<entry title>" "<candidate title>"
+   ```
+
+   The same normalization (NFKD, combining marks stripped, lowercase, punctuation removed) is what
+   check 5 means for surnames; `title_overlap.py --tokens "<surname string>"` prints it.
 
 4. Fabrication test. FAIL with `fabricated? DOI does not resolve and no index recognizes the title`
    when all of these hold: the entry is an indexed type; a `doi` is present and both Crossref and
@@ -256,6 +264,18 @@ One file per entry at `reports/<citekey>.json`:
 
 ## Phase 3: aggregate and report
 
+First reconcile: every `entries/<key>.bib` must have a `reports/<key>.json`. A batch worker that
+stopped early or returned without writing leaves gaps, and aggregating over them reports a short
+audit as a complete one. List the missing keys in code:
+
+```bash
+comm -23 <(ls entries | sed 's/\.bib$//' | sort) <(ls reports | sed 's/\.json$//' | sort)
+```
+
+Re-dispatch the missing keys as one batch, then reconcile again. A key still missing after the
+second pass is reported as `WARN` with `diagnostic: "no_report"`, never dropped. State the
+reconciled count (`entries N, reports N, re-dispatched K`) in the report header.
+
 Read every JSON in `reports/`. Bucket by FAIL, then WARN, then PASS; sort alphabetically by citekey
 within each bucket so runs diff cleanly. Write
 `<bib_dir>/bibliography-audit_<YYYYMMDD_HHMM>/bibliography-audit_report.md`:
@@ -266,6 +286,7 @@ within each bucket so runs diff cleanly. Write
 Date: YYYY-MM-DD HH:MM
 Source: <absolute path>
 Entries audited: N parsed, M malformed, K uncited and skipped
+Reconciled: entries N, reports N, re-dispatched K
 
 ## Summary
 | Verdict | Count |

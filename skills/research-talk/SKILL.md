@@ -40,6 +40,9 @@ operation's output format into a mandatory manuscript structure.
 
 ## Read next to this file
 
+- `references/narrative.md`: what goes on a slide, the paragraph sort (slide,
+  aloud, appendix, cut), wording, the three input cases (your paper, analyses
+  plus an outline, someone else's paper), notation, and first drafts.
 - `references/closing-slide.md`: the thank-you slide, the QR slot, how the
   progress bar and the slide numbers end.
 - `references/staging.md`: fragments, beats, `.r-stack` layers, auto-animate,
