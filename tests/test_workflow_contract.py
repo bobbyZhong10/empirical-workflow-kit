@@ -909,7 +909,8 @@ def test_documentation_maps_full_absorbed_workflow():
         "confidentiality",
     ):
         assert phrase in combined
-    assert "research-sources → literature-review → preregister" in combined
+    assert "research-sources → literature-review → method" in combined
+    assert "`preregister` before the method pack for an experiment" in combined
     assert "manuscript-review → referee-response → replication-release" in combined
 
 
@@ -1059,3 +1060,17 @@ def test_every_method_pack_routes_to_shared_interpretation_contract():
         route = "../../references/research-writing.md"
         assert route in prompt.read_text(encoding="utf-8"), prompt
         assert (prompt.parent / route).resolve().is_file()
+
+
+def test_runtime_adapters_match_their_generator():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "tools/render_runtime_adapters.py", "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr or result.stdout

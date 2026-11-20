@@ -24,11 +24,9 @@
 #   g_inf               cohort with never-treated recoded to Inf for staggered
 #   e2                  squared log-OLS residual (11c, Y > 0 rows)
 #
-# DiD analysis template. Ran end to end on 2026-11-20 on a simulated balanced panel (200
-# units, 20 periods, 40 clusters, cohorts 6/10/14 plus never-treated, one covariate, an
-# eligibility partition) under R 4.6.1 with did 2.5.1, HonestDiD 0.2.8, didimputation 0.5.1,
-# DIDmultiplegtDYN 2.4.0 (with polars 2.0.0), triplediff 0.2.4, summclust 0.7.0, and
-# fwildclusterboot 0.14.3. Other call signatures were verified on 2026-07-28 (versions noted
+# DiD analysis template.
+# Verified end to end on simulated data on 2026-11-20 (R 4.6.1; did 2.5.1, HonestDiD 0.2.8, didimputation 0.5.1, DIDmultiplegtDYN 2.4.0, polars 2.0.0, triplediff 0.2.4, summclust 0.7.0, fwildclusterboot 0.14.3).
+# Other call signatures were verified on 2026-07-28 (versions noted
 # per section). Adapt the column names in the CONFIG block and run section by section.
 #
 # Data expectations: long panel with one row per unit-period.
@@ -294,8 +292,8 @@ library(summclust)
 # Section 5's TWFE (y_it = a_i + l_t + b * treat_it), CV3 jackknife by CLUSTER.
 sc <- summclust(twfe, cluster = CLUSTER, params = "treat", type = "CRV3")
 summary(sc)   # CV3 vcov with t(G-1); leverage_g, partial_leverage, beta_jack
-# Report G from length(sc$N_G). In a 40-cluster run under summclust 0.7.0 the summary
-# header printed "Number of clusters: 7" and sc$G was NULL (seen 2026-11-20).
+# Report G from length(sc$N_G). Under summclust 0.7.0, a 40-cluster panel prints
+# "Number of clusters: 7" in the summary header and sc$G is NULL.
 G_sc <- length(sc$N_G)
 plot(sc)
 # If some leave-one-cluster-out estimate in beta_jack cannot be computed (the only

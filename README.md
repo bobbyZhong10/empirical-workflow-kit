@@ -34,7 +34,11 @@ empty research directory, or use a focused operation such as bibliography
 auditing or slide review. The full workflow supports measurement, descriptive
 and institutional analysis as well as causal research. It organizes work around
 the question and available evidence rather than requiring every study to use
-the same estimator or make a causal claim.
+the same estimator or make a causal claim. When a project sets out to make a
+causal claim, causal identification remains the default: a failed design
+leads first to repair or to another source of identifying variation. Recasting
+the paper as descriptive work is a decision for the researcher, not for the
+assistant.
 
 ## Quick start
 
@@ -93,6 +97,27 @@ can proceed autonomously; material design changes and external publication
 require recorded authority. R is the default analysis language, with justified
 exceptions recorded in the project decision log.
 
+### Working conventions
+
+The protocol and its references set how either runtime behaves during a
+project:
+
+- Reports open with the result or the decision needed, in the language of the
+  conversation. Repository files are written in English.
+- Within authorized work, the assistant delivers results rather than plans or
+  option lists. It asks only at a recorded pause or where a rule requires
+  approval, and explains the choice in plain language.
+- A correction applies to exactly the scope the researcher names. Standing
+  instructions carry across sessions through the project records.
+- Before reporting work as done, the assistant reruns changed code from a clean
+  session, inspects rendered output, and checks for leftovers of removed content.
+- The project holds only requested deliverables. Build by-products and scratch
+  files are removed, and the researcher's drafts and locked code are not edited
+  without permission.
+- A limitation is stated once, where it binds. Reviewer comments are weighed on
+  their merits rather than adopted wholesale.
+- Commits, pull requests, and released files carry no AI-tool attribution.
+
 ## Research workflow
 
 | Stage | Main task |
@@ -121,7 +146,9 @@ independent reading remain necessary.
 
 Each method pack combines an operational prompt, methodological references,
 implementation guidance, and a manifest recording its review date and software
-boundary. Packs include R reference implementations where applicable. The
+boundary. Packs include R reference implementations where applicable. These
+scripts run from top to bottom without helper functions and write the estimating
+equation above each regression, the same style project scripts follow. The
 workflow asks for the identifying assumptions, diagnostic evidence, economic
 meaning, and limits of an estimate, alongside its numerical results.
 
@@ -148,7 +175,7 @@ These skills also provide entry points for a specific task:
 | Read a known paper, title, or DOI | [research-sources](skills/research-sources/SKILL.md) |
 | Search and synthesize literature | [literature-review](skills/literature-review/SKILL.md) |
 | Check a BibTeX database | [bibliography-audit](skills/bibliography-audit/SKILL.md) |
-| Prepare a prospective preregistration | [preregister](skills/preregister/SKILL.md) |
+| Preregister an experiment or a prospective study | [preregister](skills/preregister/SKILL.md) |
 | Examine a research plan or argument from multiple perspectives | [research-council](skills/research-council/SKILL.md) |
 | Review a manuscript and prepare referee responses | [manuscript-review](skills/manuscript-review/SKILL.md), [referee-response](skills/referee-response/SKILL.md) |
 | Assemble a replication release | [replication-release](skills/replication-release/SKILL.md) |
@@ -212,7 +239,8 @@ research project, use the generated wrapper to inspect or run those bindings:
 The script path above is an example; substitute a script from your project.
 `doctor` reports required-tool blocks and optional-capability warnings. Keep API
 keys in the environment variables named by the profile. For slides, configure
-Node 22+ and Quarto 1.10+; LaTeX production uses `latexmk` with a TeX installation.
+Node 22+ and Quarto 1.10+; slide review also runs a local Chrome or Chromium in
+headless mode. LaTeX production uses `latexmk` with a TeX installation.
 
 When a project reaches an applicable checkpoint, run its registry through the
 same validator used by both runtimes:
@@ -265,7 +293,9 @@ bash tests/run_contract_tests.sh
 
 The [development guide](docs/development.md#development-environment) covers the
 full test suite and dependency bootstrap. The empirical smoke test,
-`tests/smoke/run_smoke.sh`, requires R packages as well as Python dependencies.
+`tests/smoke/run_smoke.sh`, requires R packages as well as Python dependencies;
+`bash tests/bootstrap_test_environment.sh` installs both into repository-local
+environments.
 
 ## License and acknowledgments
 

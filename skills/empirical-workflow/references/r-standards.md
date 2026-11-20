@@ -42,7 +42,10 @@ Research scripts are read by researchers, not maintained as software.
 - Each script runs from top to bottom in order. Do not write user-defined
   functions, wrapper layers, or shared helper modules for analysis steps.
   Repetition across a few specifications is clearer than an abstraction. A
-  loop over a short, named list of specifications is acceptable.
+  loop over a short, named list of specifications is acceptable, and so is a
+  function that a package interface requires, such as a bootstrap statistic.
+  R analysis code is held to this stricter rule than the Python exception path
+  in `python-standards.md`.
 - Open each script with a short header comment: its purpose, inputs, outputs,
   and the meaning of each constructed variable or output column.
 - Write the estimating equation as a comment immediately above each regression,
@@ -50,11 +53,11 @@ Research scripts are read by researchers, not maintained as software.
   required for DiD, event-study, RDD, IV, and synthetic-control specifications.
 - Keep comments brief. A comment says what a block does and why a non-obvious
   choice was made. It does not narrate the decision history or list
-  limitations.
+  limitations, apart from naming a known implementation ceiling.
 - Every script is self-contained within the project. Paths are relative to the
   project root, and no script sources a file outside the project.
-- A method-pack `template.R` is a reference implementation. When adapting one
-  into a project script, inline its helper functions and keep this style.
+- A method-pack `template.R` follows the same style and is a reference
+  implementation: adapt its blocks into the numbered project scripts.
 
 ## Analysis-data contract gate
 
@@ -116,13 +119,13 @@ by eye. Write them inline where the object is created, without helper
 functions:
 
 ```r
-# One row per trip
-stopifnot(!anyDuplicated(trips, by = c("trip_id")))
-stopifnot(nrow(trips) == 1234567)
+# One row per firm and quarter
+stopifnot(!anyDuplicated(panel, by = c("firm_id", "quarter")))
+stopifnot(nrow(panel) == 48000)
 
-# Y_it = beta * Post_t x Treated_i + alpha_i + gamma_t + e_it, clustered by zone
-m <- feols(y ~ post:treated | zone + week, data = trips, cluster = ~zone)
-stopifnot(m$nobs >= 1e6, all(c("zone", "week") %in% names(m$fixef_sizes)))
+# y_it = beta * post_t x treated_i + alpha_i + gamma_t + e_it, clustered by firm
+m <- feols(y ~ post:treated | firm_id + quarter, data = panel, cluster = ~firm_id)
+stopifnot(m$nobs >= 40000, all(c("firm_id", "quarter") %in% names(m$fixef_sizes)))
 ```
 
 After every estimation batch, confirm programmatically that the sample size is

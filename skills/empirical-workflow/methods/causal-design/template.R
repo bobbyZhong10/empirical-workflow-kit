@@ -17,10 +17,9 @@
 #   fit           weighted outcome model; ols the linear proxy; sens its sensemakr object
 #
 # Selection-on-observables template (the branch causal-design owns). Every call verified
-# against package documentation and source on 2026-07-28, and run end to end on simulated
-# data on 2026-11-20 under grf 2.6.1, policytree 1.2.5, sensemakr 0.1.6, WeightIt 2.1.0,
-# cobalt 5.0.0, and marginaleffects 1.0.0 (package index in details.md). Adapt and run
-# section by section.
+# against package documentation and source on 2026-07-28 (package index in details.md).
+# Verified end to end on simulated data on 2026-11-20 (R 4.6.1; grf 2.6.1, policytree 1.2.5, sensemakr 0.1.6, WeightIt 2.1.0, cobalt 5.0.0, marginaleffects 1.0.0).
+# Adapt and run section by section.
 #
 # API traps verified against docs/source:
 #   - sensemakr looks the treatment up by COEFFICIENT NAME: a factor treatment fails with
@@ -53,7 +52,7 @@ library(cobalt)          # balance tables after weighting (section 4)
 ## assignment was at the unit level; clustering is a design property, abadie2023clustering).
 ## The conditioning set contains only non-descendants of treatment and outcome, justified
 ## by temporal precedence. "Using variables causally affected by the treatment or outcome
-## is the most common mistake" (Imbens 2024) -- audit the covariate list before running.
+## is the most common mistake" (Imbens 2024), so audit the covariate list before running.
 
 X <- as.matrix(df[, c("x1", "x2", "x3")])
 set.seed(94305)

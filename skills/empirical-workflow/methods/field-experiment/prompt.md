@@ -5,10 +5,10 @@ description: Design, analyze, and write up randomized experiments (field experim
 
 # Field experiments
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 An opinionated experimental workflow grounded in a read canon (canon.md, current as
-of 2026-07-28): the Athey-Imbens handbook chapter as the spine (randomization-based inference
+of 2026-11-20): the Athey-Imbens handbook chapter as the spine (randomization-based inference
 first), Freedman's logistic-regression critique and Lin's repair for covariate adjustment,
 Guo-Basse's generalization to nonlinear outcomes, and Lee's bounds for attrition and gated
 outcomes. Deliverable: the recommendation with its citation, the R estimation and diagnostics
@@ -215,7 +215,8 @@ Aronow, and Hudgens (2021) assume a bounded amount of unknown interference. Clus
 not substitute for the exact test. Platform experiments should default to market-level clustering
 when cannibalization or budget spillover is plausible. Marketplace and two-sided settings:
 multiple randomization designs assign treatment to buyer-seller pairs (Bajari et al. 2023;
-Johari et al. 2022 analyzes the bias of one-sided designs).
+Johari, Li, Liskovich, and Weintraub 2022, `johari2022experimental`, analyze the bias of one-sided
+designs).
 
 ## Diagnostics battery
 

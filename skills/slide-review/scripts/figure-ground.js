@@ -24,7 +24,7 @@ async () => {
         edge = n ? Math.round(t/n*1000)/1000 : null;
         if (!n) note = 'border fully transparent';
       } catch (e) { note = 'unmeasurable: ' + String(e).slice(0,80); }
-      figs.push({ slide: i, edgeLum: edge, groundLum: Math.round(GL*1000)/1000, note,
+      figs.push({ slide: i + 1, edgeLum: edge, groundLum: Math.round(GL*1000)/1000, note,
                   lightbox: edge !== null && edge > GL + 0.35,
                   alt: (img.getAttribute('alt')||'').slice(0,40) });
     }

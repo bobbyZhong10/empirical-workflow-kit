@@ -40,10 +40,11 @@ never edits the target.
 
 A file target may be `.tex`, `.md`, `.qmd`, `.txt`, `.pdf`, `.R`, `.py`, or a `SKILL.md`. Read it
 once in the main thread before dispatching, and pass the contents inline to the critics so five
-subagents do not each re-read it. This setup assumes the Read tool cannot open a `.pdf` (no
-poppler; adjust to your machine), so extract
-it with `$EWF_PDF_HELPER text <file.pdf>` and pass that text inline. Do not call
-`pdftotext`.
+subagents do not each re-read it. For a `.pdf`, extract the text with the command
+`runtime-profile.yaml` declares (`documents.pdf_text_command`, or `$EWF_PDF_HELPER text <file.pdf>`)
+and pass that text inline; use `documents.pdf_image_command` (or `$EWF_PDF_HELPER png`) when a
+figure or table has to be seen. Whether a runtime's own file reader opens PDFs depends on the
+machine, so do not assume either way, and do not assume a platform-specific PDF utility.
 
 If the user asks for more than five critics, refuse: "Hard cap is 5. Pick a tighter panel."
 

@@ -42,8 +42,12 @@ python3 -m venv .venv
 tools/validate_registry --version >/dev/null
 
 mkdir -p .r-lib
+# Point both library variables at .r-lib so R cannot satisfy a dependency from
+# the caller's personal library. The repository library must load on its own
+# because the runtime profile binds R_LIBS_USER to it.
+r_isolated=(env R_LIBS="$repo_root/.r-lib" R_LIBS_USER="$repo_root/.r-lib")
 install_output=$(mktemp)
-if R_LIBS="$repo_root/.r-lib" Rscript --vanilla - "$repo_root/.r-lib" >"$install_output" 2>&1 <<'RS'
+if "${r_isolated[@]}" Rscript --vanilla - "$repo_root/.r-lib" >"$install_output" 2>&1 <<'RS'
 library_path <- commandArgs(trailingOnly = TRUE)[[1]]
 required_packages <- c("yaml", "fixest", "modelsummary")
 install.packages(
@@ -72,11 +76,35 @@ if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists arrow; then
     rm -f "$arrow_archive"
     bootstrap_error "curl is required to download the matching Arrow R source package"
   fi
-  if ! curl -fsSL "https://cran.r-project.org/src/contrib/Archive/arrow/arrow_${arrow_cpp_version}.tar.gz" -o "$arrow_archive"; then
+  # The matching release is in the main CRAN directory while it is current and
+  # in the archive afterwards.
+  arrow_source="arrow_${arrow_cpp_version}.tar.gz"
+  if ! curl -fsSL "https://cran.r-project.org/src/contrib/${arrow_source}" -o "$arrow_archive" &&
+    ! curl -fsSL "https://cran.r-project.org/src/contrib/Archive/arrow/${arrow_source}" -o "$arrow_archive"; then
     rm -f "$arrow_archive"
     bootstrap_error "could not download Arrow R ${arrow_cpp_version} to match system Arrow C++"
   fi
-  if ARROW_HOME="$arrow_home" R CMD INSTALL --library="$repo_root/.r-lib" "$arrow_archive"; then
+  # R CMD INSTALL does not resolve dependencies, so install them into .r-lib first.
+  if ! "${r_isolated[@]}" Rscript --vanilla - "$repo_root/.r-lib" >"$install_output" 2>&1 <<'RS'
+library_path <- commandArgs(trailingOnly = TRUE)[[1]]
+repos <- "https://cloud.r-project.org"
+needed <- tools::package_dependencies(
+  "arrow",
+  db = available.packages(repos = repos),
+  which = c("Depends", "Imports", "LinkingTo"),
+  recursive = TRUE
+)[["arrow"]]
+present <- rownames(installed.packages(lib.loc = c(library_path, .Library)))
+missing <- setdiff(needed, c(present, rownames(installed.packages(priority = "base"))))
+if (length(missing)) install.packages(missing, lib = library_path, repos = repos)
+RS
+  then
+    rm -f "$arrow_archive"
+    print_diagnostic_excerpt "$install_output" "Arrow R dependency installation"
+    rm -f "$install_output"
+    bootstrap_error "Arrow R dependency installation failed"
+  fi
+  if "${r_isolated[@]}" ARROW_HOME="$arrow_home" R CMD INSTALL --library="$repo_root/.r-lib" "$arrow_archive"; then
     rm -f "$arrow_archive"
   else
     arrow_status=$?
@@ -84,7 +112,7 @@ if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists arrow; then
     bootstrap_error "matching Arrow R ${arrow_cpp_version} installation $(process_status_message "$arrow_status")"
   fi
 else
-  if R_LIBS="$repo_root/.r-lib" Rscript --vanilla - "$repo_root/.r-lib" >"$install_output" 2>&1 <<'RS'
+  if "${r_isolated[@]}" Rscript --vanilla - "$repo_root/.r-lib" >"$install_output" 2>&1 <<'RS'
 library_path <- commandArgs(trailingOnly = TRUE)[[1]]
 install.packages("arrow", lib = library_path, repos = "https://cloud.r-project.org")
 RS
@@ -105,7 +133,7 @@ verify_r_package() {
 
   # Loading one package per process keeps a broken native extension from
   # crashing the bootstrap before the failing package can be identified.
-  if R_LIBS="$repo_root/.r-lib" Rscript --vanilla -e '
+  if "${r_isolated[@]}" Rscript --vanilla -e '
     args <- commandArgs(trailingOnly = TRUE)
     library_path <- args[[1]]
     package <- args[[2]]

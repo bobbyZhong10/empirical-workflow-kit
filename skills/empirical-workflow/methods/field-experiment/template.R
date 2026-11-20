@@ -20,11 +20,9 @@
 #   pvec                   family p-values for Holm; X forest covariates; half train rows
 #
 # Field-experiment analysis template. Adapt the CONFIG block and run section by section.
-# Run top to bottom on 2026-11-20 on simulated stratified data (R 4.6.1; randomizr 2.0.1,
-# estimatr 2.0.1, DeclareDesign 1.1.1, grf 2.6.1, marginaleffects 1.0.0, qte 2.0.0, all
-# CRAN). Not run: the ri2 calls (ri2 0.5.0, CRAN 2026-07-29, was checked against its NEWS
-# only) and the commented RobinCar, wildrwolf, and PowerUpR calls (RobinCar 1.2.0 as of
-# 2026-07-28).
+# Verified on simulated data on 2026-11-20 (R 4.6.1; randomizr 2.0.1, estimatr 2.0.1, DeclareDesign 1.1.1, grf 2.6.1, marginaleffects 1.0.0, qte 2.0.0); not run: ri2, RobinCar, wildrwolf, PowerUpR.
+# The ri2 calls (ri2 0.5.0, CRAN 2026-07-29) were checked against its NEWS only; RobinCar
+# was 1.2.0 as of 2026-07-28.
 #
 # API traps older tutorials get wrong:
 #   - estimatr::difference_in_means auto-detects the design (blocked, clustered,
@@ -122,7 +120,8 @@ marginaleffects::avg_comparisons(fit, variables = "z", vcov = "HC2")  # risk dif
 marginaleffects::avg_comparisons(fit, variables = "z",
                                  comparison = "lnoravg", transform = exp)
 # Guo-Basse per-arm imputation with the design-based MSE interval (their own snippet;
-# swap family = poisson for counts -- 45% shorter intervals than linear on their data):
+# swap family = poisson for counts, which gave 45% shorter intervals than linear on their
+# data):
 # Per-arm logit(P(y01 = 1)) = a + X b, X = pre_y, x1, fit separately in each arm
 mu1 <- glm(y01 ~ pre_y + x1, family = binomial, data = subset(df, z == 1))
 mu0 <- glm(y01 ~ pre_y + x1, family = binomial, data = subset(df, z == 0))
@@ -283,7 +282,7 @@ q <- unc_qte(yname = "y", dname = "z", data = df, xformla = ~1,
              probs = seq(0.1, 0.9, 0.1),  # interior quantiles, where estimation is stable
              biters = 1000)               # Monte Carlo error small at 1000 draws
 summary(q)
-# OUR caveat, not the package's: bootstrap CIs are unreliable at quantiles sitting on
+# This skill's caveat, not the package's: bootstrap CIs are unreliable at quantiles sitting on
 # mass points (many zeros); flag those quantiles and pair with an exact test using the
 # QTE as the ri2 test statistic.
 

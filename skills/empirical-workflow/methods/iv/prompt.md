@@ -5,10 +5,10 @@ description: Design, estimate, validate, and write up an instrumental-variables 
 
 # Instrumental variables
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 An opinionated IV workflow grounded in a read canon (canon.md, current as of
-2026-08-04): Imbens' Statistical Science perspective for the assumption structure and the LATE
+2026-11-20): Imbens' Statistical Science perspective for the assumption structure and the LATE
 estimand, Keane-Neal's Annual Review guide for the weak-instrument inference regime, the two
 Borusyak-Hull(-Jaravel) papers for shift-share and formula instruments,
 Mogstad-Santos-Torgovitsky's Econometrica framework for extrapolating beyond the compliers, and
@@ -125,10 +125,11 @@ The binding constraint in modern IV practice is inference, and the canon's posit
   a robust standard error of 0.431, so the t-interval is about [-1.96, -0.27] against a printed
   AR interval of [-2.186, -0.394]. Both ends move, and the AR interval is asymmetric.
 - Hold instruments to a robust first-stage F of about 50 (about 50/K^(3/4) with K instruments),
-  not 10. A sample F of 10 bounds worst-case two-tailed t size at about 13.5 percent, not 5.
+  not 10. A sample F of 10 certifies only population F 2.3, well below the 5.78 that caps
+  worst-case two-tailed t size at 10 percent.
   Under a uniform prior on rho in [0, 0.45], 2SLS beats OLS in distance to the truth 47
   percent of the time at population F 10 and 65 percent at 29.44, the population F that a
-  sample F of 50 certifies (Keane and Neal 2024, Table 5). The sample-F-to-certified-
+  sample F of 50 certifies (Keane and Neal 2024; Table 8 of the 2021 working paper). The sample-F-to-certified-
   population-F ladder, and when a severe-endogeneity relaxation of this bar is credible, are
   in details.md. This bar prices 2SLS bias, so it moves with the estimator: it does
   not transfer to a jackknife estimator in a many-instrument design (see the leniency section).

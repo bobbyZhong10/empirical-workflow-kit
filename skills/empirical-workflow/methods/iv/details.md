@@ -1,6 +1,6 @@
 # IV lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 
 ## The F ladder (Keane-Neal Table 1)
 
@@ -15,6 +15,10 @@ and the resulting worst-case two-tailed t size:
 | 50 | 29.44 | 6.4% |
 | 104.7 | 73.75 | 5% |
 
+The certification pairs and the 10 percent and 5 percent rows match Table 1 of the 2021 working
+paper (Keane and Neal, CEPAR WP 2021/24). The 13.5, 8.6, and 6.4 percent sizes and the 50 row do
+not appear in that version; check them against the published table before quoting them.
+
 The sample F is a noisy noncentral draw around the population F and does not concentrate with
 N; large N alone fixes nothing. With K instruments the F-50 target scales as roughly
 50/K^(3/4). Below sample F = 3.84 the AR interval is unbounded, which is the design's verdict.
@@ -27,9 +31,10 @@ covariance between the instrument and the structural error simultaneously inflat
 first stage and pulls the estimate toward OLS. Together they make the 2SLS standard error
 artificially small near OLS and large far from it (rank correlation of estimate and SE of
 -0.92 at population F 73.75, rho 0.8). Consequences: one-sided t size is severely distorted at
-any realistic strength (100 percent of null rejections land on the OLS-bias side at F = 10);
+any realistic strength (100 percent of null rejections land on the OLS-bias side at F = 10 and
+rho 0.8);
 power against effects opposite the OLS bias is near zero (0.2 percent for a true beta of -0.3
-at F = 2.3); with publication bias, the t-test manufactures a spurious literature-wide
+at population F 2.3 and rho 0.5); with publication bias, the t-test manufactures a spurious literature-wide
 consensus in the OLS direction. AR largely removes the asymmetry. Just-identified, it is UMPU
 under homoskedastic normal errors (Moreira 2009). Moreira and Moreira (2019) are cited for
 optimality under heteroskedasticity and autocorrelation; that claim has not been re-read here.
@@ -40,7 +45,7 @@ For any hypothesized beta_p, the implied rho is the correlation between the resi
 (y - x beta_p on z) and the first stage; beta_p = 0 gives the reduced-form residual correlation
 as the upper bound under suspected positive selection. With a uniform prior on rho in
 [0, 0.45], 2SLS beats OLS in distance to truth only 26 percent of the time at population F 2.3,
-47 percent at 10, 65 percent at 29.44 (Keane and Neal 2024, Table 5). The figures depend on
+47 percent at 10, 65 percent at 29.44 (Keane and Neal 2024; Table 8 of the 2021 working paper). The figures depend on
 that prior. Severe suspected endogeneity relaxes the F-50
 demand, but only when the severity is credible ex ante, from theory or the institutional
 setting, never from the observed OLS-IV gap alone. When invoked, report the ladder position,
@@ -62,7 +67,7 @@ live.
 Never attach CLR p-values to a 2SLS estimate; never screen on t before AR. TSLS and LIML are
 identical just-identified and diverge exactly when instruments are weak or many, so their gap
 is itself a diagnostic. With few clusters the F and chi2 versions of AR can diverge; check
-both (our own operational note, not from the canon).
+both (this skill's operational note, not from the canon).
 
 ## Compliance shares and Balke-Pearl checks (binary Y, X, Z)
 
@@ -331,7 +336,7 @@ has not been validated here under clustering, so for the overidentified heterosk
 pair it with LIML(heteroSE = TRUE) and report the Stata route for the canon's CUE + CLR recipe
 (ivreg2 with cue, then weakiv) when it matters. Rotemberg weights: reference implementation at
 github.com/paulgp/bartik-weight (Stata and R code, not a CRAN package); the template hand-codes the just-identified GPSS
-decomposition and labels it as our implementation.
+decomposition and labels it as this skill's implementation.
 
 Stata mirror (the Keane-Neal workflow is Stata-first): ivregress 2sls/liml, ivreg2 (cue, J),
 weakiv (AR/CLR inversion, Finlay-Magnusson-Schaffer), weakivtest (Pflueger-Wang effective F),

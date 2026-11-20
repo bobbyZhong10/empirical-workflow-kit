@@ -14,9 +14,9 @@
 #   w           local-randomization window chosen by covariate balance
 #   donut       1 if |x - CUT| > 1 (kept in the donut fit)
 #
-# RDD analysis template. Sections 1-7 ran end to end on simulated data on 2026-11-20 under
-# R 4.6.1, rdrobust 4.1.1, rddensity 3.0, rdlocrand 3.0, and rdpower 3.0. Section 8 (rdmulti)
-# is commented out and was not run. Suite home: rdpackages.github.io. Adapt the CONFIG block
+# RDD analysis template.
+# Verified on simulated data on 2026-11-20 (R 4.6.1; rdrobust 4.1.1, rddensity 3.0, rdlocrand 3.0, rdpower 3.0); not run: section 8 (rdmulti, commented out).
+# Suite home: rdpackages.github.io. Adapt the CONFIG block
 # and run section by section. Do NOT trust rdrr.io for these packages (stale 2023 builds).
 #
 # rdrobust API facts older tutorials get wrong:
@@ -97,7 +97,7 @@ fs <- rdrobust(d, x, c = CUT, h = h, b = b)
 summary(fs)
 # Weak-instrument check INSIDE the bandwidth, never full-sample. The package
 # reports no F; the native strength measure is the first-stage z (fs output),
-# z^2 ~ F for one instrument. The manual kernel-weighted F below is OUR addition,
+# z^2 ~ F for one instrument. The manual kernel-weighted F below is this skill's addition,
 # not from the guides. It uses an HC1 variance, since a weighted lm() t is homoskedastic.
 hl <- h[["left"]]; hr <- h[["right"]]
 inb <- (x < CUT & x >= CUT - hl) | (x >= CUT & x <= CUT + hr)

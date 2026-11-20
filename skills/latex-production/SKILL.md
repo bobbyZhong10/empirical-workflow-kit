@@ -58,10 +58,9 @@ is nothing to splice back, so the approved source goes to `--output` (default
 ## Step 0, pre-flight
 
 1. `Read` the master.
-2. Conflicted-copy guard. This setup assumes these projects sync through
-   Dropbox (adjust to your machine), so compiling
-   next to a stale sibling means reporting errors the user already fixed
-   elsewhere. `Glob` the project directory recursively for `*conflicted copy*`
+2. Conflicted-copy guard. When a project syncs through a file-sync service such
+   as Dropbox, compiling next to a stale sibling means reporting errors the user
+   already fixed elsewhere. `Glob` the project directory recursively for `*conflicted copy*`
    (`.tex`, `.bib`, `.sty`, `.cls`). If any exist, stop and list them with
    mtimes so the user can resolve the conflict. `--force` overrides.
 3. `--clean` / `--clean-all`: run `latexmk -c -outdir=<outdir> <file>` or

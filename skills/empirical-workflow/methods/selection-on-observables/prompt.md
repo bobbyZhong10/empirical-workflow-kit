@@ -2,7 +2,8 @@
 
 Adapted from the `causal-design` unconfoundedness branch in
 `ericluo04/claude-academic-workflow` at commit
-`8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+`8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit
+`7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 Use this pack only after the treatment, outcome, estimand, population, and pre-treatment covariate
 set are locked and conditional exchangeability is substantively defensible. A sophisticated

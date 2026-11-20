@@ -40,17 +40,17 @@ actually there:
 - prior rounds: `R2R_*.tex`, if any
 - bibliography: `*.bib`
 
-Ignore any file whose name contains `conflicted copy`; Dropbox leaves those behind and they are
-stale. Never commit or push, Dropbox syncs the directory.
+Ignore any file whose name contains `conflicted copy`; file-sync services leave those behind and
+they are stale. Do not commit or push unless the user asks.
 
 ## Reading the decision letter
 
 Use the PDF text command configured in `runtime-profile.yaml`. When `EWF_PDF_HELPER` is bound, run
 `$EWF_PDF_HELPER text letter.pdf`. Do not assume a platform-specific PDF utility.
 
-If that returns almost nothing the letter is a scan (`pdfread.py pages letter.pdf` says so). Then
+If that returns almost nothing, the letter is a scan. Then
 rasterize it, `$EWF_PDF_HELPER png letter.pdf --dpi 200 --out /tmp/letter`, and
-Read the PNGs. Read it if you genuinely can.
+read the PNGs.
 If any passage is illegible, stop and ask for a text version of that passage. Never reconstruct
 what a reviewer probably wrote.
 

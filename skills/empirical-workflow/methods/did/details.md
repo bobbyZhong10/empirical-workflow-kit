@@ -1,6 +1,6 @@
 # DiD lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-08-26.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 
 ## Package index (verified 2026-07-28; CRAN versions and release dates re-checked 2026-08-26; DIDmultiplegtDYN, DIDHAD, DIDmultiplegtSTAT, DIDmultiplegt, triplediff, and the csdid row checked 2026-11-20)
 

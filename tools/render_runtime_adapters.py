@@ -6,7 +6,8 @@ the other. The shared block is generated into both and compared byte for byte
 by ``tests/test_registry_validator.py``; only the runtime notes beneath it may
 differ.
 
-    python3 tools/render_runtime_adapters.py
+    python3 tools/render_runtime_adapters.py          # write both adapters
+    python3 tools/render_runtime_adapters.py --check  # fail if either has drifted
 """
 
 from pathlib import Path
@@ -45,8 +46,11 @@ Two registry checkpoints are executable through the manifest-named command:
 <registry_cli> <registry> --checkpoint C   # final writing and delivery
 ```
 
-A gated milestone is not complete until its checkpoint returns zero blocking
-findings. Report the count, not an impression of it. Stage 6 instead exits
+A gated milestone requires zero mechanical blocking findings from its applicable
+checkpoint. Report the count and scope, not an impression of research quality.
+Separately report reproducibility, current-claim credibility, discussion readiness,
+and submission delivery. Pattern checks cannot certify proposition meaning;
+substantive review and independent cold reading remain necessary. Stage 6 instead exits
 through the analysis-readiness record; final Checkpoint C follows Stage 7.
 
 The canonical skill tree named by `workflow.manifest.yaml:canonical_source.skills_root`
@@ -130,6 +134,21 @@ preserve unrelated working-tree changes while implementing the assigned task.
     ),
 }
 
+arguments = sys.argv[1:]
+if arguments not in ([], ["--check"]):
+    sys.exit("usage: python3 tools/render_runtime_adapters.py [--check]")
+
+drifted = []
 for name, (title, notes) in RUNTIMES.items():
-    Path(name).write_text(f"{title}\n\n{SHARED}\n{notes}", encoding="utf-8")
-print("wrote", ", ".join(RUNTIMES))
+    rendered = f"{title}\n\n{SHARED}\n{notes}"
+    if arguments == ["--check"]:
+        if Path(name).read_text(encoding="utf-8") != rendered:
+            drifted.append(name)
+    else:
+        Path(name).write_text(rendered, encoding="utf-8")
+if arguments == ["--check"]:
+    if drifted:
+        sys.exit("adapters differ from the generator: " + ", ".join(drifted))
+    print("adapters match the generator")
+else:
+    print("wrote", ", ".join(RUNTIMES))

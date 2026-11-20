@@ -18,10 +18,12 @@
      Templates are straight-line with headers and equation comments. Seven
      method families record `synced_commit: 7801e3c` in the lock. Evidence:
      docs/upstream-absorption-audit.md, "Method-pack correctness sync: 2026-11-20".
-- Open: canon admissions for Noack and Rothe 2024, Rao 2026, and new did, iv,
-  and synthetic-control keys await user approval; several upstream-sourced
-  figures remain unverified locally (audit "Open items"); template blocks for
-  uninstalled packages were not executed.
+- Open: three Keane and Neal size figures and two paywalled page or table
+  references in the method packs remain unverified and are labelled in place.
+  Template blocks for uninstalled R packages were not executed.
+- Consistency review (2026-11-20): rule conflicts, method-pack routing,
+  tooling defects, and local run failures fixed; canon admissions approved and
+  recorded. See decision-log.md "Consistency review after the merges".
 - Verification after both merges (2026-11-20): 34 contract tests and the full
   non-smoke suite (457 tests) passed; project runtime parity OK; registry CLI
   reports 2.8; offline upstream audit local_ok=31; whitespace checks pass. The

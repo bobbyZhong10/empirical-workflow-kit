@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-08-04, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: authority for instrument validity, strength, estimands, and weak-IV inference.
 - Settles: LATE interpretation, first-stage reporting, exclusion arguments, and robust inference routes.
 - Binds when: an excluded source of treatment variation is the identifying design.
@@ -11,12 +11,12 @@
 - Named disagreements: competing strength diagnostics and estimators are adjudicated by conditions below.
 - Excluded: selecting instruments from focal outcomes or treating a large conventional F alone as validity.
 
-Current as of 2026-08-04. These sources are hand-picked; nothing enters this file without
-explicit human approval. Goldsmith-Pinkham, Hull, and Kolesár is an approved addendum
-(2026-08-04) covering the leniency design, which the other five sources reach only in
-passing. BibTeX keys point into
-../causal-design/references.bib. Refresh: literature-review on the method since the date
-above, results proposed as flagged addenda.
+Current as of 2026-11-20. These sources are hand-picked; nothing enters this file without
+explicit human approval. Entries under "Approved addenda (2026-11-20)" were approved for the
+canon on 2026-11-20. Goldsmith-Pinkham, Hull, and Kolesár is an approved addendum (2026-08-04)
+covering the leniency design, which the other five sources reach only in passing. BibTeX keys
+point into ../causal-design/references.bib. Refresh: literature-review on the method since the
+date above, results proposed as flagged addenda.
 
 ## Imbens (2014)
 
@@ -219,6 +219,110 @@ version arXiv 2511.03572. User-supplied addendum, read 2026-08-04.
    jackknife LM test of Matsushita-Otsu 2024 are not robust to treatment-effect
    heterogeneity, which a leniency design has by construction. Inside a leniency design the
    fallback is Yap 2025 instead.
+
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Lee, McCrary, Moreira, Porter, and Yap (2023)
+
+NBER Working Paper 31893. Key: `lee2023what`.
+
+- Role: VtF intervals in the just-identified t-test dispute.
+- Settles: VtF confidence intervals as a size-correct repair of the just-identified 2SLS t-test.
+- Binds when: a referee asks to keep the just-identified t-test.
+- Scope limits: one side of named dispute 1; the default stays AR/CLR and the F-50 standard.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  the named disputes above.
+
+### Cunningham and Finlay (2013)
+
+Economic Inquiry 51: 764-782. Key: `cunningham2013parental`.
+
+- Role: exhibit precedent.
+- Settles: the three-figure structure of an IV paper: the instrument's own variation, the first
+  stage, and the reduced form.
+- Binds when: IV exhibits are designed.
+- Scope limits: the Mixtape's F of 17.6 on these data sits inside the band the F ladder
+  distrusts; cite the paper for structure, not for strength language.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Andrews and Armstrong (2017)
+
+Quantitative Economics 8: 479-503. Key: `andrews2017unbiased`.
+
+- Role: estimator for a just-identified design with a known first-stage sign.
+- Settles: an unbiased IV estimator when the sign of the first stage is known, with AR for
+  inference.
+- Binds when: the design is just identified and the first-stage sign is known before the data
+  are seen.
+- Scope limits: the sign restriction must be defended a priori; the details.md estimator table
+  applies.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Mikusheva and Sun (2022)
+
+Review of Economic Studies 89: 2663-2686. Key: `mikusheva2022inference`.
+
+- Role: jackknife AR test with many weak instruments.
+- Settles: identification-robust inference when instruments are many and individually weak.
+- Binds when: a many-instrument design outside a leniency design needs weak-IV-robust inference.
+- Scope limits: not robust to treatment-effect heterogeneity (Goldsmith-Pinkham, Hull, and
+  Kolesár 2026), so inside a leniency design the fallback is Yap 2025.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  named dispute 4.
+
+### Matsushita and Otsu (2024)
+
+Econometric Theory 40: 447-470. Key: `matsushita2024jackknife`.
+
+- Role: jackknife LM test with many weak instruments.
+- Settles: a Lagrange multiplier counterpart to the jackknife AR test under many weak
+  instruments.
+- Binds when: a many-instrument design outside a leniency design needs weak-IV-robust inference.
+- Scope limits: not robust to treatment-effect heterogeneity, so it does not apply inside a
+  leniency design.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  named dispute 4.
+
+### Huntington-Klein (2020)
+
+Journal of Causal Inference 8: 182-208. Key: `huntingtonklein2020instruments`.
+
+- Role: weighting under heterogeneous first stages.
+- Settles: with a non-binary instrument or treatment and a first stage that varies across units,
+  the LATE weights units by first-stage responsiveness, and compliers are defined by
+  responsiveness.
+- Binds when: the instrument or the treatment is non-binary.
+- Scope limits: with binary Z and D every complier moves by one unit and the weighting drops
+  out.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Chan, Gentzkow, and Yu (2022)
+
+Quarterly Journal of Economics 137: 729-783. Key: `chan2022selection`.
+
+- Role: evidence against uniform monotonicity in examiner designs.
+- Settles: diagnostic skill accounts for 39 percent of the variation in radiologists' diagnosis
+  rates, the leniency measure in that design.
+- Binds when: uniform monotonicity is defended in a judge or examiner design.
+- Scope limits: one setting; the operative condition for a leniency design is average
+  monotonicity (Goldsmith-Pinkham, Hull, and Kolesár entry above).
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Cunningham (2026)
+
+Causal Inference: The Remix, Yale University Press. Key: `cunningham2026remix`.
+
+- Role: textbook source for the pricing and leniency examples.
+- Settles: the "storms" line on price instruments, the Stevenson figures from the author's
+  replication (ch. 7, Table 7.12), and the F characterizations quoted in prompt.md.
+- Binds when: the Mixtape's IV chapter is quoted or its examples reused.
+- Scope limits: a textbook; its strength language sits inside the band the F ladder distrusts.
+- Read: chapter 7 rests on the Mixtape chapter 7 pass of 2026-08-26 recorded in this canon and
+  on the summary cited in prompt.md and details.md; the rest of the book has not been read in
+  this kit.
 
 ## Primary papers cited through the canon
 

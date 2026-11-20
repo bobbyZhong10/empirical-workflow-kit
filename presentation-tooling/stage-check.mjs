@@ -77,7 +77,7 @@
 // headless Chrome of its own).
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
 
@@ -86,34 +86,90 @@ if (!file) { console.error("usage: stage-check.mjs deck.html"); process.exit(2);
 
 function findChrome() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
-  const pw = resolve(homedir(), "Library/Caches/ms-playwright");
-  if (existsSync(pw)) {
+  // Playwright's browser cache (macOS, then Linux, then a custom location).
+  const caches = [
+    resolve(homedir(), "Library/Caches/ms-playwright"),
+    resolve(homedir(), ".cache/ms-playwright"),
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+  ].filter((p) => p && existsSync(p));
+  for (const pw of caches) {
     for (const d of readdirSync(pw).filter((x) => x.startsWith("chromium"))) {
       for (const c of [
         `${pw}/${d}/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
+        `${pw}/${d}/chrome-headless-shell-mac-x64/chrome-headless-shell`,
+        `${pw}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`,
+        `${pw}/${d}/chrome-linux/headless_shell`,
         `${pw}/${d}/chrome-mac/Chromium.app/Contents/MacOS/Chromium`,
+        `${pw}/${d}/chrome-linux64/chrome`,
+        `${pw}/${d}/chrome-linux/chrome`,
       ]) if (existsSync(c)) return c;
     }
   }
   for (const c of [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/snap/bin/chromium",
+    "/opt/google/chrome/chrome",
   ]) if (existsSync(c)) return c;
   throw new Error("no Chrome found; set CHROME_BIN");
 }
 
-// One throwaway profile per run, removed in done(). The disk cache is the
-// exception and is shared across runs, so MathJax comes off disk instead of
-// the CDN every time the gate opens a deck.
-const profileDir = `${tmpdir()}/stage-check-${process.pid}`;
-const cacheDir = `${homedir()}/.claude/cache/deck-gate-chrome`;
-mkdirSync(cacheDir, { recursive: true });
+const chromeBin = findChrome();
 
-const proc = spawn(findChrome(), [
+// One throwaway profile per run, removed in done(). The disk cache lives inside
+// it, so concurrent runs never share a cache and nothing outlives the run.
+const profileDir = mkdtempSync(`${tmpdir()}/stage-check-`);
+const cacheDir = `${profileDir}/disk-cache`;
+
+const proc = spawn(chromeBin, [
   "--headless=new", "--remote-debugging-port=0", "--window-size=1050,700",
   "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars",
+  "--disable-background-networking", "--disable-component-update", "--no-pings",
   `--user-data-dir=${profileDir}`, `--disk-cache-dir=${cacheDir}`, "file://" + resolve(file),
 ], { stdio: ["ignore", "pipe", "pipe"] });
+
+// Every exit path goes through done(): a thrown error, a rejected promise, or a
+// signal anywhere below would otherwise orphan Chrome and leave the profile on
+// disk. done() is idempotent, so a second failure during shutdown is ignored.
+let ws = null;
+let exiting = false;
+const done = (code) => {
+  if (exiting) return new Promise(() => {});
+  exiting = true;
+  process.exitCode = code;
+  try { ws?.close(); } catch {}
+  // Chrome leaves the profile behind otherwise, and it has to be gone before the
+  // removal walk starts: a SIGTERM'd Chrome is still writing shutdown state, and
+  // racing it ends in ENOTEMPTY. So wipe on the child's exit event, with a
+  // timeout in case the signal is ignored and retries for straggler writes.
+  const wipe = () => {
+    try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {}
+    process.exit(code);
+  };
+  if (proc.exitCode !== null || proc.signalCode !== null) { wipe(); return new Promise(() => {}); }
+  proc.once("exit", wipe);
+  // Under a loaded machine (a full quarto render) SIGTERM can take seconds, so
+  // escalate before the last-resort wipe races a still-writing Chrome.
+  setTimeout(() => { try { proc.kill("SIGKILL"); } catch {} }, 1500).unref();
+  setTimeout(wipe, 4000).unref();
+  try { proc.kill(); } catch {}
+  // Exit happens on Chrome's exit event, so callers that await this stop here.
+  return new Promise(() => {});
+};
+const crash = (err) => { console.error(err?.stack || String(err)); done(1); };
+process.on("uncaughtException", crash);
+process.on("unhandledRejection", crash);
+process.on("SIGINT", () => done(130));
+process.on("SIGTERM", () => done(143));
+// Last resort for an exit that skipped the wipe (no Chrome to wait on).
+process.on("exit", () => {
+  if (proc.exitCode === null && proc.signalCode === null) { try { proc.kill("SIGKILL"); } catch {} }
+  try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
+});
 
 const wsURL = await new Promise((ok, bad) => {
   let buf = "";
@@ -132,8 +188,12 @@ for (let i = 0; i < 60 && !pageWS; i++) {
   pageWS = list.find((t) => t.type === "page")?.webSocketDebuggerUrl;
   if (!pageWS) await new Promise((r) => setTimeout(r, 250));
 }
-const ws = new WebSocket(pageWS);
-await new Promise((ok) => (ws.onopen = ok));
+if (!pageWS) throw new Error("chrome never exposed a page target");
+ws = new WebSocket(pageWS);
+await new Promise((ok, bad) => {
+  ws.onopen = ok;
+  ws.onerror = () => bad(new Error("could not attach to the page target"));
+});
 
 let seq = 0;
 const pending = new Map();
@@ -149,24 +209,6 @@ const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
   if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 900));
   return r.result?.result?.value;
-};
-const done = (code) => {
-  ws.close();
-  // Chrome leaves the profile behind otherwise, and it has to be gone before the
-  // removal walk starts: a SIGTERM'd Chrome is still writing shutdown state, and
-  // racing it ends in ENOTEMPTY. So wipe on the child's exit event, with a
-  // timeout in case the signal is ignored and retries for straggler writes.
-  const wipe = () => {
-    try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {}
-    process.exit(code);
-  };
-  if (proc.exitCode !== null) return wipe();
-  proc.once("exit", wipe);
-  // Under a loaded machine (a full quarto render) SIGTERM can take seconds, so
-  // escalate before the last-resort wipe races a still-writing Chrome.
-  setTimeout(() => { try { proc.kill("SIGKILL"); } catch {} }, 1500).unref();
-  setTimeout(wipe, 4000).unref();
-  proc.kill();
 };
 
 await send("Page.enable");

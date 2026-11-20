@@ -248,3 +248,33 @@ for uninstalled packages not executed (listed in the audit). Contract tests,
 method-facade and upstream-audit tests, project parity, and `git diff --check`
 passed. Dispositions: `docs/upstream-absorption-audit.md`, section
 "Method-pack correctness sync: 2026-11-20".
+
+## 2026-11-20: Consistency review after the merges
+
+An independent review of the merged changes found rule conflicts and local
+run failures, and the following decisions resolve them.
+
+- The causal default lists repairs and other sources of identifying variation,
+  then brings any downgrade to one Mandatory pause; a new identifying strategy
+  follows that decision. A null estimate follows the Backtracking rule.
+- Stage 3 keeps the confirmatory lock for all confirmatory work. Experiments
+  and analyses of future events use the preregistration template; observational
+  work on existing data uses a dated `decision-log.md` entry written before
+  results are inspected, and a later choice is labelled exploratory.
+- Cleanup never deletes the decision log, evidence cards, failure or closure
+  records, review adjudications, raw data, or referenced data versions.
+- Two-way fixed effects require switch timing that varies across units. When
+  every unit switches on the same dates, the design is a before-after
+  comparison without a time control and returns to triage. This supersedes
+  the routing sentence in the method-pack entry above.
+- The user approved the pending canon admissions; each affected canon records
+  them in one "Approved addenda (2026-11-20)" section with a read-status line.
+- The repository-local R library now installs dependencies in isolation, and
+  the Arrow bootstrap builds the release that matches the system Arrow C++.
+  The smoke test treats lexical writing-strength findings as the pattern-only
+  warnings the validator has issued since workflow 2.8.
+- The adapter generator matches the committed adapters and gains a `--check`
+  mode covered by a contract test.
+
+Evidence: `docs/evidence/recurring-corrections-2026-11-20.md` (consistency
+review section) and `docs/upstream-absorption-audit.md`.

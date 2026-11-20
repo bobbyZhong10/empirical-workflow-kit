@@ -5,10 +5,10 @@ description: Design, analyze, and write up conjoint experiments in both traditio
 
 # Conjoint experiments
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 Design, estimate, validate, and write up conjoint experiments. The canon is fifteen
-hand-picked sources (see canon.md, current as of 2026-08-05) spanning two
+hand-picked sources (see canon.md, current as of 2026-11-20) spanning two
 traditions that share one instrument: political science's design-based causal track
 (Hainmueller, Hopkins, and Yamamoto 2014 and its correction wave) and marketing's
 preference-measurement track (Netzer et al. 2008; Agarwal et al. 2015; Rossi, Allenby,
@@ -67,7 +67,7 @@ the second. Never mix the interpretations silently.
 On the preference track, adaptive data stay usable. The design is ignorable for likelihood
 or HB estimation only when the analysis conditions on every response the algorithm used to
 choose questions (Liu, Otter, and Allenby 2007, pp. 646, 650). Their worked examples are
-linear models, so the HB logit case is our inference. Hauser and Toubia (2005) report a
+linear models, so the HB logit case is this skill's inference. Hauser and Toubia (2005) report a
 bias that survives HB shrinkage, and the disagreement is unresolved.
 
 ## Estimands (randomized-experiment track)
@@ -119,7 +119,7 @@ bias that survives HB shrinkage, and the disagreement is unresolved.
   the subgroup rule below). The moderator's identity splits the two tools: respondent
   characteristics route to conditional marginal means, other randomized attributes route
   to the AMIE. Egami and Imai leave treatment-by-covariate interaction as future work, so
-  the seam is theirs, not our patch.
+  the seam is theirs, not this skill's patch.
 
 ## Design defaults
 

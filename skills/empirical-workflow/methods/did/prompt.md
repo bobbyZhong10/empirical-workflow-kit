@@ -5,10 +5,10 @@ description: Design, estimate, validate, and write up a difference-in-difference
 
 # Difference-in-differences
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 An opinionated DiD workflow grounded in a read canon (canon.md, current as of
-2026-08-26). Deliverable: the recommendation with its citation, the R estimation and diagnostics
+2026-11-20). Deliverable: the recommendation with its citation, the R estimation and diagnostics
 code, and a methods paragraph. Where the literature is unsettled the skill names a default and
 the condition that moves you off it, and where the canon genuinely disagrees it says so instead
 of faking consensus.
@@ -201,9 +201,14 @@ unit effect, non-nested with parallel trends and failing differently (feedback f
 outcomes to current treatment). The Mixtape (Cunningham, Causal Inference: The Remix, ch. 8)
 teaches that they are the same thing, true as algebra and false as design. Route the second case
 to causal-design's plain-panel-fixed-effects section; nothing below applies to it. For a binary
-treatment that switches on and off, plain FE applies only when all units switch together, so no
-period has both treated and untreated units. Otherwise the treatment stays here, on the dCDH
-route (section "Beyond the absorbing binary treatment").
+treatment that switches on and off, two-way fixed effects need cross-sectional variation in
+timing. If every unit switches on the same dates, the period effects absorb the treatment and
+what remains is a before-after comparison with no time control; return that case to
+causal-design's triage as a design with no comparison group, with that warning. With switch
+dates that differ across units, plain FE applies only under a defended constant effect with no
+carryover. Staggered or on/off switching with heterogeneous effects stays here, on the dCDH
+route (section "Beyond the absorbing binary treatment"), as does a continuous intensity with no
+stayers.
 
 For the first case the canon disagrees, and the skill's position is a default with named dissent:
 

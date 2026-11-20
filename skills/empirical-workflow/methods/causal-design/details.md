@@ -1,6 +1,6 @@
 # Causal-design lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 
 ## The sensitivity ladder, in full (Imbens 2024)
 

@@ -18,11 +18,9 @@
 #   tau_hat                  IRR extrapolated from task-pair agreement
 #
 # Conjoint template: the randomized-experiment pipeline plus the HB and WTP blocks.
-# Ran on 2026-11-20 (R 4.6.1; estimatr 2.0.1, bayesm 3.1-7, posterior 1.7.0,
-# bayesplot 1.16.0) on simulated respondents: sections 1, 3 (p.adjust lines), 4, 5, 6,
-# and the bayesm lines of sections 8 and 9. Not run on 2026-11-20 because the packages
-# are not installed: projoint (2), ashr (3), cjoint (1), CRTConjoint (6), factorEx (7),
-# FindIt (7b), and logitr (9). Their calls were checked on 2026-11-20 against the CRAN
+# Verified on simulated data on 2026-11-20 (R 4.6.1; estimatr 2.0.1, bayesm 3.1-7, posterior 1.7.0, bayesplot 1.16.0); not run: projoint, ashr, cjoint, CRTConjoint, factorEx, FindIt, logitr.
+# Sections run: 1, 3 (p.adjust lines), 4, 5, 6, and the bayesm lines of sections 8 and 9.
+# The calls of the packages not run were checked on 2026-11-20 against the CRAN
 # reference manuals (projoint 1.1.4, factorEx 1.1.0, logitr 1.2.0) and the projoint and
 # factorEx sources; cjoint, ashr, CRTConjoint, and FindIt were verified on 2026-07-31 and
 # 2026-08-05. Pins: details.md, "Package index". Adapt CONFIG and run section by section.

@@ -1,7 +1,7 @@
 # Conjoint lookup details
 
-Heavy reference content the SKILL.md points into. Sources: reading notes in
-the maintainer's reading notes, current as of 2026-07-31.
+Heavy reference content the SKILL.md points into. Sources: the reading notes recorded in
+canon.md. Current as of 2026-11-20.
 
 ## The adjudicated dispute cell (AMCE interpretation)
 
@@ -148,7 +148,7 @@ designs and, read literally, hard attribute restrictions; the repairs are HHY fo
 small nonzero probabilities or restricting to a subset of the data and estimands.
 Treatment-by-pretreatment-covariate interaction is explicitly future work, so respondent
 subgroups stay with Leeper's conditional marginal means. Whether the tau correction composes
-with AMIE estimation is unstudied (our judgment, not either paper's claim).
+with AMIE estimation is unstudied (this skill's judgment, not either paper's claim).
 
 ## Restricted randomization: the eq. 9 estimator
 
@@ -220,7 +220,7 @@ cannot meaningfully evaluate), so corrected pilots double as design diagnostics.
 Interaction with
 the tau correction: attenuation shifts the false-negative side, making BC's conservatism
 costlier than the tau=0 simulations suggest; the composed procedure is unstudied (label
-as our judgment).
+as this skill's judgment).
 
 ## Diagnostics battery, worked numbers
 
@@ -344,7 +344,7 @@ the CRAN archive. Signature-level details are in the template.R comments.
 |---|---|---|---|
 | projoint | 1.1.4 (CRAN 2026-08-28) | choice-level MMs/AMCEs, IRR estimation (repeated-task + extrapolation), tau correction, corrected SEs, plots | the maintained code path for the correction; methodology = clayton2026correcting; binary forced choice only; choice level takes one contrast per call through a `set_qoi()` object and stops without one, profile level sweeps all attributes |
 | factorEx | 1.1.0 (CRAN 2025-11-28) | design-based and model-based pAMCE | depends genlasso; target distributions supplied as per-factor marginals or joints, covering every formula factor in the sample's factor and level order; `pair` defaults to FALSE; `decompose_pAMCE` needs `effect_name = c(factor, level)` |
-| FindIt | 1.3.0 (CRAN 2025-09-23, verified 2026-08-05) | CausalANOVA for AMEs and AMIEs; test.CausalANOVA, ConditionalEffect, cv.CausalANOVA | maintained by Egami, well past the paper's 1.1.x; screen=TRUE delegates to glinternet, so the invariance claim covers collapse and estimation, not screening (our reading); vcov and CI.table are returned ONLY when screen and collapse are both FALSE; AME/AMIE2 are reported against the GRAND MEAN, so they do not match dummy-regression coefficients; docs disagree on boot (Usage and the code say 100, the argument text says 50), pass it explicitly |
+| FindIt | 1.3.0 (CRAN 2025-09-23, verified 2026-08-05) | CausalANOVA for AMEs and AMIEs; test.CausalANOVA, ConditionalEffect, cv.CausalANOVA | maintained by Egami, well past the paper's 1.1.x; screen=TRUE delegates to glinternet, so the invariance claim covers collapse and estimation, not screening (this skill's reading); vcov and CI.table are returned ONLY when screen and collapse are both FALSE; AME/AMIE2 are reported against the GRAND MEAN, so they do not match dummy-regression coefficients; docs disagree on boot (Usage and the code say 100, the argument text says 50), pass it explicitly |
 | cjoint | 2.1.3 (CRAN 2026-05-19) | AMCE reference implementation (HHY lineage) | AMCE-centered, not MM-centered |
 | cregg | 0.4.0 (last CRAN release 2020-06-28; ARCHIVED off CRAN 2024-09-05; GitHub dormant since 2020) | mm, mm_diffs, cj_anova, amce_by_reference API as the method reference | cite, do not depend; hand-roll MMs instead |
 | estimatr | 2.0.1 (run 2026-11-20) | lm_robust with clusters= for AMCEs/MMs by hand | the family's experiment workhorse; shared pin with field-experiment/causal-design |

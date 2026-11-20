@@ -5,10 +5,10 @@ description: Triage a causal question to the identification strategy the data ca
 
 # Causal design triage
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 The router of the family, grounded in a read canon of four sources
-(canon.md, current as of 2026-08-05): Imbens (2024) supplies the assumption axis
+(canon.md, current as of 2026-11-20): Imbens (2024) supplies the assumption axis
 (what licenses identification), Li, Luo, and Pattabhiramaiah (2024, hereafter AMA) the
 marketing data-shape axis (how many treated units, how many pre-periods, how rich the
 covariates), Feder et al. (2022) the text-role axis (which role unstructured data plays
@@ -69,12 +69,19 @@ scaffolds, not a required paper outline or a list to copy into the manuscript.
    - Treatment switches on over time for some units with untreated comparisons: the panel
      branch below, routed by data shape between did and synthetic-control.
    - A binary treatment switches on and off within unit (promotions, a price cut on or off).
-     Plain FE (the section below) applies only when all units switch together, so no period
-     has both treated and untreated units. Otherwise: did, which owns the intertemporal dCDH
-     estimator for non-absorbing treatments (section "Beyond the absorbing binary
-     treatment"; de Chaisemartin and D'Haultfoeuille 2026, `dechaisemartin2026intertemporal`).
+     Two-way fixed effects need cross-sectional variation in timing. If every unit switches
+     on the same dates, `d_it = d_t`, the period effects absorb the treatment, and dropping
+     them leaves a before-after comparison with no time control; treat that case as having no
+     comparison group (the no-structure leaf below) and say so. With switch dates that differ
+     across units, plain FE (the section below) applies only under a defended constant effect
+     with no carryover. Staggered or on/off switching with heterogeneous effects: did, which
+     owns the intertemporal dCDH estimator for non-absorbing treatments (section "Beyond the
+     absorbing binary treatment"; de Chaisemartin and D'Haultfoeuille 2026,
+     `dechaisemartin2026intertemporal`).
    - A continuous treatment intensity with no clean off state, no untreated comparisons, and
-     no adoption date: plain panel fixed effects, the section below.
+     no adoption date: plain panel fixed effects, the section below, when some units keep
+     their dose between consecutive periods (stayers). With no stayers: did, which owns that
+     case (same section; `dechaisemartin2024nostayers`).
    - No structure at all: bounds and sensitivity analysis (the ladder below), or advise
      against the causal claim. Estimate under the best defensible conditioning anyway and
      report how much calibrated confounding overturns it, or report Manski bounds alone;
@@ -144,7 +151,9 @@ and simultaneity defeat the estimator outright: Cornwell and Trumbull (1994) put
 police in North Carolina counties and the within estimate is 0.413 (0.027), the wrong sign
 against Becker's (1968) prediction, because Y -> D was there all along. Exits: iv under
 feedback or simultaneity, did when an adoption date and clean untreated or not-yet-treated
-comparisons exist. The design needs within-unit variation in D and identifies no
+comparisons exist. The design needs within-unit variation in D, and, once period effects
+enter, variation in timing across units; a unit-effects-only fit when every unit switches on
+the same dates is a before-after comparison with no time control. It identifies no
 time-invariant covariate's effect (the Mixtape's Table 8.3 shows the column of exact zeros
 with (.) standard errors).
 

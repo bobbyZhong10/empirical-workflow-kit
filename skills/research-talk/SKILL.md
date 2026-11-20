@@ -380,8 +380,9 @@ node $EWF_PRESENTATION_ASSETS/stage-check.mjs deck.html      # must print STEP-0
 $EWF_PRESENTATION_ASSETS/check-offline.py deck.html
 ```
 
-The fit gate exists because the reveal canvas is a fixed 1050x700 that reveal
-scales to the window: a slide overflowing by 345 px looks fine on a laptop and
+The fit gate exists because reveal lays every slide out on the deck's canvas
+(its Reveal `width` and `height`, 1050x700 by default) and scales that canvas
+to the window: a slide overflowing by 345 px looks fine on a laptop and
 gets cut off on the projector, and there is no `allowframebreaks` to save it.
 On a real test the deck rendered at exit 0 with no warning, and the exported
 PDF simply stopped mid-list with a figure and two paragraphs gone. The gate
@@ -411,20 +412,25 @@ not self-contained and fails it by design.
 Read the pictures, not the markup. While iterating, export only the slide
 under edit; the full PDF is the end-of-build artefact above:
 
+Set `--size` to the deck's canvas, the `canvas WxH` that the fit gate prints
+(1050x700 unless the front matter sets `width` and `height`):
+
 ```bash
+SIZE=1050x700   # the deck's canvas, from the fit gate's header line
 # one slide (about 20 s, most of it browser start-up and the deck load)
-npx -y decktape@latest reveal --size 1050x700 --slides 20 "file://$PWD/deck.html" one.pdf
+npx -y decktape@latest reveal --size "$SIZE" --slides 20 "file://$PWD/deck.html" one.pdf
 $EWF_PDF_HELPER png one.pdf --pages 1 --dpi 110 --out /tmp/s   # /tmp/s-1.png
 # then Read /tmp/s-1.png
 
 # the whole deck, once the slides are final
-npx -y decktape@latest reveal --size 1050x700 "file://$PWD/deck.html" deck.pdf
+npx -y decktape@latest reveal --size "$SIZE" "file://$PWD/deck.html" deck.pdf
 ```
 
 `--slides` takes `20`, `1-3`, or `1-3,5,8` (decktape's own help), and the
 one-slide PDF has one page, so `--pages 1`. On the full PDF, `--pages` takes
-`3`, `1-5`, or `1,4,9`; `pdfread.py text` pulls the wording across many slides
-at once, and `pdfread.py pages` gives the count. Chrome's
+`3`, `1-5`, or `1,4,9`; `$EWF_PDF_HELPER text` (or the profile's
+`documents.pdf_text_command`) pulls the wording across many slides at once, and
+`$EWF_PDF_HELPER pages` gives the count. Chrome's
 own `--headless --print-to-pdf` writes a blank PDF on a live deck, and the
 Use the configured PDF helper. If the active browser profile is serialized, prefer decktape and
 serialize any browser-assisted fallback.

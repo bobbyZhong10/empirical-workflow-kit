@@ -62,7 +62,7 @@ and whether the drawing leans to one side of its bounding box.
 ## Cite the arithmetic (mandatory for CRITICAL and MAJOR)
 
 Before ruling on any candidate defect, crop that region out of the full-resolution PNG, enlarge it, and
-`Read` the crop. This setup assumes no ImageMagick, so the crop goes through PIL; adjust to your machine:
+`Read` the crop. The crop goes through PIL so that it does not depend on ImageMagick:
 
 ```bash
 python3 -c "from PIL import Image; im=Image.open('page-1.png').crop((x0,y0,x1,y1)); im.resize((im.width*3,im.height*3), Image.LANCZOS).save('crop.png')"

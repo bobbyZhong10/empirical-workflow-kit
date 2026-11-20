@@ -29,9 +29,8 @@
 # documentation on 2026-07-28 (fixest 0.14.2, ivreg 0.6-8, ivmodel 1.9.1, ivDiag 1.0.6,
 # ShiftShareSE 1.1.0, bpbounds 0.1.8, all CRAN; ssaggregate from GitHub; ivmte
 # 1.4.0, CRAN, verified 2026-07-29; ManyIV 0.0.2.9000 from GitHub, verified against the
-# source and run on its own fhl data 2026-08-04). Sections 1, 2, 4 (compliance shares), 5,
-# 7a-7b, 8, and 9 rerun on simulated data on 2026-11-20 under R 4.6.1 with fixest 0.14.2,
-# ivmodel 1.9.1, ivreg 0.6-8, and gmm 1.9-1. Adapt CONFIG and run section by section.
+# source and run on its own fhl data 2026-08-04). Adapt CONFIG and run section by section.
+# Verified on simulated data on 2026-11-20 (R 4.6.1; fixest 0.14.2, ivmodel 1.9.1, ivreg 0.6-8, gmm 1.9-1); not run: sections 3, 4 (bpbounds), 6, 7c-7e, 10.
 #
 # API traps older tutorials get wrong:
 #   - fixest: the IV part (endo ~ inst) must be the LAST formula element, after fixed effects
@@ -73,7 +72,7 @@ ols <- feols(y ~ d + x1 + x2, data = df, vcov = ~cl)
 est <- feols(y ~ x1 + x2 | d ~ z, data = df, vcov = ~cl)   # 2SLS; IV part last
 summary(est, stage = 1)                    # first stage (stage = 1; default prints stage 2)
 fitstat(est, ~ ivf1 + ivwald1 + wh)        # first-stage F, robust Wald, Wu-Hausman
-# With fixed effects: feols(y ~ x1 | firm + year | d ~ z, ...) -- IV part still last.
+# With fixed effects: feols(y ~ x1 | firm + year | d ~ z, ...); the IV part still goes last.
 
 ## ---- 2. Weak-IV-robust inference (the headline inference) -------------------
 # AR at every instrument strength; CIs only by inversion (Keane-Neal 2024).
@@ -347,7 +346,7 @@ ivreg_ss(y ~ x1 + sum_shares | d, X = z_ss, data = df, W = S,
 ## ---- 8. Shift-share, share path (GPSS 2020) ----------------------------------
 # Rotemberg weights: which shares carry the design. Hand-coded from the GPSS
 # just-identified decomposition (reference implementation: github.com/paulgp/bartik-weight,
-# Stata and R); this block is OUR implementation, label it as such:
+# Stata and R); this block is this skill's implementation, so label it as such:
 df$z_var <- as.vector(S %*% gk)                      # the shift-share instrument
 # OLS: d ~ x1 + x2 and z_var ~ x1 + x2, residuals only (no inference)
 x_perp <- resid(feols(d ~ x1 + x2, data = df))       # endogenous var, residualized
@@ -373,8 +372,9 @@ S_draws <- 1999
 perm_z  <- matrix(NA_real_, nrow(df), S_draws)       # N x S_draws counterfactual instruments
 by_stratum <- order(strata)                          # shock positions grouped by stratum
 for (s in seq_len(S_draws)) {
-  # Permute shocks WITHIN strata: same grouping, random order inside each block. Never
-  # ave(gk, strata, FUN = sample), which draws from 1:x when a stratum holds one shock.
+  # Permute shocks WITHIN strata: order() sorts positions by stratum and breaks ties at
+  # random, so each shock moves only inside its own stratum and a single-shock stratum
+  # keeps its value.
   g_cf <- gk
   g_cf[by_stratum] <- gk[order(strata, runif(length(gk)))]
   perm_z[, s] <- as.vector(w %*% g_cf)               # your formula f(g; w); linear shown

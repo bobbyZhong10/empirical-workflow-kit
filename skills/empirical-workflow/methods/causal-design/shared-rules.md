@@ -121,7 +121,7 @@ Designs, estimators, and diagnostics live in field-experiment. Clustered interfe
 two-stage randomization (Hudgens and Halloran 2008, Crepon et al. 2013). Network interference
 routes to exposure mappings (Aronow and Samii 2017) with exact tests (Athey, Eckles, and Imbens
 2018). Marketplaces and two-sided platforms route to multiple randomization designs (Bajari et al.
-2023, Johari et al. 2022).
+2023; Johari, Li, Liskovich, and Weintraub 2022).
 
 ## Combined experimental and observational data
 

@@ -142,6 +142,23 @@ if sys.argv[2] in codes:
 PY
 }
 
+assert_registry_advisory() {
+  local expected_code=$1
+  "$registry_python" - "$registry_output" "$expected_code" <<'PY'
+import json
+import sys
+
+payload = json.load(open(sys.argv[1], encoding="utf-8"))
+matches = [item for item in payload["reports"] if item["code"] == sys.argv[2]]
+if not matches:
+    raise SystemExit(f"missing advisory registry code {sys.argv[2]}")
+if any(item.get("level") != "WARN" or item.get("validation_kind") != "pattern_only" for item in matches):
+    raise SystemExit(f"{sys.argv[2]} is not reported as a pattern-only warning")
+if any(item["code"] == sys.argv[2] for item in payload["blocking"]):
+    raise SystemExit(f"{sys.argv[2]} unexpectedly blocks")
+PY
+}
+
 run_registry_fixture() {
   local expected_status=$1
   local fixture=$2
@@ -176,7 +193,9 @@ run_writing_registry_fixture() {
   cp -R tests/smoke/registry-fixtures/handoff/. "$staged_fixture"
   cp -R "tests/smoke/registry-fixtures/writing-strength/$fixture/." "$staged_fixture"
 
-  if [[ "$expected_status" == pass ]]; then
+  # Lexical writing-strength findings are advisory: the registry passes and the
+  # finding is reported as a pattern-only warning.
+  if [[ "$expected_status" == pass || "$expected_status" == advisory ]]; then
     if ! "$registry_command" "$staged_fixture" \
       --checkpoint C --format json >"$registry_output"; then
       echo "$fixture writing-strength registry unexpectedly failed" >&2
@@ -191,7 +210,11 @@ run_writing_registry_fixture() {
       exit 1
     fi
   fi
-  assert_registry_code "$expected_code"
+  if [[ "$expected_status" == advisory ]]; then
+    assert_registry_advisory "$expected_code"
+  else
+    assert_registry_code "$expected_code"
+  fi
 }
 
 run_registry_fixture fail pipeline-stale STALE_CLAIM
@@ -266,15 +289,15 @@ assert not any(
 )
 PY
 
-run_writing_registry_fixture fail overclaim OVERCLAIM_RESIDUAL
+run_writing_registry_fixture advisory overclaim OVERCLAIM_RESIDUAL
 assert_registry_lacks_code MODEL_INTERNAL_SIGNIFICANT_UNSUPPORTED
 
-run_writing_registry_fixture fail model-internal MODEL_INTERNAL_SIGNIFICANT_UNSUPPORTED
+run_writing_registry_fixture advisory model-internal MODEL_INTERNAL_SIGNIFICANT_UNSUPPORTED
 assert_registry_lacks_code OVERCLAIM_RESIDUAL
 assert_registry_lacks_code UNDERCLAIM_RESIDUAL
 
-run_writing_registry_fixture fail narrowing-propagation NARROWING_NOT_PROPAGATED
-run_writing_registry_fixture fail buried-counterevidence COUNTEREVIDENCE_BURIED
+run_writing_registry_fixture advisory narrowing-propagation NARROWING_NOT_PROPAGATED
+run_writing_registry_fixture advisory buried-counterevidence COUNTEREVIDENCE_BURIED
 run_writing_registry_fixture pass immediate-recovery IMMEDIATE_RECOVERY
 run_writing_registry_fixture pass underclaim UNDERCLAIM_RESIDUAL
 

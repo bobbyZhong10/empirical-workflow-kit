@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-07-28, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: authority for continuity- and local-randomization-based regression discontinuity.
 - Settles: local-polynomial defaults, bandwidth/inference rules, and manipulation/covariate diagnostics.
 - Binds when: a known threshold rule assigns treatment through a running variable.
@@ -11,9 +11,10 @@
 - Named disagreements: continuity and local-randomization frameworks have distinct scopes retained below.
 - Excluded: high-order global polynomials and post-result cutoff or bandwidth selection.
 
-Current as of 2026-07-28. These sources are hand-picked; nothing enters this file without
-explicit human approval. BibTeX keys point into ../causal-design/references.bib.
-Refresh: literature-review on the method since the date above, results proposed as flagged addenda.
+Current as of 2026-11-20. These sources are hand-picked; nothing enters this file without
+explicit human approval. Entries under "Approved addenda (2026-11-20)" were approved for the
+canon on 2026-11-20. BibTeX keys point into ../causal-design/references.bib. Refresh:
+literature-review on the method since the date above, results proposed as flagged addenda.
 
 ## Cattaneo and Titiunik (2022)
 
@@ -63,8 +64,26 @@ Robust bias-corrected inference (this canon) vs honest uniform-in-bias inference
 smoothness constant destroys the uniformity, and a manual one is hand-picking the bandwidth by
 another name. RDHonest's data-driven routes are RDSmoothnessBound() and the rule-of-thumb M
 used when M is omitted. Default RBC; offer RDHonest alongside on request with the M choice
-defended in text. The honest school's fuzzy method is Noack and Rothe 2024 (proposed addendum
+defended in text. The honest school's fuzzy method is Noack and Rothe 2024 (approved addendum
 below). Presented as live, not settled.
+
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Noack and Rothe (2024)
+
+Econometrica 92(3): 687-711. Key: `noack2024bias`.
+
+- Role: the honest school's fuzzy RD method.
+- Settles: bias-aware confidence sets for fuzzy RD, built like Anderson-Rubin sets, which remain
+  valid under a weak first stage.
+- Binds when: a fuzzy design in the continuity framework has a weak in-bandwidth first stage, a
+  discrete score, or a donut.
+- Scope limits: not on CRAN; the authors' code is unchecked here.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md.
 
 ## Primary papers cited through the canon
 
@@ -76,23 +95,17 @@ elections); Gelman-Imbens 2019 (against global polynomials); Calonico-Cattaneo-F
 (CE-optimal bandwidths); Calonico-Cattaneo-Farrell-Titiunik 2019 (covariates);
 Cattaneo-Titiunik-Vazquez-Bare 2017 (inference comparison, binomial test) and 2019 (power);
 Card-Lee-Pei-Weber 2015 (kink); Imbens-Wager 2019 and Armstrong-Kolesar (honest school);
-Kolesar-Rothe 2018 (discrete scores, and the prohibition on clustering standard errors by the
-running variable); Pei-Lee-Card-Weber (polynomial order);
+Kolesar-Rothe 2018 (discrete scores, and the result that clustering standard errors on a
+discrete running variable undercovers); Pei-Lee-Card-Weber (polynomial order);
 Cattaneo-Idrobo-Titiunik Foundations and Extensions volumes; Ludwig-Miller 2007 (placebo-outcome
 exemplar); Calonico-Cattaneo-Titiunik 2015 (RD plots); Hartman (equivalence testing).
 
 Added 2026-08-26 from the Mixtape ch. 6 pass. BibTeX is Crossref-verified and merged into causal.bib: Imbens-Kalyanaraman 2012 (`imbens2012optimal`,
 the origin of the data-driven MSE-optimal bandwidth rule this skill enforces); Lee-Card 2008
 (`lee2008specification`, specification error with a discrete running variable, and the origin of
-the clustering-on-the-score practice Kolesar-Rothe overturned); Calonico-Cattaneo-Farrell-Titiunik
+the clustering-on-the-score practice that Kolesar-Rothe show undercovers); Calonico-Cattaneo-Farrell-Titiunik
 2017 (`calonico2017rdrobust`, the rdrobust software paper a methods section cites for the
 implementation).
-
-Proposed addendum 2026-11-20, pending the user's approval (ported from the upstream tier-2
-audit; not yet read by this kit):
-- Noack and Rothe 2024 (`noack2024bias`), Econometrica 92(3): 687-711. Bias-aware confidence
-  sets for fuzzy RD, built like Anderson-Rubin sets. Binds for a weak in-bandwidth first stage,
-  a discrete score, or a donut. Caveat: not on CRAN; the authors' code is unchecked here.
 
 ## Exemplar rows
 

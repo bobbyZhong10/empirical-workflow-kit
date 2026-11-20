@@ -83,9 +83,13 @@ bash tests/bootstrap_test_environment.sh
 
 The bootstrap creates `.venv`, installs the dependencies specified in
 `requirements-dev.txt` (a mix of version ranges and unpinned packages), and
-installs `arrow`, `yaml`, `fixest`, and `modelsummary` into `.r-lib`. The test
-runner never silently falls back to a system Python or installs packages during
-a workflow test.
+installs `arrow`, `yaml`, `fixest`, and `modelsummary` with their dependencies
+into `.r-lib`. Packages in a personal R library do not satisfy these
+installs, so `.r-lib` loads on its own, as the runtime profile requires. When
+`pkg-config` finds a system Arrow C++ installation, the bootstrap builds the
+matching `arrow` R release against it; rerun the bootstrap after upgrading Arrow
+C++. The test runner never silently falls back to a system Python or installs
+packages during a workflow test.
 
 Run the automated checks required for the affected components:
 

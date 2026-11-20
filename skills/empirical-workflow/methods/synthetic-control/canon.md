@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-07-28, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: authority for donor-based counterfactuals with one or a few treated aggregate units.
 - Settles: feasibility, pre-treatment fit, donor construction, placebo inference, and walk-away rules.
 - Binds when: aggregate treatment and a credible donor pool identify a counterfactual path.
@@ -11,9 +11,10 @@
 - Named disagreements: method and inference choices are resolved by the data-shape conditions below.
 - Excluded: choosing donors, predictors, or fit windows after inspecting focal post-treatment gaps.
 
-Current as of 2026-07-28. These sources are hand-picked; nothing enters this file without
-explicit human approval. BibTeX keys point into ../causal-design/references.bib.
-Refresh: literature-review on the method since the date above, results proposed as flagged addenda.
+Current as of 2026-11-20. These sources are hand-picked; nothing enters this file without
+explicit human approval. Entries under "Approved addenda (2026-11-20)" were approved for the
+canon on 2026-11-20. BibTeX keys point into ../causal-design/references.bib. Refresh:
+literature-review on the method since the date above, results proposed as flagged addenda.
 
 ## Abadie (2021)
 
@@ -69,6 +70,57 @@ What this skill takes from it:
    the SDID bridge, with the Ferman-Pinto caveat cited when fit is marginal.
 2. A&I vs AAFP on whether to move past TWFE at all is carried in the did skill; here it only
    surfaces as the reason SDID and factor methods get a seat at the table.
+
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Kaul, Klößner, Pfeifer, and Schieler (2022)
+
+Journal of Business & Economic Statistics 40: 1362-1376. Key: `kaul2022standard`.
+
+- Role: predictor-choice caveat.
+- Settles: entering every pre-period outcome as a separate predictor makes all covariates
+  irrelevant to the weights.
+- Binds when: synthetic-control predictors are chosen.
+- Scope limits: the main specification uses a few pre-period outcome summaries; the all-lags fit
+  is reported as the benchmark.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Kim, Lee, and Gupta (2020)
+
+Journal of Marketing Research 57: 831-852. Key: `kim2020bayesian`.
+
+- Role: Bayesian synthetic control with shrinkage priors on donor weights.
+- Settles: a route to posterior uncertainty for donor weights.
+- Binds when: donor weights with shrinkage priors and posterior uncertainty are wanted.
+- Scope limits: no CRAN package was checked.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Pang, Liu, and Xu (2022)
+
+Political Analysis 30: 269-288. Key: `pang2022bayesian`.
+
+- Role: Bayesian multilevel factor-model alternative to synthetic control.
+- Settles: a factor-model implementation of Bayesian synthetic control with posterior
+  uncertainty.
+- Binds when: a Bayesian comparison to synthetic control is wanted.
+- Scope limits: no CRAN package was checked.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Ferman (2021)
+
+Journal of the American Statistical Association 116: 1764-1772. Key: `ferman2021properties`.
+
+- Role: large-J qualification of Abadie's bias bound.
+- Settles: with many pre-periods and many controls, diluted weights can recover the treated
+  unit's factor loadings.
+- Binds when: a large donor pool is defended or attacked.
+- Scope limits: needs a long pre-period as well; it does not license a large pool with a short
+  T0.
+- Read: full text not read in this kit; the entry rests on Abadie (2021), footnote 9, checked
+  against the open text on 2026-11-20.
 
 ## Primary papers cited through the canon
 

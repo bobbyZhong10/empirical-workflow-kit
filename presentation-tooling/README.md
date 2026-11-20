@@ -354,11 +354,14 @@ node $EWF_PRESENTATION_ASSETS/deck-check.mjs fit deck.html [--json]
 node $EWF_PRESENTATION_ASSETS/deck-check.mjs handout deck.html out.pdf
 ```
 
-`deck-check.mjs` drives headless Chrome over CDP (node 22's built-in WebSocket,
-so no npm install, and it does not touch the shared Playwright browser). It
+`deck-check.mjs` drives a headless Chrome of its own over CDP (node 22's built-in
+WebSocket, so no npm install, and no shared browser for concurrent runs to fight
+over). It
 navigates slide by slide, forces every fragment visible, waits on
 `MathJax.startup.promise` and `document.fonts.ready`, then measures. It finds
-Chrome in the Playwright cache, then `/Applications`, and honours `CHROME_BIN`.
+Chrome in the Playwright cache, then the usual macOS and Linux install locations,
+and honours `CHROME_BIN`. Each run gets a throwaway profile, with its disk cache
+inside it, and removes it on every exit path, including a crash or a signal.
 It measures the canvas off `.reveal .slides` and prints it in the header line as
 `canvas 1050x700, N slides`. Chrome opens at 1050x700, reveal's default canvas;
 on a deck whose Reveal `width` and `height` are other pixel values, both gates
@@ -706,8 +709,8 @@ several main slides returns to the first in talk order, and a Back with no secti
 falls back to the stored origin; the filter names both cases on stderr as
 `stage-slide.lua jump:` lines. A target slide marked `data-jump-land="start"`
 lands at click 0 instead of fully revealed. Without the key, Back keeps the stored
-origin described above. Verified on 2026-11-20: a Back reached by arrowing into
-the appendix from a later main slide returned to the button's slide at its step.
+origin described above. In testing, a Back reached by arrowing into the appendix
+from a later main slide returned to the button's slide at its step.
 
 Things that will break a target, all silently, all reveal's doing. An all-digits
 id (`{#2024}`) is parsed as a slide index rather than a name. A
@@ -876,7 +879,8 @@ reveal's bundled math plugin still runs its MathJax-2 path against it and calls
 `MathJax.Hub.Config`, which throws once at load. The math still typesets and both
 gates still pass. Do not go looking for it in the filter.
 
-Content overflow is silent. The canvas is a fixed 1050x700 and reveal scales it,
+Content overflow is silent. Reveal lays each slide out on the deck's canvas
+(1050x700 by default, or the `width` and `height` the front matter sets) and scales it,
 so a slide overflowing by hundreds of pixels can look fine on a laptop and clip
 on the projector. `quarto render` exits 0 with no warning, and there is no
 `allowframebreaks` equivalent. Missing image files and misspelled YAML keys also
@@ -1065,20 +1069,26 @@ on stage is the worst failure available.
 
 Chrome `--headless --print-to-pdf` produces a blank PDF. decktape works:
 
+Set `--size` to the deck's canvas, the `canvas WxH` the fit gate prints
+(1050x700 unless the front matter sets `width` and `height`):
+
 ```bash
-npx -y decktape@latest reveal --size 1050x700 "file://$PWD/deck.html" deck.pdf
+SIZE=1050x700   # the deck's canvas, from the fit gate's header line
+npx -y decktape@latest reveal --size "$SIZE" "file://$PWD/deck.html" deck.pdf
 $EWF_PDF_HELPER png deck.pdf --pages 3 --dpi 110 --out /tmp/s
-# then Read /tmp/s-3.png
+# then read /tmp/s-3.png
 ```
 
-This setup assumes the agent's Read tool cannot open PDFs directly (no
-poppler installed), so it always rasterizes first; adjust to your machine. `pdfread.py text` pulls
-text out of long documents and `pdfread.py pages` gives the count.
+Use the PDF commands `runtime-profile.yaml` declares: `documents.pdf_image_command`
+(or `$EWF_PDF_HELPER png`) to rasterize a page, and `documents.pdf_text_command`
+(or `$EWF_PDF_HELPER text`) to pull text out of a long document;
+`$EWF_PDF_HELPER pages` gives the count. Whether a runtime's own file reader
+opens PDFs depends on the machine, so do not assume either way.
 
-Playwright MCP can drive a real browser, but there is one shared instance and
-concurrent agents hijack each other's page, so serialize browser work. Playwright
-also blocks `file://`, so serve the deck (`python3 -m http.server`) before
-navigating.
+For screenshots and per-element measurements, use `capture.mjs` from the
+`slide-review` skill and the two gates here. Each opens the deck over `file://`
+in a headless Chrome of its own, so there is no server to start and no shared
+browser that concurrent runs can hijack.
 
 ## PDF handouts
 
@@ -1109,8 +1119,8 @@ destroys a handout.
 
 On clipping: reveal's own print view paginates an over-tall slide rather than
 clipping it (`pdf-max-pages-per-slide` has no default, and its description says
-such slides "expand onto multiple pages"). decktape instead screenshots the fixed
-1050x700 canvas, so decktape is what clips. This only matters for a deck that
+such slides "expand onto multiple pages"). decktape instead screenshots the canvas
+at the `--size` it is given, so decktape is what clips. This only matters for a deck that
 overflows, which `deck-check.mjs fit` is there to prevent. Setting
 `pdf-max-pages-per-slide: 1` is what causes clipping in the print view.
 

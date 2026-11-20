@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-08-26, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: authority for DiD, event-study, and DDD design and inference.
 - Settles: estimator choice under timing heterogeneity and the required assumption/diagnostic battery.
 - Binds when: treatment timing and credible untreated or not-yet-treated comparisons identify effects.
@@ -11,9 +11,10 @@
 - Named disagreements: defaults and conditions for departing from them are preserved below.
 - Excluded: staggered-adoption TWFE as the main result without a defended homogeneity argument.
 
-Current as of 2026-08-26. These sources are hand-picked; nothing enters this file without
-explicit human approval. BibTeX keys point into ../causal-design/references.bib.
-Refresh: literature-review on the method since the date above, results proposed as flagged addenda.
+Current as of 2026-11-20. These sources are hand-picked; nothing enters this file without
+explicit human approval. Entries under "Approved addenda (2026-11-20)" were approved for the
+canon on 2026-11-20. BibTeX keys point into ../causal-design/references.bib. Refresh:
+literature-review on the method since the date above, results proposed as flagged addenda.
 
 ## Roth, Sant'Anna, Bilinski, and Poe (2023)
 
@@ -121,9 +122,9 @@ Journal of Econometrics 232(2): 272-299. Key: `mackinnon2023cluster`.
   template.R section 10); no R package implements RI-t, hand-roll it.
 - Scope limits: on IV, Section 5 says only that IV coefficients are biased in finite samples
   and recommends the equal-tail bootstrap P value; the guide does not develop clustered-IV
-  inference further (an earlier "explicitly out of scope" reading was not found in the text,
-  per the upstream audit of 2026-10-09); two-way clustering theory still developing; model-based inference only, with the design-based AAIW branch set
-  aside; Donald-Lang is the one map row the guide does not discuss.
+  inference further and does not declare it out of scope; two-way clustering theory still
+  developing; model-based inference only, with the design-based AAIW branch set aside;
+  Donald-Lang is the one map row the guide does not discuss.
 - Quote: "it is therefore absolutely essential to report the number of clusters, G, whenever
   inference is based on a CRVE. This is even more important than reporting N."
 
@@ -255,6 +256,209 @@ working paper; this is the published version.
   github.com/Credible-Answers (did_multiplegt_dyn and relatives), SSC cc_xd_didtextbook,
   anzonyquispe.github.io/did_book solutions in Stata, R, and Python.
 
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Bellégo, Benatia, and Dortet-Bernadet (2025)
+
+Journal of Econometrics 248: 105783. Key: `bellego2025chained`.
+
+- Role: attrition route for unbalanced panels.
+- Settles: the chained DiD chains short-run effects across adjacent-period overlaps, so no
+  observation is discarded to balance the panel.
+- Binds when: attrition or entry leaves an unbalanced panel and the dropout mechanism has been
+  reasoned through.
+- Scope limits: does not repair dropout caused by the outcome; R package cdid (CRAN 1.3.0.1,
+  checked 2026-11-20).
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md,
+  section "Repeated cross-sections and unbalanced panels".
+
+### Conley and Taber (2011)
+
+Review of Economics and Statistics 93: 113-125. Key: `conley2011inference`.
+
+- Role: few-treated inference for DiD.
+- Settles: with many control clusters and few treated ones, inference can draw on the
+  distribution of control-cluster residuals.
+- Binds when: two or more treated aggregate units or clusters with passing pretrends stay in
+  did.
+- Scope limits: assumes treated clusters share the controls' error distribution, which fails
+  under heterogeneous effects or unequal cluster sizes (details.md few-clusters map).
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  the details.md few-clusters map.
+
+### Daw and Hatfield (2018)
+
+Health Services Research 53: 4138-4156. Key: `daw2018matching`.
+
+- Role: caveat on matching on lagged outcomes.
+- Settles: matching on pre-treatment outcomes can create mean-reversion bias when groups differ
+  in levels but trend in parallel.
+- Binds when: a DiD conditions or matches on lagged outcomes.
+- Scope limits: a bias warning, not an estimator; the choice between parallel trends and
+  unconfoundedness stays a design argument.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### de Chaisemartin, D'Haultfoeuille, and Pasqui (2025)
+
+SSRN Working Paper 4011782. Key: `dechaisemartin2022stayers`.
+
+- Role: static dCDH estimators with stayers.
+- Settles: the AOSS, WAOSS, and IV-WAOSS estimators for a binary, discrete, or continuous
+  treatment when some units keep their treatment between consecutive periods.
+- Binds when: a treatment changes for some units while others stay, and past treatments
+  plausibly do not affect the current outcome.
+- Scope limits: assumes no dynamic effects and has no lag argument; R DIDmultiplegtSTAT 1.0.0 is
+  on GitHub only.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md, and on the DIDmultiplegtSTAT 1.0.0 help, read and run on simulated data on
+  2026-11-20.
+
+### de Chaisemartin and D'Haultfoeuille (2023)
+
+Journal of Econometrics 236: 105480. Key: `dechaisemartin2023several`.
+
+- Role: TWFE and DiD with several treatments.
+- Settles: a TWFE coefficient on one treatment can be contaminated by the others;
+  TwoWayFEWeights and did_multiplegt_stat take `other_treatments`.
+- Binds when: two or more treatments vary in the same panel, simultaneously or in sequence.
+- Scope limits: sequential treatments run did_multiplegt_dyn on units already given the first
+  treatment, with its adoption date in `trends_nonparam`.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### de Chaisemartin, D'Haultfoeuille, and Vazquez-Bare (2024)
+
+AEA Papers and Proceedings 114: 610-613. Key: `dechaisemartin2024nostayers`.
+
+- Role: the did pack's route for a continuous treatment with no stayers.
+- Settles: DiD estimators for a continuous treatment when no unit keeps its treatment between
+  consecutive periods.
+- Binds when: a continuous intensity changes for every unit; the fixed-effects pack and the
+  decision tree route this case here.
+- Scope limits: a heterogeneous adoption design (one start date for every treated unit) goes to
+  `dechaisemartin2026nountreated` instead.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md.
+
+### de Chaisemartin, Ciccia, D'Haultfoeuille, and Knau (2026)
+
+arXiv 2405.04465. Key: `dechaisemartin2026nountreated`.
+
+- Role: heterogeneous adoption designs without untreated units (did_had).
+- Settles: with quasi-untreated units whose dose is close to zero, the estimator identifies the
+  effect and tests for their presence; with untreated or quasi-untreated units and under
+  parallel trends, OLS of the outcome change on the dose is unbiased for the WAS if and only if
+  the conditional mean is linear (the `yatchew` test).
+- Binds when: every unit is untreated in the first period, all treated units start on one date,
+  doses differ, and no unit stays untreated.
+- Scope limits: with never-treated units the did pack uses 2SLS on a positive-dose indicator
+  instead; with no quasi-untreated units the design falls under refusal item 2; the
+  least-treated comparison needs homogeneous effects across doses, which is not a default here.
+  R DIDHAD 2.0.0.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md, and on the DIDHAD 2.0.0 help, read and run on simulated data on 2026-11-20.
+
+### Ding and Li (2019)
+
+Political Analysis 27: 605-615. Key: `ding2019bracketing`.
+
+- Role: bracketing between DiD and lagged-outcome adjustment.
+- Settles: a nonparametric proof that the two estimates bracket the truth, extended to inverse
+  probability weighting.
+- Binds when: parallel-trends and lagged-outcome estimates disagree.
+- Scope limits: the bracket's direction depends on the pre-treatment level difference; it does
+  not choose between the selection stories.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Dube, Girardi, Jordà, and Taylor (2025)
+
+Journal of Applied Econometrics 40(7): 741-758. Key: `dube2025local`.
+
+- Role: local projections DiD (lpdid).
+- Settles: the reweighted LP-DiD equals the Callaway-Sant'Anna not-yet-treated estimator; the
+  baseline variance-weighted LP-DiD equals the Cengiz et al. stacked regression.
+- Binds when: an LP-DiD is run or reported.
+- Scope limits: state which version was run.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### MacKinnon and Webb (2020)
+
+Journal of Econometrics 218: 435-450. Key: `mackinnon2020randomization`.
+
+- Role: randomization inference with few treated clusters.
+- Settles: when treated clusters are systematically larger or smaller than controls, neither
+  RI-beta nor RI-t performs well, and RI-t usually does better.
+- Binds when: randomization inference with few treated clusters of unequal size.
+- Scope limits: RI-t may need a much larger G than the WCR bootstrap (MNW 2023, Section 6.2).
+- Read: full text not read in this kit; the entry rests on the summary cited in the details.md
+  few-clusters map.
+
+### Ortiz-Villavicencio and Sant'Anna (2025)
+
+arXiv 2505.09942. Key: `ortizvillavicencio2025better`.
+
+- Role: triple differences with covariates or staggered adoption.
+- Settles: once covariates or staggered timing enter, DDD is not the difference of two DiDs and
+  the saturated OLS is invalid; pooling not-yet-treated units adds bias.
+- Binds when: a DDD has covariates or staggered adoption.
+- Scope limits: a preprint; the doubly robust route is `triplediff::ddd()` and `agg_ddd()`
+  (triplediff 0.2.4).
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md,
+  relayed by Baker et al. 2026, and on the triplediff 0.2.4 help, run on simulated data on
+  2026-11-20.
+
+### Pustejovsky and Tipton (2018)
+
+Journal of Business & Economic Statistics 36: 672-683. Key: `pustejovsky2018small`.
+
+- Role: small-sample cluster-robust testing.
+- Settles: a clustered joint F over many restrictions over-rejects, and the over-rejection grows
+  with the number of restrictions.
+- Binds when: pre-trend leads are tested jointly with a clustered variance.
+- Scope limits: cited through AAFP 2025; the skill reports individual t tests with sup-t bands
+  instead.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Wing, Freedman, and Hollingsworth (2024)
+
+NBER Working Paper 32054. Key: `wing2024stacked`.
+
+- Role: stacked-regression caveat.
+- Settles: the basic stacked regression identifies no average causal effect because its implicit
+  weights mix sub-experiments by sample size and treatment share; corrective sample weights
+  restore an ATT.
+- Binds when: a stacked (clean-controls) regression is proposed or reported.
+- Scope limits: prefer Callaway-Sant'Anna or Sun-Abraham, or run the stack with the weights
+  applied and reported.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Ghanem, Sant'Anna, and Wüthrich (2026)
+
+AEA Papers and Proceedings 116: 64-69. Key: `ghanem2026when`.
+
+- Role: companion note to the canon's Ghanem, Sant'Anna, and Wüthrich entry.
+- Settles: necessary and sufficient conditions for pre-treatment and post-treatment trends to be
+  parallel, so reading a pretest needs an argument about selection into treatment.
+- Binds when: a pre-trend test is interpreted.
+- Scope limits: the martingale condition is Corollary 3.3 of `ghanem2022selection`, not of this
+  note.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Gourieroux, Monfort, and Trognon (1984)
+
+Econometrica 52: 681-700. Key: `gourieroux1984pseudo`.
+
+- Role: consistency source for PPML.
+- Settles: Poisson pseudo-maximum likelihood is consistent for any nonnegative outcome, count or
+  continuous, under a correct conditional mean.
+- Binds when: PPML is the estimator for a heavy-tailed nonnegative outcome.
+- Scope limits: equidispersion matters only for efficiency (Santos Silva-Tenreyro 2006), so pair
+  it with cluster-robust standard errors; cited in place of Wooldridge 1997, which did not
+  resolve on Crossref.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
 ## Primary papers cited through the surveys
 
 Cite the survey for the synthesis; cite the primary paper for a specific theorem. All entries
@@ -291,7 +495,7 @@ revised April 2026, preprint, cited by Wooldridge as Deb et al. 2025); `santossi
 (PPML consistency, the log of gravity); `solon2015weighting` (what are we weighting for);
 `correia2020ppmlhdfe` (ppmlhdfe); `ciani2019multiplicative` (multiplicative DiD and the
 variance-shift diagnostic, J. Econometric Methods 8(1)). Wooldridge 1997, the QMLE consistency
-source the companion cites, did not resolve on Crossref (upstream check, 2026-10-09); prompt.md
+source the companion cites, did not resolve on Crossref (checked 2026-10-09); prompt.md
 cites the primary result instead, Gourieroux, Monfort, and Trognon 1984
 (`gourieroux1984pseudo`).
 

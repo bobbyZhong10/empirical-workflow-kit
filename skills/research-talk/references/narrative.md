@@ -60,8 +60,10 @@ source inside a dated comment block, so it can come back without being rebuilt.
 
 Paper jargon becomes the plain domain word, and the same word is used on every
 slide. Ask the author for the room's word when a paper term is technical, and
-bring the renames as a list of pairs. Cut filler words from bullets, and
-emphasize at most one phrase per slide, the one the room should keep.
+bring the renames as a list of pairs. Filler cuts in bullets change the
+author's wording, so propose them the same way, as before-and-after pairs, and
+apply them only after the author has reviewed the list. Emphasize at most one
+phrase per slide, the one the room should keep.
 
 ## Case A: the input is a full paper
 

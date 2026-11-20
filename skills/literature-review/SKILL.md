@@ -217,11 +217,15 @@ Never write one from memory: a fabricated year, volume, or page range is the fai
 whole pipeline exists to avoid. Fill author, title, year, journal or booktitle, volume, number,
 pages, and doi, and leave a field out rather than guess it.
 
-Verify the entry before returning it: run `paper.py resolve "<doi or arXiv id>" --json` (or
-Crossref `https://api.crossref.org/works/<doi>` when paper.py has no record) and confirm that the
-author surnames, year, venue, volume, and pages you wrote match. On any mismatch, use the canonical
-value and note the change in one line under the entry. If neither source knows the identifier,
-put `UNVERIFIED` on the bibtex line.
+Verify the entry before returning it. `paper.py resolve "<doi or arXiv id>" --json` confirms
+author surnames and venue; it returns no volume, issue, or pages, and its `year` is often the
+online-first year. For a DOI, also read the Crossref works record
+`https://api.crossref.org/works/<doi>` and confirm volume, issue, and pages against its `volume`,
+`issue`, and `page` fields. The year passes when it matches any year bibliography-audit check 6
+accepts: `issued`, `published-print`, or `published-online`, or the arXiv submission year for a
+cited preprint. Keep the print year that goes with the volume and issue; never replace it with an
+online-first year. On any other mismatch, use the canonical value and note the change in one line
+under the entry. If neither source knows the identifier, put `UNVERIFIED` on the bibtex line.
 
 If no free full text is reachable, say so plainly, set version_read to `abstract only`, and
 return what the abstract supports. Never paraphrase an abstract as if you read the paper.
@@ -296,15 +300,20 @@ Then act on its report:
 
 - PASS entries stay unchanged.
 - WARN corrections that are pure metadata (accents, archived URLs, missing pages) are applied to
-  this run's entries from the audit's `corrected.bib`. A year WARN on an entry whose print year
-  agrees with its volume and issue keeps the print year. Entries that were already in the file
-  before this run are never rewritten, whatever the audit says.
-- Every FAIL is listed in the chat reply with its diagnostic, and the entry stays in the `.bib`
-  under the audit's `% bibliography-audit:FAIL <diagnostic>` comment until the user decides.
+  this run's entries from the audit's `corrected.bib`. A year WARN means the entry cites the
+  preprint year of a paper that now has a published version; keep the preprint year when the
+  entry cites the preprint, and otherwise switch to the published year the audit reports. A year
+  that matches the print year is already a PASS. Entries that were already in the file before this
+  run are never rewritten, whatever the audit says.
+- Every FAIL is listed in the chat reply with its diagnostic. The entry stays in
+  `references.bib`, and this skill copies the `% bibliography-audit:FAIL <diagnostic>` comment line
+  from the audit's `corrected.bib` into `references.bib` directly above it, where it stays until
+  the user decides.
 
 A review is not finished until the audit has run. If it cannot run (no network, no lookup tool),
 say so in the reply and put `% UNAUDITED: bibliography-audit did not run` as the first line of the
-`.bib`.
+`.bib`. Remove that line only in a later run in which bibliography-audit covers every entry added
+since the line was written; entries that come back FAIL then carry their own FAIL comment.
 
 The chat reply is the two paths, the ranked list, the audit summary line (PASS, WARN, FAIL,
 possibly fabricated) with the path to `bibliography-audit_report.md`, every FAIL and `UNVERIFIED`

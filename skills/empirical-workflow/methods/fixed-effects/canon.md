@@ -25,8 +25,9 @@ live in `../causal-design/references.bib`.
 - Binds when: choosing uncertainty estimates for the fixed-effects coefficient.
 - Implement: record the sampling and assignment cluster before choosing robust or clustered variance.
 - Scope limits: linear estimators and a many-cluster asymptotic framework. Clustered standard
-  errors are conservative and never anti-conservative only asymptotically in the number of
-  clusters.
+  errors are conservative and never anti-conservative asymptotically in the number of clusters.
+  With few clusters the asymptotics do not hold, and the small-G rule in
+  `../causal-design/shared-rules.md` governs.
 - Named disagreements: conventional automatic clustering may be conservative or inappropriate under
   unit-level random assignment.
 - Excluded: no software-specific few-cluster solution is supplied by this source.

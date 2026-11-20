@@ -14,7 +14,8 @@ grant rights to those files. Historical commits may still contain these assets.
 This repository includes adapted prompts, method-reference structures,
 scripts, and presentation tooling from `claude-academic-workflow` by Lan E.
 Luo (`ericluo04`), source commit
-`8958cc246e65cdf7c36604f397a1c1719b7e2c14`:
+`8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with method-pack corrections synced
+at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`:
 
 https://github.com/ericluo04/claude-academic-workflow
 

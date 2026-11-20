@@ -51,8 +51,9 @@ sits behind a left rule, and `ol.steps` is a spaced numbered list.
 
 Nothing here measures overflow. Stage 3 owns that, and its numbers go into the report unaltered.
 
-`tiny.pctH` is the rendered font size as a percent of the 700px canvas height, which is the only
-projector-independent way to talk about legibility. Thresholds, calibrated against the smallest sizes
+`tiny.pctH` is the rendered font size as a percent of the deck's canvas height (`deck.H`, 700px on
+the default 1050x700 canvas), which is the only projector-independent way to talk about legibility.
+The deck px column below assumes the default height; on another canvas, read `pctH`. Thresholds, calibrated against the smallest sizes
 the starter theme sets deliberately (figcaption 0.6em = 18px = 2.6%, table 0.72em = 21.6px = 3.1%):
 
 | pctH | Deck px at H=700 | Severity |
@@ -146,6 +147,10 @@ a dark ground of luminance 0.011 three white-panel figures measuring 0.74 to 0.9
 to human review of the PNG for those figures. Do not describe an unmeasured figure as measured.
 
 ### Reading the probe
+
+Slide numbers in `probe.json` are 1-based and match the on-slide number, the `slide-NN.png` names,
+`fit.json`, and `--slides=`: `slides[].n` is the slide, and so is `figures[].slide`. Pass a flagged
+`n` to `--slides=` unchanged.
 
 ## Dark deck defects
 

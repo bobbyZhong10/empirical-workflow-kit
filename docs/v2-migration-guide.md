@@ -55,8 +55,9 @@ silently replace old results; version any regenerated artifact.
 
 ## Operating sequence after migration
 
-For discovery and design, the default route is `research-sources → literature-review → preregister
-→ method pack`. A known paper uses `research-sources`; a topic uses `literature-review`; an existing
+For discovery and design, the default route is `research-sources → literature-review → method
+pack`, with `preregister` before the method pack for an experiment or a study of events that have
+not yet occurred. A known paper uses `research-sources`; a topic uses `literature-review`; an existing
 BibTeX database uses `bibliography-audit`. Stage 6a loads only the locked method pack and registers
 any departure from its dated canon.
 

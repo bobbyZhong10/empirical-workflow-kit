@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-08-05, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: authority for randomized-profile conjoint design, estimands, diagnostics, and interpretation.
 - Settles: AMCE/AMCE-style estimands, profile randomization, respondent dependence, and design restrictions.
 - Binds when: attributes or profiles are randomized and choices or ratings identify effects.
@@ -11,10 +11,11 @@
 - Named disagreements: descriptive preference heterogeneity is distinct from causal moderation.
 - Excluded: infeasible profiles, hidden restrictions, and population claims beyond the sampled respondents.
 
-Current as of 2026-08-05. Fourteen hand-picked sources plus `egami2019causal`, approved
-2026-08-05; nothing enters this file without explicit approval. BibTeX keys point into
-../causal-design/references.bib, the family's shared bib. Refresh: literature-review on
-conjoint methodology since the canon date; addenda need approval.
+Current as of 2026-11-20. Fourteen hand-picked sources plus `egami2019causal`, approved
+2026-08-05; nothing enters this file without explicit approval. Entries under "Approved addenda
+(2026-11-20)" were approved for the canon on 2026-11-20. BibTeX keys point into
+../causal-design/references.bib, the family's shared bib. Refresh: literature-review on conjoint
+methodology since the canon date; addenda need approval.
 
 ## The randomized-experiment track
 
@@ -138,7 +139,7 @@ flagged-unread list below.
   means; the application is small (544 respondents) and assumes away three-way interactions;
   composition with the tau correction is unstudied (the skill's own judgment). FindIt's
   `screen` option delegates to glinternet, so the invariance claim covers the collapse and
-  estimation stages, not the screening stage (our reading, not the paper's claim).
+  estimation stages, not the screening stage (this skill's reading, not the paper's claim).
 
 ### de la Cuesta, Egami, and Imai (2022)
 
@@ -232,7 +233,7 @@ Political Analysis 31(3): 380-395. Key: `liu2023multiple`.
   findings).
 - Binds when: any conjoint inference with many levels; preregistration of the correction.
 - Caveats: corrections inherit input biases; composition with the tau correction is
-  unstudied (the skill labels it our own judgment).
+  unstudied (the skill labels it its own judgment).
 
 ## The preference-measurement track
 
@@ -309,10 +310,73 @@ QME 5(3): 313-331. Key: `sonnier2007heterogeneity`.
   truth); the median dodge for legacy partworth analyses and why it fails for
   decision-theoretic uses.
 - Binds when: any WTP, reservation-price, or price-optimization deliverable.
-- Caveats: read as the SSRN WP; the upstream maintainer checked the numbers in
-  details.md against the published article on 2026-10-09 (pp. 318-329);
+- Caveats: read as the SSRN WP. The audit notes of the source workflow at commit `7801e3c`
+  record the details.md numbers as matching the published article (pp. 318-329); this kit has
+  not rechecked them, and the RMSE table remains unverified against the published version;
   homogeneous models exempt; the fit-ranking is contested with Train-Weeks (write the
   rule as prior-on-the-quantity-you-report); finite-WTP-for-everyone is an assumption.
+
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Vehtari, Gelman, Simpson, Carpenter, and Bürkner (2021)
+
+Bayesian Analysis 16(2): 667-718. Key: `vehtari2021rank`.
+
+- Role: HB convergence standard.
+- Settles: four chains, split rank-normalized R-hat below 1.01, bulk and tail ESS above 400, and
+  rank plots in place of trace plots.
+- Binds when: an HB model is estimated.
+- Scope limits: bayesm starts every chain at the same values, so the template's R-hat is weaker
+  than from overdispersed starts.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md.
+
+### Daly, Hess, and Train (2012)
+
+Transportation 39(1): 19-31. Key: `daly2012assuring`.
+
+- Role: WTP moment condition.
+- Settles: a WTP ratio whose price coefficient has density at zero has no finite moments.
+- Binds when: WTP is computed as a coefficient ratio.
+- Scope limits: supports the sign-constrained price in the template; it does not choose the
+  distribution.
+- Read: full text not read in this kit; the attribution rests on the title and the secondary
+  literature.
+
+### Rao (2026)
+
+Applied Conjoint Analysis, 2nd ed., Springer. Key: `rao2026applied`.
+
+- Role: design-fork rule.
+- Settles: fractional designs alias main effects with interactions (pp. 78-81).
+- Binds when: a fractional efficient design is proposed for the causal track.
+- Scope limits: supports the fork's second reason only; no other rule rests on the book.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Liu, Otter, and Allenby (2007)
+
+Marketing Science 26(5): 642-650. Key: `liu2007investigating`.
+
+- Role: ignorability of adaptive designs on the preference track.
+- Settles: an adaptive design is ignorable for likelihood or HB estimation when the analysis
+  conditions on every response the algorithm used (pp. 646, 650).
+- Binds when: adaptive or fractional efficient data feed preference estimation.
+- Scope limits: the worked examples are linear models; the HB logit case is this skill's
+  inference.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Hauser and Toubia (2005)
+
+Marketing Science 24(3): 498-507. Key: `hauser2005impact`.
+
+- Role: named dispute over adaptive-design bias.
+- Settles: a bias from adaptive question selection that survives HB shrinkage.
+- Binds when: adaptive data feed preference estimation.
+- Scope limits: the disagreement with Liu, Otter, and Allenby is unresolved; carry both.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
 
 ## Primary papers cited through the canon
 
@@ -327,36 +391,14 @@ New to the bib with the Egami-Imai addendum, cited through it and NOT read: `pos
 (GASH-ANOVA, the level-collapsing regularizer) and `lim2015learning` (glinternet, behind
 FindIt's screening option and named in the paper as a method that lacks the invariance).
 
-Flagged-unread neighbors (NOT canon; addendum candidates needing user approval before any
-key citation): Ganter 2023 (direct-preference
-estimand); Ham-Imai-Janson 2024, Political Analysis 32(3): 329-344 (the CRT carryover
-test's own paper); Dafoe-Zhang-Caughey 2018 (information equivalence / masking
-formalized); Horiuchi-Markovich-Yamamoto (social desirability); Goplerud-Imai-Pashley
-2025, Annals of Applied Statistics 19(2): 866-888 (heterogeneity); Train-Weeks 2005 (econ-side WTP
-space; user declined 2026-07-29, cite only via Sonnier reception); the 2e book chapters 10-11
-(read before asserting their content); Rao 2026 Applied Conjoint Analysis 2e (cited for
-one rule only, below; canon admission still needs approval); Goli-Singh 2024 (LLMs as
-conjoint respondents; relevant if the skill ever covers simulated pretests). The
-Goli-Singh entry and the Train-Weeks declination come from the build-session discussion;
-no reading note covers them.
-
-## Sources cited for single rules (not canon)
-
-Adopted from the upstream 2026-10-09 and 2026-11-17 correctness passes. None is a canon
-anchor; each supports one rule in prompt.md or details.md.
-
-- Vehtari, Gelman, Simpson, Carpenter, and Bürkner (2021), Bayesian Analysis 16(2):
-  667-718, `vehtari2021rank`. The HB convergence standard: four chains, split
-  rank-normalized R-hat below 1.01, bulk and tail ESS above 400, rank plots. Caveat:
-  bayesm starts all chains at the same values, so the template's R-hat is weaker than
-  from overdispersed starts.
-- Daly, Hess, and Train (2012), Transportation 39(1): 19-31, `daly2012assuring`. A WTP
-  ratio whose price coefficient has density at zero has no finite moments. Caveat:
-  upstream wrote the attribution from the title and the literature, not the text.
-- Rao (2026), Applied Conjoint Analysis, 2nd ed., Springer, `rao2026applied`, pp. 78-81:
-  fractional designs alias main effects with interactions. Supports the fork's second
-  reason only.
-- Liu, Otter, and Allenby (2007), Marketing Science 26(5): 642-650,
-  `liu2007investigating`, and Hauser and Toubia (2005), Marketing Science 24(3): 498-507,
-  `hauser2005impact`: when adaptive data are ignorable on the preference track, and the
-  unresolved dispute over bias that survives HB shrinkage.
+Flagged-unread neighbors (NOT canon; addendum candidates needing explicit human approval
+before any key citation): Ganter 2023 (direct-preference estimand); Ham-Imai-Janson 2024,
+Political Analysis 32(3): 329-344 (the CRT carryover test's own paper); Dafoe-Zhang-Caughey
+2018 (information equivalence / masking formalized); Horiuchi-Markovich-Yamamoto (social
+desirability); Goplerud-Imai-Pashley 2025, Annals of Applied Statistics 19(2): 866-888
+(heterogeneity); Train-Weeks 2005 (econ-side WTP space; declined for the canon on
+2026-07-29, cite only via the Sonnier reception); the 2e book chapters 10-11 (read before
+asserting their content); Goli-Singh 2024 (LLMs as conjoint respondents; relevant if the
+skill ever covers simulated pretests). No reading note covers the Goli-Singh entry or the
+Train-Weeks declination. Rao 2026, Applied Conjoint Analysis 2e, is an approved addendum
+(section "Approved addenda (2026-11-20)").

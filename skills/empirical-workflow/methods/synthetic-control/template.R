@@ -18,10 +18,9 @@
 # Synthetic-control analysis template. Every call signature verified against package
 # documentation on 2026-07-28 (tidysynth 0.2.1, Synth 1.1-10, SCtools 0.3.3.1, scpi 4.0.1,
 # pensynth 0.8.2, gsynth 1.4.0, fect 2.4.5, CausalImpact 1.4.1, all CRAN; synthdid 0.0.9,
-# augsynth 0.2.0, scinference 0.0.0.9000 from GitHub, not on CRAN). Sections 2-5 and 7-10
-# were run on a simulated panel on 2026-11-20 under R 4.6.1 (augsynth @ 7e70072); the
-# commented SCtools, scinference, and CausalImpact calls were checked against their source
-# on that date but not run. Adapt the CONFIG block and run section by section.
+# augsynth 0.2.0, scinference 0.0.0.9000 from GitHub, not on CRAN).
+# Verified on simulated data on 2026-11-20 (R 4.6.1; augsynth @ 7e70072); not run: the commented SCtools, scinference, and CausalImpact calls (sections 6, 10, 11).
+# Adapt the CONFIG block and run section by section.
 #
 # API traps older tutorials get wrong:
 #   - tidysynth ipop tuning args are snake_case (margin_ipop/sigf_ipop/bound_ipop); the

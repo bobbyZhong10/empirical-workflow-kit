@@ -52,3 +52,28 @@ executed tests and are deferred to separate maintenance changes. See
 ## Verification
 
 Results are recorded in `_status.md` after execution.
+
+## Consistency review after the merges
+
+Four independent read-only reviews covered the core contract, the method packs,
+the companion tooling, and the upstream figures flagged as unverified.
+
+- Core contract: the causal default, Stage 3 preregistration, cleanup,
+  required-work, approval, README, limitation, log, and script-comment rules
+  were reconciled with existing rules. The adapter generator had drifted from
+  the committed adapters; it now matches them and has a `--check` mode.
+- Method packs: the on/off fixed-effects routing could not be estimated when
+  every unit switched together and was corrected in four places; dose routes
+  regained their conditions; canon status, dates, and attribution were made
+  uniform; the user-approved canon admissions were recorded.
+- Tooling: sixteen findings were fixed, including year reconciliation fields,
+  slide numbering between the probe and the screenshots, accent handling in
+  title overlap, Chrome cleanup on error, per-run browser profiles, and the
+  profile cache directory in `paper.py`.
+- Upstream figures: most were confirmed against open versions of the sources.
+  One section locator was corrected. Three Keane and Neal size figures and two
+  paywalled page or table references remain unverified and are labelled.
+- Local runs: the analysis smoke test had been failing because the repository
+  R library lacked dependencies and its Arrow build no longer matched the
+  system library, and because the smoke expectations predated advisory writing
+  findings. Both were fixed.

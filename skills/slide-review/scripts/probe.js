@@ -52,7 +52,7 @@
         pale.push({ sel: tag, bg, bgLum: Math.round(lum(bg)*1000)/1000, text: el.textContent.trim().slice(0,40) });
     });
     s.style.cssText = saved;
-    return { n: i, title: ((s.querySelector('h1,h2')||{}).textContent||'(no heading)').trim(),
+    return { n: i + 1, title: ((s.querySelector('h1,h2')||{}).textContent||'(no heading)').trim(),
       classes: s.className || '', words: (s.textContent.match(/\S+/g)||[]).length,
       bgAttr: s.getAttribute('data-background-color') || null, base: 'rgb(' + BASE.join(', ') + ')',
       tiny: tiny.slice(0,3), lowContrast: lowC.slice(0,3),

@@ -43,15 +43,14 @@ The four open items were put to the user, who decided:
 
 ## Remaining follow-ups
 
-- Stale PDF-tool text outside this work list: `skills/research-council/SKILL.md`
-  (lines 44 to 46), `skills/teaching-lecture/SKILL.md` (line 422), and
-  `presentation-tooling/README.md` (line 1075).
-- This branch was cut from `20f2be8`. The main checkout holds uncommitted
-  2026-11-20 edits to `_status.md`, `decision-log.md`,
-  `docs/upstream-absorption-audit.md`, `skills/literature-review/SKILL.md`, and
-  `skills/bibliography-audit/SKILL.md`. The skill edits touch different
-  paragraphs; the three record files will need a hand merge of the appended
-  sections.
+- The stale PDF-tool text in `skills/research-council/SKILL.md`,
+  `skills/teaching-lecture/SKILL.md`, and `presentation-tooling/README.md` now
+  routes through the runtime profile (`documents.pdf_text_command`,
+  `documents.pdf_image_command`, `$EWF_PDF_HELPER`). References to
+  `pdfread.py` remain in `skills/referee-response/SKILL.md` and
+  `skills/replication-release/SKILL.md`, outside this port.
+- The port is merged into `main`, together with the record-file and skill
+  edits that were made alongside it, so no branch merge remains.
 
 ## Verification (2026-11-20)
 

@@ -2,7 +2,7 @@
 
 ## Canon governance
 
-- Verified through: 2026-08-05, using the source and version notes recorded below.
+- Verified through: 2026-11-20, using the source and version notes recorded below.
 - Role: assumptions-first router and shared inference authority for the method family.
 - Settles: the assignment taxonomy, method-family boundaries, and common clustering rule.
 - Binds when: selecting or rejecting a causal design before a focused pack is loaded.
@@ -11,16 +11,16 @@
 - Named disagreements: retain the source-specific disagreements and revisions documented below.
 - Excluded: no estimator shopping, retrospective relabeling, or silent change to a locked design.
 
-Current as of 2026-08-05. Four sources: three hand-picked and a fourth,
-`abadie2023clustering`, approved on 2026-08-05, which was promoted from a cross-reference to
-a full entry because five skills lean on it. Nothing enters this file without explicit human
-approval. BibTeX keys point into `references.bib`, which is the
-one shared bib for the whole skill family. causal-design also leans on `arkhangelsky2024causal`
-(the three-axis panel taxonomy), a cross-reference owned by the did canon. The family-wide
-clustering statement is owned by this skill's own SKILL.md, whose frontmatter claims the shared
-inference rules, while method skills carry design-specific instances. Refresh:
-run literature-review on the moving corners (panel estimators, text-causal) since the canon date;
-any addendum needs explicit human approval.
+Current as of 2026-11-20. Four sources: three hand-picked and a fourth, `abadie2023clustering`,
+approved on 2026-08-05, which was promoted from a cross-reference to a full entry because five
+skills lean on it. Nothing enters this file without explicit human approval. Entries under
+"Approved addenda (2026-11-20)" were approved for the canon on 2026-11-20. BibTeX keys point
+into `references.bib`, which is the one shared bib for the whole skill family. causal-design
+also leans on `arkhangelsky2024causal` (the three-axis panel taxonomy), a cross-reference owned
+by the did canon. The family-wide clustering statement is owned by this skill's own SKILL.md,
+whose frontmatter claims the shared inference rules, while method skills carry design-specific
+instances. Refresh: run literature-review on the moving corners (panel estimators, text-causal)
+since the canon date; any addendum needs explicit human approval.
 
 ## Imbens (2024)
 
@@ -175,6 +175,103 @@ header cross-reference on 2026-08-05 because five skills lean on it.
   cluster-robust inference once you have decided to cluster. Cite the two together: this paper
   settles whether and at what level, MacKinnon-Nielsen-Webb settles few-cluster inference.
 
+## Approved addenda (2026-11-20)
+
+Approved for the canon on 2026-11-20. Each entry supports the rules in prompt.md or
+details.md that cite it. The Read line states whether the full text was read in this kit.
+
+### Robins, Rotnitzky, and Zhao (1994)
+
+Journal of the American Statistical Association 89: 846-866. Key: `robins1994estimation`.
+
+- Role: origin of the AIPW estimator.
+- Settles: the augmented inverse probability weighting estimator; `bang2005doubly` named the
+  double-robustness property.
+- Binds when: an AIPW or doubly robust estimate is attributed.
+- Scope limits: attribution only; the estimator rules live in the selection-on-observables
+  branch.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md.
+
+### Abadie and Imbens (2006)
+
+Econometrica 74: 235-267. Key: `abadie2006large`.
+
+- Role: matching bias rate.
+- Settles: matching with k continuous covariates has bias of order N^(-1/k), so with two or more
+  it is not root-N consistent in general.
+- Binds when: nearest-neighbor matching on continuous covariates is proposed.
+- Scope limits: bias correction or a doubly robust estimator is the remedy, not more matches.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Rosenbaum (2004)
+
+Biometrika 91: 153-164. Key: `rosenbaum2004design`.
+
+- Role: design sensitivity.
+- Settles: the limiting Gamma as the sample grows, distinct from the sensitivity bounds of
+  `rosenbaum2002observational`, ch. 4.
+- Binds when: a sensitivity analysis is reported for a matched design.
+- Scope limits: a design-stage quantity; it does not replace the reported sensitivity bounds.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md and
+  details.md.
+
+### Masten and Poirier (2026)
+
+American Economic Review 116(7): 2685-2710. Key: `masten2026effect`.
+
+- Role: sensitivity analysis beyond Oster's delta.
+- Settles: omitted variables can flip a coefficient's sign far more easily than drive it to
+  zero.
+- Binds when: a coauthor or referee asks for an Oster-style delta.
+- Scope limits: reported beside the Cinelli-Hazlett values, not as a reporting standard; Stata
+  module regsensitivity.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Diegert, Masten, and Poirier (2022)
+
+arXiv 2206.02303. Key: `diegert2022assessing`.
+
+- Role: sensitivity with endogenous controls.
+- Settles: omitted-variable sensitivity that allows the omitted variables to correlate with the
+  included controls.
+- Binds when: the included controls are plausibly correlated with the omitted confounder.
+- Scope limits: a preprint; Stata module regsensitivity.
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Chernozhukov, Cinelli, Newey, Sharma, and Syrgkanis (2026)
+
+Review of Economics and Statistics, 1-45. Key: `chernozhukov2026long`.
+
+- Role: omitted-variable bias bounds for machine-learned models.
+- Settles: bounds on omitted-variable bias for ATEs and other linear functionals in double ML.
+- Binds when: a double ML estimate needs a sensitivity analysis.
+- Scope limits: Python DoubleML implements it as sensitivity_analysis(); R DoubleML 1.0.2 has no
+  equivalent (checked 2026-11-20).
+- Read: full text not read in this kit; the entry rests on the summary cited in details.md.
+
+### Wing, Freedman, and Hollingsworth (2024)
+
+NBER Working Paper 32054. Key: `wing2024stacked`.
+
+- Role: stacked-regression weighting caveat in the panel branch.
+- Settles: the basic stacked regression identifies no average causal effect without corrective
+  weights.
+- Binds when: the panel branch routes a stacked regression.
+- Scope limits: the did canon's approved addenda carry the full entry.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
+### Arkhangelsky and Hirshberg (2023)
+
+arXiv 2311.13575. Key: `arkhangelsky2023large`.
+
+- Role: DiD-versus-SC routing result in the panel branch.
+- Settles: under selection on lagged outcomes with autocorrelated errors, DiD is inconsistent
+  even as pre-periods grow while synthetic control is consistent (Section 1).
+- Binds when: the panel branch chooses between did and synthetic-control.
+- Scope limits: a preprint; Section 7.3.4 of the Arkhangelsky and Imbens 2024 survey relays it.
+- Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
+
 ## Primary papers cited through the canon
 
 New to the bib with this skill: `hirano2003efficient` (estimated propensity score),
@@ -201,25 +298,3 @@ the panel methods that section leaves out, random effects among them. Added 2026
 the reference list of Cunningham's "Causal Inference: The Remix" panel-data chapter, whose
 footnote 1 names it for the same purpose. A textbook, so it carries no reading notes and
 does not sit alongside the four read sources above.
-
-## Primary sources added 2026-11-20 from the upstream 2026-10-08 audit
-
-Shelf, not canon. Bibliographic details come from the upstream bib, whose notes record the
-Crossref or arXiv check; none of these has local reading notes.
-
-- `robins1994estimation`: the AIPW estimator (JASA 89:846-866); `bang2005doubly` named the
-  double-robustness property.
-- `abadie2006large`: matching with k continuous covariates has bias of order N^(-1/k), so with
-  two or more it is not root-N consistent in general (Econometrica 74:235-267).
-- `rosenbaum2004design`: design sensitivity, the limiting Gamma as the sample grows (Biometrika
-  91:153-164), distinct from the sensitivity bounds of `rosenbaum2002observational`, ch. 4.
-- Sensitivity analysis beyond Oster's delta: `masten2026effect` (AER 116(7):2685-2710) shows
-  omitted variables can flip a sign far more easily than drive it to zero.
-  `diegert2022assessing` (arXiv 2206.02303) allows omitted variables correlated with the
-  included controls. Both ship the Stata module regsensitivity. `chernozhukov2026long` (REStat
-  2026, "Long Story Short") bounds omitted-variable bias for ATEs and other linear functionals
-  in machine-learned models; Python DoubleML implements it as sensitivity_analysis(), and R
-  DoubleML 1.0.2 has no equivalent (checked 2026-11-20).
-- `wing2024stacked`: the stacked-regression weighting caveat cited in the panel branch.
-- `arkhangelsky2023large`: the DiD-versus-SC routing result in the panel branch (arXiv
-  2311.13575, Section 1).

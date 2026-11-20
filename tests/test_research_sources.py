@@ -126,6 +126,42 @@ def test_openalex_daily_budget_heuristic_and_dated_marker(tmp_path, monkeypatch)
     assert paper._oa_sentinel().name.startswith("openalex-budget-exhausted-")
 
 
+def test_openalex_daily_budget_marker_write_failure_does_not_raise(tmp_path, monkeypatch):
+    paper = load_module()
+    blocker = tmp_path / "not-a-directory"
+    blocker.write_text("")
+    monkeypatch.setattr(paper, "RATE_DIR", blocker / "ratelimit")
+    monkeypatch.setattr(paper, "META_CACHE", tmp_path / "meta")
+    warnings = []
+    monkeypatch.setattr(paper, "_warn", warnings.append)
+    daily = _FakeResponse(429, payload={"message": "Daily budget exceeded"})
+    monkeypatch.setattr(paper, "http_get", lambda *args, **kwargs: daily)
+    assert paper.cached_get("https://api.openalex.org/works", {"filter": "doi:x"}) is None
+    assert any("could not be written" in w for w in warnings)
+
+
+def test_cache_dir_prefers_paper_cache_then_ewf_cache_dir_then_xdg(tmp_path, monkeypatch):
+    for name in ("PAPER_CACHE", "EWF_CACHE_DIR", "XDG_CACHE_HOME", "SCHOLAR_ENV_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    assert load_module().CACHE == tmp_path / "xdg" / "empirical-workflow" / "papers"
+    monkeypatch.setenv("EWF_CACHE_DIR", str(tmp_path / "ewf"))
+    paper = load_module()
+    assert paper.CACHE == tmp_path / "ewf" / "papers"
+    assert paper.RATE_DIR == tmp_path / "ewf" / "papers" / "ratelimit"
+    monkeypatch.setenv("PAPER_CACHE", str(tmp_path / "explicit"))
+    assert load_module().CACHE == tmp_path / "explicit"
+
+
+def test_saved_pdf_message_routes_through_runtime_profile(tmp_path, monkeypatch):
+    paper = load_module()
+    monkeypatch.setattr(paper, "CACHE", tmp_path)
+    _, message = paper._save_pdf(b"%PDF-1.4 not a real pdf", {"doi": "10.1/x"}, "https://x")
+    assert "Read tool" not in message
+    assert "pdf_text_command" in message and "$EWF_PDF_HELPER" in message
+    assert "\u2014" not in message
+
+
 def test_doi_aliases_read_relations_and_sage_reissue_url():
     paper = load_module()
     record = {

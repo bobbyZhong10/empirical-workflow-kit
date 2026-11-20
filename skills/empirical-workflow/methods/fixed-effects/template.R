@@ -7,8 +7,9 @@
 #
 # Plain panel fixed-effects reference implementation.
 # Adapted from ericluo04/claude-academic-workflow commit
-# 8958cc246e65cdf7c36604f397a1c1719b7e2c14.
-# Ran end to end on simulated data on 2026-11-20 under fixest 0.14.2.
+# 8958cc246e65cdf7c36604f397a1c1719b7e2c14, with corrections synced at commit
+# 7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c.
+# Verified end to end on simulated data on 2026-11-20 (R 4.6.1; fixest 0.14.2).
 
 library(fixest)
 
@@ -30,6 +31,8 @@ print(variation_audit)
 # Pooled OLS: y_it = a + b*d_it + e_it; no FE; cluster: assignment_cluster.
 pooled <- feols(y ~ d, data = panel, cluster = ~assignment_cluster)
 # Within: y_it = a_i + g_t + b*d_it + e_it; FE: unit, period; cluster: assignment_cluster.
+# If every unit switches on the same dates, d_it = d_t is collinear with g_t and feols
+# drops d: two-way FE needs timing that varies across units (prompt.md routes that case).
 within <- feols(
   y ~ d | unit + period,
   data = panel,

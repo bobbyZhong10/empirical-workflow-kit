@@ -1,6 +1,6 @@
 # Field-experiment lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 
 ## Variance algebra
 
@@ -134,7 +134,7 @@ log-scale models, and the same three-tier logic applies through the Guo-Basse ro
   E[Y1 - Y0 | always observed] under randomization + monotone selection.
 - Estimator: sample trimming share, quantile threshold, trimmed mean; root-n normal with a
   three-part variance (trimmed mean, quantile, trimming share); the third part was largest
-  in Job Corps. Bootstrap over the whole pipeline is the practical route (our judgment).
+  in Job Corps. Bootstrap over the whole pipeline is the practical route (this skill's judgment).
   Near s_T = s_C the trim share sits at the kink of |s_T - s_C|, draws trim different
   arms, and the bootstrap is unreliable; the template counts those draws.
 - Imbens-Manski interval covers the effect (default); the set-coverage interval is wider and

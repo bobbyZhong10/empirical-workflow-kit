@@ -13,9 +13,7 @@ Documented contracts preserve that reasoning and its provenance. The
 repository, not the conversation, is the source of truth. Communicate in the
 primary language used in the user's first substantive request, unless the user
 explicitly asks to switch, and write durable repository artifacts in English.
-The conversation language governs every user-facing message, including progress
-notes, reports, and closing recaps. A pasted English prompt or document does not
-change it, and neither does a resumed or compacted session.
+The language rule in `RESEARCH_PROTOCOL.md` covers every user-facing message.
 
 ## Router
 
@@ -61,15 +59,18 @@ Description, measurement, institutional accounting, and conditional models are
 valid branches. Apply identification obligations to causal claims, not to every
 useful finding. Keep internal audit records separate from reader-facing prose.
 
-The paper type the user has set governs the branch. When the user is aiming for a causal
-paper, causal identification is the default. Do not autonomously recast
-that paper as measurement, description, or a stop verdict. When a design fails,
-first look for a repair or another source of identifying variation that the
-question allows. Then present any downgrade as a Mandatory pause with the
-causal alternatives that were tried. Hold identification to the standard the
+The evidence strategy approved in `research.yaml` and `docs/paper_story.md`
+governs the branch. For a causal paper, causal identification stays the
+default; do not recast the paper as measurement, description, or a stop
+recommendation on your own. When an identifying diagnostic fails, which is a
+design failure rather than an unwelcome estimate, list the repairs and other
+sources of identifying variation within the theory's search space. Bring them,
+with any proposed downgrade, to one Mandatory pause; a new identifying strategy
+follows that decision and its `decision-log.md` entry. A null primary estimate
+follows the Backtracking rule. Hold identification to the standard that the
 question, the claimed contribution, and the target outlet require, not to a
-stricter one. Do not cycle through review, downgrade, and a new story in place
-of developing the paper.
+stricter one, and do not cycle through review, downgrade, and a new story in
+place of developing the paper.
 
 Before interpreting or writing results in any branch, read
 `references/research-writing.md`: question-led organization, economic meaning,
@@ -81,12 +82,13 @@ paper's organizing principle or make a passed diagnostic a contribution.
 
 Proceed automatically through routine, reversible work that stays within the
 approved design. Pause and request a recorded decision before a material design
-change, failed identifying diagnostic, post-result specification, or external
-publication or submission, or a downgrade of the paper type the user has set. The pause note must name the trigger, affected
-artifacts, options, and decision needed to resume. Do not ask for confirmation
-before every sub-step. Within authorized work, deliver the result, not a plan,
-an options menu, or a request to choose. Ask only at a real Mandatory pause, and
-never reopen a choice the user has already made.
+change, a failed identifying diagnostic, a post-result specification, a
+downgrade of the approved evidence strategy, or external publication or
+submission. The pause note must name the trigger, affected artifacts, options,
+and decision needed to resume. Do not ask for confirmation before every
+sub-step. Within authorized work, deliver the result rather than a plan or a
+list of options. Ask only at a Mandatory pause or where another rule requires
+approval, and do not reopen a choice the user has already made.
 
 Changes to the main specification, estimation sample, clustering level, or
 identifying strategy always require a Mandatory pause and a `decision-log.md`
@@ -101,7 +103,7 @@ Read a reference only when the selected stage calls for it:
 
 - `references/identification-decision-tree.md`: design and estimator choice.
 - `references/robustness-checklists.md`: design-specific reader obligations.
-- `references/r-standards.md`: R layout and verification helpers. **R is the
+- `references/r-standards.md`: R layout, script style, and verification. **R is the
   default language for a project's empirical work**; read this before any
   construction, diagnostic, estimation, table or figure work.
 - `references/python-standards.md`: Python layout and export rules; read only

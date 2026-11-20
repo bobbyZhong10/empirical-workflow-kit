@@ -78,7 +78,7 @@ mkdir -p "$RUN"
 ```
 
 Preflight `quarto`, `python3`, `node` (22 or later), and a Chrome binary (the Playwright cache,
-`/Applications`, or `CHROME_BIN`), using the commands `runtime-profile.yaml` declares. Missing quarto
+the usual macOS and Linux install locations, or `CHROME_BIN`), using the commands `runtime-profile.yaml` declares. Missing quarto
 or python3, surface `SETUP_MISSING:<tool>` and stop. node and Chrome are needed for the stage 3 gate
 and the stage 4 capture, neither of which is optional; a missing Chrome is `SETUP_MISSING:chrome`,
 never a reason to read the source, which is the failure this skill replaces.
@@ -370,7 +370,7 @@ node "<skills_root>/slide-review/scripts/capture.mjs" deck.html "$RUN"          
 node "<skills_root>/slide-review/scripts/capture.mjs" deck.html "$RUN" --slides=1,3-5 --no-probe  # a subset, shots only
 ```
 
-Verified output on a 1280x720 test deck and on the 1050x700 default (2026-11-20):
+Output on a 1280x720 test deck and on the 1050x700 default:
 
 ```
 canvas 1280x720, viewport 2845x1600, scale 2.000, 6 slides
@@ -428,9 +428,11 @@ The capture is a viewport screenshot, so content past the canvas edge is cut off
 as the projector will cut it. A bullet sliced through its x-height in the PNG is the defect, not an
 artifact of the capture.
 
-A full deck costs a few seconds, so `--slides=` scopes the review and never the capture cost. In
-`--preflight` mode, capture only the slides the probe flagged, plus the title slide: run the probe
-pass first with `--no-shots`, read `probe.json`, then run again with `--slides=` and `--no-probe`.
+`--slides=` limits both the capture and the review to the slides it names. A full capture costs only
+a few seconds, so use it to narrow the review, not to save capture time. In `--preflight` mode,
+capture only the slides the probe flagged, plus the title slide: run the probe pass first with
+`--no-shots`, read `probe.json`, then run again with `--no-probe` and `--slides=` set to the flagged
+`slides[].n` values, which are already 1-based.
 
 ### Fallback when capture.mjs cannot run
 
@@ -491,8 +493,8 @@ so the screenshots show the fully revealed slide even though the audience meets 
 time; a point that arrives on a later keypress is present, not missing.
 
 Every reviewer gets one more instruction. Before ruling on a candidate defect, crop that region out of
-the full-resolution PNG and look at the crop enlarged. This setup assumes no ImageMagick, so the crop
-goes through PIL; adjust to your machine. One crop per suspect region, written beside the screenshot it
+the full-resolution PNG and look at the crop enlarged. The crop goes through PIL so that it does not
+depend on ImageMagick. One crop per suspect region, written beside the screenshot it
 came from:
 
 ```bash

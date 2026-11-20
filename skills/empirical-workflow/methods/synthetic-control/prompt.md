@@ -5,10 +5,10 @@ description: Design, estimate, validate, and write up a synthetic control analys
 
 # Synthetic control
 
-Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`; see `THIRD_PARTY_NOTICES.md`.
+Adapted from `ericluo04/claude-academic-workflow` at commit `8958cc246e65cdf7c36604f397a1c1719b7e2c14`, with corrections synced at commit `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`; see `THIRD_PARTY_NOTICES.md`.
 
 An opinionated synthetic-control workflow grounded in a read canon (canon.md,
-current as of 2026-07-28): Abadie's JEL survey, the practice manual by the method's originator,
+current as of 2026-11-20): Abadie's JEL survey, the practice manual by the method's originator,
 with the synthetic-DiD bridge and the DiD-vs-SC boundary supplied by the Arkhangelsky-Imbens
 panel survey (shared with the did skill). Deliverable: the recommendation with its citation, the
 R estimation and diagnostics code, and a methods paragraph.
@@ -91,7 +91,7 @@ The counterfactual is a convex combination of donors chosen so the synthetic uni
 treated unit's pre-intervention predictors, with predictor-importance weights V. The
 constraints buy transparency and sparsity. When the treated unit lies outside the donors'
 convex hull and the donor columns are in general position, at most k donors get positive
-weight (Abadie 2021, section 5), and you can name them. Panel regression on the same data is
+weight (Abadie 2021, section 4), and you can name them. Panel regression on the same data is
 implicitly a synthetic control whose weights sum to one but can be negative, so it
 extrapolates silently (four donor countries get negative regression weights in the
 reunification example).

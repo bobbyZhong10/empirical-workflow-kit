@@ -66,11 +66,14 @@ impossible, the recoverable slack is in the gaps and the separator column, and
 it is worth saying what the real ceiling is rather than silently landing under
 it.
 
-Read the actual numbers rather than eyeballing a screenshot. Serve the deck
-(`python3 -m http.server`), drive it with Playwright to the slide, and divide
-every `getBoundingClientRect()` by `Reveal.getScale()` to get canvas pixels;
-elements on non-current slides measure zero, so jump with `Reveal.slide(i, 0)`
-first.
+Read the actual numbers rather than eyeballing a screenshot. Run
+`deck-check.mjs fit deck.html --json`, which reports each image's geometry in
+canvas pixels, and `stage-check.mjs` for the reveal order; both open the deck
+over `file://` in a headless Chrome of their own, so there is no server to
+start and no shared browser to serialize. `capture.mjs` in the `slide-review`
+skill writes the matching screenshots. Do not hand-roll a measuring script: the
+gates already divide by `Reveal.getScale()` and visit each slide before
+measuring, since elements on non-current slides measure zero.
 
 ## Code and output on the same slide
 

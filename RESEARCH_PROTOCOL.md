@@ -133,15 +133,6 @@ switch it, and neither does a resumed or compacted session. Write all durable
 repository artifacts, including prose, metadata, code comments, and handoffs,
 in English.
 
-Reports to the user open with the answer, the result, the defect, or the
-decision needed. Do not recap the plan, earlier decisions, or work the user has
-been following; say what changed and what needs deciding. Before asking the
-user to decide, explain the choice in plain language for a social scientist:
-define each technical term at first use, avoid internal vocabulary such as gate,
-ledger, or registry identifiers, and name samples by what they contain, with
-their counts. Answer the user's questions about the choice before asking for
-the decision.
-
 **R is the default language for a project's empirical work**, end to end:
 panel construction, estimation, inference, tables, and figures. A project that
 uses something else is making a choice, and the choice has to be recorded and
@@ -158,6 +149,17 @@ ground.
 The rule exists because a mixed codebase is a codebase nobody can rerun. Where
 an exception is taken, the two halves must still compose into one runnable
 pipeline, and the delivered `output/code` must contain both.
+
+## Reporting to the user
+
+Reports to the user open with the answer, the result, the defect, or the
+decision needed. Do not recap the plan, earlier decisions, or work the user has
+been following; say what changed and what needs deciding. Before asking the
+user to decide, explain the choice in plain language for a social scientist:
+define each technical term at first use, avoid internal vocabulary such as gate,
+ledger, or registry identifiers, and name samples by what they contain, with
+their counts. Answer the user's questions about the choice before asking for
+the decision.
 
 ## Delivery contract
 
@@ -292,8 +294,8 @@ outlet rules against current official sources before the release decision.
 Commit messages, pull requests, merge commits, review comments, READMEs, and
 released files carry no AI-tool attribution: no `Co-Authored-By` trailer for an
 AI assistant, no "Generated with" line, and no session link or session trailer.
-This holds even when a runtime supplies such text by default, and every
-delegated task that touches version control repeats the rule. Version-control
+This holds even when a runtime supplies such text by default. Include the rule
+in any delegated task that writes to version control. Version-control
 history describes the change, not the editing conversation or earlier rounds.
 
 ## Internal records and reader-facing claims

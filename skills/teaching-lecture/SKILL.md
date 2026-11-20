@@ -32,7 +32,7 @@ the filter rewrites, what the gates assert, and the settings that silently break
 a deck. Read it for any of that; where it and the source disagree, the source
 wins. The head of `starter-theme.scss` carries the palette and the theme's own
 reasoning about a class. This skill does not restate what `research-talk`
-already covers (`output-location` for code chunks, how `pdfread.py` works);
+already covers (`output-location` for code chunks, reading a rendered deck as PDF pages);
 read that skill where the two overlap. The pointer map at the end of this file
 says which reference file holds what.
 
@@ -418,9 +418,11 @@ heading, kept for a table or a code block because shrinking type defeats a
 lecture-sized root. `panel-tabset` is not a fix (only its first tab prints) and
 `.scrollable` slides always fail the gate; split instead.
 
-To look at slides rather than measure them, use decktape and `pdfread.py` per
-the README ("Looking at a rendered deck"). The Read tool cannot open a PDF on
-this machine.
+To look at slides rather than measure them, use decktape and the PDF commands
+the runtime profile declares (`documents.pdf_image_command`, or
+`$EWF_PDF_HELPER png`) per the README ("Looking at a rendered deck"), and read
+the PNGs. Whether a runtime's own file reader opens PDFs depends on the machine;
+do not assume either way.
 
 ## Course site and handout
 
@@ -467,7 +469,7 @@ needs a `mathjax/` copy beside the rendered HTML.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Content clipped on the projector, clean on the laptop | reveal scales a fixed 1050x700 canvas and render exits 0 | `deck-check.mjs fit`, then split the slide |
+| Content clipped on the projector, clean on the laptop | reveal scales the deck's canvas (1050x700 by default) to the window and render exits 0 | `deck-check.mjs fit`, then split the slide |
 | Figure axis labels unreadable, gate says the slide is ok | `auto-stretch` shrank the figure instead of overflowing | read `--json` per-image `w`, move the text into a column |
 | A blank slide in the count and the handout | macro block before the first `##` | `## Notation {visibility="hidden"}` |
 | `\argmin` errors as an unexpected control sequence | macros wrapped in `$$ ... $$` | bare raw LaTeX under the hidden slide |

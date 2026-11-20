@@ -11,8 +11,9 @@
 #
 # Selection-on-observables reference implementation.
 # Adapted from ericluo04/claude-academic-workflow commit
-# 8958cc246e65cdf7c36604f397a1c1719b7e2c14.
-# Ran end to end on simulated data on 2026-11-20 under grf 2.6.1 and sensemakr 0.1.6.
+# 8958cc246e65cdf7c36604f397a1c1719b7e2c14, with corrections synced at commit
+# 7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c.
+# Verified end to end on simulated data on 2026-11-20 (R 4.6.1; grf 2.6.1, sensemakr 0.1.6).
 
 library(grf)
 library(sensemakr)

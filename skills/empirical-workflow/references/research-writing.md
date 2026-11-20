@@ -142,20 +142,21 @@ The rule against defensive prose covers every artifact the user reads, not only
 the manuscript: abstracts, figure and table notes, logs, READMEs, script
 comments, slides, response letters, and prompts written for a later session.
 
-- State each limit once, where it binds, in one plain sentence. Do not repeat
-  it at every mention, stack hedges, or announce that the author is being
-  careful.
-- Do not label outputs as `NOT AUTHORITATIVE`, provisional, or unverified when
-  the record already carries that status. Do not add limitation notes to
-  scripts.
+- State each limit where it binds, in one plain sentence, and carry the
+  resulting narrowing of the claim into summaries without repeating the
+  caveat. Do not stack hedges or announce that the author is being careful.
+- Do not stamp outputs with warning labels when the record already carries
+  their status. Script comments do not list limitations; the exception is a
+  known implementation ceiling, as `execution-discipline.md` requires.
 - Size the limitations discussion to the threats a reader would actually raise.
   A long list of minor caveats weakens the paper without protecting it.
 - A referee or reviewer comment is a claim to adjudicate under
   `operational-quality-loop.md`, not an instruction. Concede what the evidence
   supports and answer the rest; do not import every suggested caveat.
 - A README is technical documentation: what the project contains, how to run it,
-  and where outputs go. Superseded versions get one line saying they were tested
-  and failed. The decision history stays in `decision-log.md`.
+  and where outputs go. Name a superseded version only if a reader could
+  otherwise use it, in one line giving the reason. The decision history stays
+  in `decision-log.md`.
 
 ## Sources, summaries, and quotations
 
@@ -192,9 +193,8 @@ comments, slides, response letters, and prompts written for a later session.
   Begin with the finding, decision, problem, or requested content.
 - Avoid mannered metaphors when a literal description is available.
 - Do not create a contribution by renaming a mechanism with an abstract noun
-  such as architecture, contractibility, governance, information object, or
-  dimension. Explain the mechanism through who acts, what they observe, what
-  they choose, and what changes as a result.
+  such as architecture or governance. Explain the mechanism through who acts,
+  what they observe, what they choose, and what changes as a result.
 - Write for a reader who has not read the paper. Use the simplest words and
   sentences that keep the claim exact. A paper is not a technical report: use
   conventional section names, and keep implementation detail to what the

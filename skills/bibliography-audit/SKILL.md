@@ -131,7 +131,7 @@ curl -sS -w '\nHTTP:%{http_code}' "https://api.crossref.org/works/<doi><optional
   | python3 -c 'import sys,json; b=sys.stdin.read(); code=b.rsplit("HTTP:",1)[1].strip()
 if code!="200": print(json.dumps({"crossref_status":code})); raise SystemExit
 m=json.loads(b.rsplit("\nHTTP:",1)[0])["message"]
-print(json.dumps({k:m.get(k) for k in ("DOI","title","container-title","short-container-title","volume","issue","page","issued","type","author","ISSN")},ensure_ascii=False))'
+print(json.dumps({k:m.get(k) for k in ("DOI","title","container-title","short-container-title","volume","issue","page","issued","published-print","published-online","type","author","ISSN")},ensure_ascii=False))'
 ```
 
 A dead DOI returns HTTP 404 with the non-JSON body `Resource not found.`, so test the status code,
@@ -147,7 +147,7 @@ only when the entry has no identifier at all.
 ### The checks, in order, stopping once the verdict is settled
 
 1. DOI resolution. With a `doi` field, run the Crossref call above for volume, issue, pages, ISSN,
-   and `issued`, then `paper.py resolve "<doi>" --json` for the authoritative author spellings and
+   `issued`, `published-print`, and `published-online`, then `paper.py resolve "<doi>" --json` for the authoritative author spellings and
    venue. Crossref 404 plus `"title": null` from `paper.py` is a dead DOI, so go to check 4.
 
 2. arXiv resolution and preprint versus published. When the entry carries `eprint`,
@@ -162,7 +162,7 @@ only when the entry has no identifier at all.
 3. Title match, last resort only. With no DOI and no arXiv id:
 
    ```bash
-   curl -sS "https://api.crossref.org/works?query.bibliographic=<urlencoded+title>&rows=5&select=DOI,title,container-title,volume,issue,page,issued,author<optional-mailto-parameter>"
+   curl -sS "https://api.crossref.org/works?query.bibliographic=<urlencoded+title>&rows=5&select=DOI,title,container-title,volume,issue,page,issued,published-print,published-online,author<optional-mailto-parameter>"
    ```
 
    Crossref ranks by relevance, and the preprint often outranks the version of record (a real case:
@@ -180,8 +180,10 @@ only when the entry has no identifier at all.
    <skills_root>/bibliography-audit/scripts/title_overlap.py "<entry title>" "<candidate title>"
    ```
 
-   The same normalization (NFKD, combining marks stripped, lowercase, punctuation removed) is what
-   check 5 means for surnames; `title_overlap.py --tokens "<surname string>"` prints it.
+   The same normalization (LaTeX accent macros reduced to the base letter, `\i`, `\o`, `\ss`, `\l`
+   and `ı`, `ø`, `ß`, `ł`, `æ`, `œ` mapped to ASCII, then NFKD, combining marks stripped, lowercase,
+   punctuation removed) is what check 5 means for surnames;
+   `title_overlap.py --tokens "<surname string>"` prints it.
 
 4. Fabrication test. FAIL with `fabricated? DOI does not resolve and no index recognizes the title`
    when all of these hold: the entry is an indexed type; a `doi` is present and both Crossref and
@@ -205,9 +207,9 @@ only when the entry has no identifier at all.
 
 6. Year reconciliation. Crossref `issued` is often the online-first date, while journals cite the
    print year that goes with the volume and issue. Compare the entry year against
-   `issued.date-parts[0][0]`, `published-print.date-parts[0][0]`, and `published-online`. A match
-   to any of them is PASS; record which one matched. With an arXiv id present and the entry year
-   matching the arXiv submission year, WARN
+   `issued.date-parts[0][0]`, `published-print.date-parts[0][0]`, and
+   `published-online.date-parts[0][0]`. A match to any of them is PASS; record which one matched.
+   With an arXiv id present and the entry year matching the arXiv submission year, WARN
    (`entry cites preprint year <y1>; published version is <y2>`), because citing the preprint year
    is a legitimate choice. A year that matches none of these is FAIL.
 

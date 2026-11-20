@@ -23,18 +23,17 @@
   challenge, and map evidence and diagnostics that could support or fail it.
 - Define confirmatory hypotheses before estimates: claim, expected sign, boundary condition,
   sample, specification, coefficient, and expected output.
-- For confirmatory work, initialize
-  `templates/preregistration-template.yaml` before the focal outcome is
-  inspected. Bind each hypothesis to a claim revision, locked estimator,
-  sample, clustering rule, acceptance-gate identifiers, and a falsification
-  rule. Route registry-specific drafting through the companion `preregister`
-  skill.
-- A registry filing or a preregistration document is only for experiments and for analyses of events
-  that have not yet occurred, or when the user asks for one. Observational
-  causal work on existing data needs neither. Its pre-analysis record is the
-  dated `decision-log.md` entry that states the specification and whether the
-  specification was chosen before or after results were inspected. Do not
-  propose preregistration as a precondition for such work.
+- For confirmatory work, lock the hypothesis-to-estimate map before the focal
+  outcome is inspected: bind each hypothesis to a claim revision, locked
+  estimator, sample, clustering rule, acceptance-gate identifiers, and a
+  falsification rule.
+- For an experiment or an analysis of events that have not yet occurred,
+  record that map in `templates/preregistration-template.yaml` and route
+  registry drafting through the companion `preregister` skill. For
+  observational work on existing data, the pre-analysis record is a dated
+  `decision-log.md` entry written before results are inspected; a
+  specification chosen afterward is labeled exploratory. Do not require a
+  registry filing unless the user asks for one.
 - Run a null-interest test: state why the question and contribution matter if
   the primary estimate is null. Name plausible competing explanations and
   a discriminating implication, or state why the data cannot distinguish them.
@@ -60,8 +59,10 @@
   section-purpose matrix.
 - `docs/checkpoints/checkpoint_a.md`: complete Checkpoint A record with
   evidence and a pass, revise, or pause outcome.
-- A preregistration or pre-analysis record for confirmatory work, or an
-  explicit exploratory designation. Retrospective registration is prohibited.
+- For confirmatory work, a preregistration (experiments and future events) or
+  a dated pre-analysis entry in `decision-log.md` (observational work on
+  existing data); otherwise an explicit exploratory designation. Retrospective
+  registration is prohibited.
 - Evidence cards for material theory and design claims, decision-log entries
   for commitments or deviations, and an updated `_status.md`.
 

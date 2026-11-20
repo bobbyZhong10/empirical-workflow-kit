@@ -68,40 +68,45 @@ worker output is inspected before it enters project evidence.
   upgrade condition.
 - Apply a correction to exactly the scope the user named: every occurrence of
   the named item, including appendices, every slide, and every affected page,
-  and nothing beyond it. Removing an excessive explanation does not remove the
-  basic comment. If the scope is ambiguous, ask in one line before changing more.
-- A standing instruction persists across rounds until the user withdraws it.
-  Before each round, reread the paper story and status for such instructions,
-  for sources the user named, and for designs already settled.
-- Do not add analyses, robustness checks, sections, or constraints the user
-  did not ask for. That includes table or page caps, length matched to a
-  reference paper, and items the user already declined. Suggest them in one
-  line instead.
+  and nothing beyond it. If the scope is ambiguous, ask in one line before
+  changing more.
+- A standing instruction, including a source the user named, persists across
+  rounds until the user withdraws it; see "Stop and reopen" for where such
+  instructions are kept.
+- Do not add analyses, robustness checks, sections, or constraints beyond
+  those the user asked for and those the stage, method pack, or checkpoint
+  requires. Self-imposed limits, such as a table cap or a length matched to a
+  reference paper, count as additions, and so does an item the user already
+  declined. Suggest any of them in one line instead.
 - Before a large or slow operation, such as a download of many gigabytes, a
   full-sample rerun, or a job that will take hours, state its size and expected
   duration and wait for approval. During a long job, report progress with an
-  estimate based on observed throughput. Expense decides how a rerun is
-  scheduled, never whether a result built on a wrong specification is rerun.
+  estimate based on observed throughput. The rerun rule in
+  `RESEARCH_PROTOCOL.md` still applies: cost affects scheduling, not whether a
+  result built on a wrong specification is rerun.
 
 ## Artifact hygiene
 
-- Produce only the requested deliverables. Build by-products (LaTeX auxiliary
-  files, knitted HTML, caches, logs), scratch diagnostics, and temporary
-  folders go to a scratch location, or are deleted before work is reported.
-  Never leave them in the project.
-- Do not add unrequested content to a README, a code comment, a deliverable, or
-  the repository, such as build instructions, explanatory notes, or
-  version-history narration.
+- Produce only the requested deliverables and the records this kit requires.
+  Build by-products (LaTeX auxiliary files, knitted HTML, caches, and logs that
+  neither `r-standards.md` nor the delivery contract requires), scratch
+  diagnostics, and temporary folders go to a scratch location or are deleted
+  before work is reported.
+- Do not add unrequested content to a README, a code comment, or a
+  deliverable, such as explanatory notes or version-history narration beyond
+  what this kit requires.
 - Do not edit the user's drafts, collaborator material, locked analysis code,
   or a template the user supplied without explicit permission. Do not change
   an estimator, unit of analysis, or reported test the user has fixed. Propose
   the diff and wait.
-- A cleanup request authorizes removing obsolete working files, superseded
-  rounds, archive folders, and redundant notes. Delete them rather than
-  archiving them, and merge duplicated documents. Leave raw data, earlier
-  top-level project folders, and anything the user said to keep untouched. Ask
-  when a file's status is unclear. Afterwards, list what was removed and what
-  remains.
+- A cleanup request is the authorization the deletion rule above requires for
+  the files it names: obsolete working files, superseded rounds, archive
+  folders, and redundant notes. Delete them rather than archiving them, and
+  merge duplicated documents. Never delete `decision-log.md`, evidence cards,
+  failed-diagnostic or closure records, review adjudications, raw data, or a
+  data version that a contract or registry references. Leave folders outside
+  the named scope and anything the user said to keep. Ask when a file's status
+  is unclear, and afterwards list what was removed and what remains.
 - When work happens in a separate worktree or branch, say where the result is
   before the user looks for it in the main checkout.
 

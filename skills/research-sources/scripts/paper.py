@@ -49,6 +49,9 @@ Every DOI is checked on Crossref for aliases (10.1509 -> 10.1177).
 
 Everything here uses keyless public APIs. Set S2_API_KEY to enable Semantic Scholar.
 
+The cache directory is $PAPER_CACHE when set, else $EWF_CACHE_DIR/papers (the runtime
+profile's scholarly_sources.cache_dir), else $XDG_CACHE_HOME/empirical-workflow/papers.
+
 Adapted from ericluo04/claude-academic-workflow at commit
 8958cc246e65cdf7c36604f397a1c1719b7e2c14; see THIRD_PARTY_NOTICES.md.
 """
@@ -92,8 +95,20 @@ if SECRETS is not None and SECRETS.exists():
 MAILTO = os.environ.get("SCHOLAR_MAILTO", "you@example.edu")
 S2_KEY = os.environ.get("S2_API_KEY")
 OA_KEY = os.environ.get("OPENALEX_API_KEY")
-_cache_root = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-CACHE = Path(os.environ.get("PAPER_CACHE", _cache_root / "empirical-workflow" / "papers"))
+
+
+def _default_cache() -> Path:
+    """PAPER_CACHE, else the runtime profile's $EWF_CACHE_DIR/papers (the documented
+    scholarly_sources.cache_dir), else the XDG user cache."""
+    if explicit := os.environ.get("PAPER_CACHE"):
+        return Path(explicit).expanduser()
+    if ewf_cache := os.environ.get("EWF_CACHE_DIR"):
+        return Path(ewf_cache).expanduser() / "papers"
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    return (Path(xdg) if xdg else Path.home() / ".cache") / "empirical-workflow" / "papers"
+
+
+CACHE = _default_cache()
 META_CACHE = CACHE / "meta"
 UA = f"paper.py (mailto:{MAILTO})"
 T = 40.0
@@ -241,9 +256,13 @@ def cached_get(url: str, params: dict, ttl_days: int = 30,
                 _warn("OpenAlex 429: " + (f'"{msg}"' if msg else "no message in the body")
                       + (f" [{', '.join(f'{k}={v}' for k, v in hdrs.items())}]" if hdrs else ""))
                 if _oa_budget_exhausted(r):
-                    RATE_DIR.mkdir(parents=True, exist_ok=True)
-                    _oa_sentinel().write_text(json.dumps({"message": msg, "headers": hdrs}))
-                    _warn("daily budget spent: later OpenAlex calls today skip at once")
+                    try:
+                        RATE_DIR.mkdir(parents=True, exist_ok=True)
+                        _oa_sentinel().write_text(json.dumps({"message": msg, "headers": hdrs}))
+                        _warn("daily budget spent: later OpenAlex calls today skip at once")
+                    except OSError as exc:
+                        # an unwritable cache dir must not turn a 429 into a crash
+                        _warn(f"daily budget spent, but the skip marker could not be written: {exc}")
             else:
                 _warn(f"{_host(url)} still rate-limited after backoff")
         return None
@@ -1104,13 +1123,16 @@ def _save_pdf(content: bytes, rec: dict, url: str) -> tuple[str, str]:
         sample = "".join((pg.extract_text() or "") for pg in PdfReader(str(p)).pages[:3])
         if len(sample.strip()) < 200:
             return (f"PDF {url} (SCANNED)",
-                    f"[PDF saved: {p}]\nWARNING: no text layer — this is a scanned PDF."
-                    "\nOCR it via ~/ocr-examples (HPC GPU engines, if you have that"
-                    " pipeline) before reading;"
-                    " see the OCR rung in the research-sources skill.")
+                    f"[PDF saved: {p}]\nWARNING: no text layer; this is a scanned PDF."
+                    "\nOCR it with the OCR setup the runtime profile configures before"
+                    " reading; see the OCR rung in the research-sources skill.")
     except Exception:
         pass
-    return f"PDF {url}", f"[PDF saved: {p}]\nRead it with the Read tool — it renders PDFs natively."
+    return f"PDF {url}", (
+        f"[PDF saved: {p}]\nRead it with the PDF commands the runtime profile declares"
+        " (documents.pdf_text_command or documents.pdf_image_command, or $EWF_PDF_HELPER"
+        " text|png). Whether a runtime's own file reader opens PDFs depends on the machine."
+    )
 
 
 def _is_challenge(r: httpx.Response) -> bool:

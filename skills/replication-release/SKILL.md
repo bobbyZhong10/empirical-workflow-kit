@@ -55,7 +55,7 @@ If no PDF helper is configured, stop and request a text or image export.
 
 ## Two roots, both given as input
 
-A package needs two directories, and in this setup they are normally in different places.
+A package needs two directories, which are often in different places.
 
 Paper root is a configured manuscript project holding `main*.tex`, `.bib`, `Tables/`, and
 `Figures/`. A paper root with only manuscript and exhibit assets may be valid. Read it for the
@@ -133,7 +133,7 @@ Per-study subfolders under `code/` and `materials/` when the paper has numbered 
 - Code: glob `.R`, `.Rmd`, `.py`, `.ipynb`, `.do`, `.jl`. Sort by run order from numeric filename prefixes, else infer from `source()` / `import` / `%run` dependencies and note the guess in the README. Flag a missing master script; Management Science requires one.
 - Data: glob `.csv`, `.rds`, `.RData`, `.parquet`, `.dta`, `.feather`, `.h5`, `.npz`, `.sav` under the code root. Record per-file and total size. Read every CSV header for the dictionary stub.
 - Exhibits: everything under the paper root's `Tables/`, `Figures/`, `output/`.
-- Materials: `.qsf`, `.crdf`, stimulus images, experimenter instructions, preregistration PDFs, IRB approval. All four journals want the instruments as participants saw them. Read any PDF with `pdfread.py`, not the Read tool.
+- Materials: `.qsf`, `.crdf`, stimulus images, experimenter instructions, preregistration PDFs, IRB approval. All four journals want the instruments as participants saw them. Read any PDF with the PDF text command configured in `runtime-profile.yaml` (`$EWF_PDF_HELPER text` when it is bound).
 - Bibliography: copy `*.bib` to `meta/`. Do not copy the manuscript `.tex`.
 
 ### 2. Exhibit map

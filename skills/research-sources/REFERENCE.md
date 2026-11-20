@@ -128,8 +128,9 @@ Semantic Scholar (lifts the 429 wall; unlocks `cites --contexts`):
    approval can take weeks, so request it now and it'll start working when it lands.
 2. Paste after `S2_API_KEY=`.
 
-Zotero (this setup assumes it is installed and connected). Things to know:
-- The MCP was added at user scope via `zotero-mcp-launch.sh` (keeps keys out of settings.json).
+Zotero, when its MCP connector is installed. Things to know:
+- Register the connector so that its keys stay in environment variables rather than in a runtime
+  settings file.
 - Local reads require the Zotero 7+ desktop app to be open, with Settings → Advanced →
   "Allow other applications on this computer to communicate with Zotero" checked. Reads are
   read-only and need no key.

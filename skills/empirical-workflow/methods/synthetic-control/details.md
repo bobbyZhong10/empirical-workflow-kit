@@ -1,6 +1,6 @@
 # Synthetic-control lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 
 ## The factor model and the bias bound
 
@@ -103,8 +103,8 @@ sentence, or a referee reading the same chapter will catch it.
   when the treated unit's error variance is smaller than the controls', and too low when it is
   larger. The paper tests gsynth's bootstrap; applying the result to fect is this pack's
   judgment. In fect, set vartype = "bootstrap" (nonparametric, over units) or "jackknife"
-  rather than "parametric". This pack found no package implementing the Li-Sonnier
-  correction, so it needs hand coding.
+  rather than "parametric". No R package implements the Li-Sonnier correction, so it needs
+  hand coding in R; the Python package mlsynth includes it in its FMA module.
 - Backdating doubles as a bias estimate: if biases are stable in time, subtract the
   pre-period "effect" (the DiD-flavored corrections of Arkhangelsky et al. and
   Chernozhukov-Wuthrich-Zhu).

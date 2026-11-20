@@ -231,8 +231,9 @@ stop-point and results-sentence blocks, voice edits, description-trigger
 changes, Python ports, the removal of unstructured-data content (`20e3598`), and
 the retirement of `preregister` (`ebdc946`, which still exists locally). New
 upstream routes that the work list did not name were left for a later decision;
-they are listed per pack. Canon additions that the local canon governance
-reserves for user approval are marked as pending rather than admitted.
+they are listed per pack. Canon additions, which the local canon governance
+reserves for explicit human approval, were approved on 2026-11-20 and are
+recorded in each affected `canon.md` under "Approved addenda (2026-11-20)".
 
 The lock entries for all seven families now record
 `synced_commit: 7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c` and the source OIDs at
@@ -250,8 +251,8 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | Citation years and cregg version | Adopted | Ham, Imai, and Janson 2024; Goplerud, Imai, and Pashley 2025; cregg 0.4.0 (0.3.7 does not exist in the CRAN archive). |
 | Factual corrections in examples | Adopted | Origin effect, removed K of 5 to 6, ocean-view 0.175 to 0.082, 4 versus 7 point sampling error, Bansak 2023 p. 502, ridge marked unconfirmed; canon lines 50, 193, 301. |
 | Screening FDR q = .10; cluster by respondent | Adapted | Clustering justified by the sampling design; Romano-Wolf is the confirmatory default with Holm as fallback; PRDS labelled the skill's judgment; live `p.adjust` BH and Holm lines. |
-| Rao 2026 fork rule against fractional efficient designs | Adapted | Rule added with its two reasons and the weighted-randomization exception. Rao 2026 is listed under "Sources cited for single rules (not canon)"; admission to the canon is pending user approval. |
-| Extra: Liu and Shiraito figures, Sonnier RMSEs, bayesm authorship, Vehtari over Rossi for MCMC practice, `cjoint` takes `df_est`, logitr `randScale = "ln"`, FindIt `screen`, package index | Adopted | Sonnier RMSEs and the FindIt argument rest on upstream's check. |
+| Rao 2026 fork rule against fractional efficient designs | Adapted | Rule added with its two reasons and the weighted-randomization exception. Rao 2026 is an approved canon addendum (2026-11-20). |
+| Extra: Liu and Shiraito figures, Sonnier RMSEs, bayesm authorship, Vehtari over Rossi for MCMC practice, `cjoint` takes `df_est`, logitr `randScale = "ln"`, FindIt `screen`, package index | Adopted | FindIt argument names confirmed against open sources on 2026-11-20; the Sonnier RMSE table remains unverified. |
 | Not borrowed | Rejected | Track split, canon trimming, quote-bank move, Bansak and Jenke 2025, IMCE route, Stan LKJ, AKM 2023 preprint, choice-share rule, cmdstanr route, the rest of the Rao 2026 pass (about 15 new sources), LLM-respondent paragraphs, page-only additions. |
 
 ### field-experiment (upstream `9e467a6`, `712d4e9`)
@@ -264,7 +265,7 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | Log OLS invalid with zeros (Chen and Roth 2024) | Adopted | Per-arm Poisson quasi-likelihood imputation, reported in levels and as a share of the control mean; log OLS kept only for strictly positive outcomes. |
 | Design-consistent variance check | Adopted | Limited to stratified and paired designs, not clustered assignment (Abadie et al. 2023). |
 | Generalized Lee bounds (Semenova 2025); confidence sequences | Adopted | Named routes; Johari et al. 2022, Waudby-Smith et al. 2024, and Ham et al. 2026 cited, not implemented. |
-| Multi-arm attribution; Guo and Basse footnote | Adopted | Freedman 2008 and Negi and Wooldridge 2021, 2025. The footnote wording follows upstream and was not checked against the paper. |
+| Multi-arm attribution; Guo and Basse footnote | Adopted | Freedman 2008 and Negi and Wooldridge 2021, 2025. The footnote wording was confirmed against footnote 8 of arXiv v1 on 2026-11-20. |
 | ri2, randomizr, Monte Carlo SE | Adopted | ri2 0.5.0 NEWS confirms too-narrow nulls with multi-term formulas; randomizr 2.0.1. Upstream's 0.018 is the SE at power 0.8 (0.022 at 0.5); both stated, and simulations raised to 2000 (SE 0.009). |
 | Extra: rank RI as `y_rank ~ z`, "far less precise", network asymptotics (Leung 2022; Savje et al. 2021), Bertanha-Imbens scope, RATE name, `causal_forest` clusters only under cluster assignment, package pins | Adopted | Local estimatr is 2.0.1, not upstream's 2.0.0. |
 | Not borrowed | Rejected | `clustered` branching, cluster-bootstrap closures, CV3 and wild small-G block, hand-coded Romano-Wolf, GenericML, dfadjust (not installed), new design routes (ratio metrics, CUPED, Su-Ding, rerandomization, switchback, stepped wedge, adaptive designs), an unverified probit claim, and the power "1,302" note (local 1,130 recomputes correctly). |
@@ -278,7 +279,7 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | Kolesar and Rothe: clustering on a discrete score undercovers | Adopted | Wording replaced in four files; RDHonestBME pointer added. Upstream's 58 percent figure not added because it was not verified. |
 | `rdwinselect` takes `cutoff=` | Adopted | `c=` worked by partial matching; the change removes that fragility. |
 | RDHonest data-driven M, `rdmde()`, rdlocrand 3.0, rdrobust 4.1.1 `stdvars` | Adopted | Checked against RDHonest 1.0.2 source (`MROT()` when M is missing), rdlocrand 3.0 (HC3 default, `firststage=`), and rdrobust 4.1.1 (`stdvars = TRUE`). |
-| Weak fuzzy first stage | Adopted | Anderson-Rubin through `rdrandinf` in the window and Noack and Rothe 2024 in the continuity framework. The Noack-Rothe canon addendum is pending user approval. |
+| Weak fuzzy first stage | Adopted | Anderson-Rubin through `rdrandinf` in the window and Noack and Rothe 2024 in the continuity framework. Noack and Rothe 2024 is an approved canon addendum (2026-11-20). |
 | Extra: local randomization "stronger and different, not nested", coverage figure attribution, Imbens-Kalyanaraman bandwidth, red flags as the skill's judgment, covariate citation, Mixtape case count | Adopted | |
 | Not borrowed | Rejected | rddensity `vce` default change (explicit jackknife is correct), new routes not on the list (no-interference, Gerard-Rokkanen-Rothe bounds, Dong-Kolesar, rd2d, rdhte, Hsu-Shen, Ghosh-Imbens-Wager), methods-paragraph expansion, unverified page pointers. |
 
@@ -293,11 +294,11 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | Shift-share `sum_shares` | Adopted | `controls = ~ x1 + sum_shares`. |
 | Monotonicity test against [0, 1] | Adapted | Rejects only when the 95 percent CI misses [0, 1]. |
 | Cunningham and Finlay 2013; quotation and figure attributions | Adopted | The "storms" line is Cunningham's; Chan, Gentzkow, and Yu report 39 percent of diagnosis-rate variation. |
-| Keane and Neal figures; F = 10 size about 13.5 percent | Adopted, not verified | Matches the local size ladder; the paper was not available locally, so these rest on upstream's audit. |
+| Keane and Neal figures; F = 10 size about 13.5 percent | Adopted, partly verified | Confirmed against the open 2021 working paper on 2026-11-20: the -0.92 correlation (Table 3), 100 percent rejections at rho 0.8, 0.2 percent power at rho 0.5, the prior-on-rho figures 26, 47, and 65 (Table 8), and the ladder certification rows (Table 1). The 13.5, 8.6, and 6.4 percent sizes and the 50 row remain unverified because the published version is paywalled. |
 | LIML, CLR, Andrews and Armstrong conditions | Adapted | LIML many-instrument consistency needs homoskedasticity (HFUL otherwise); jackknife AR and LM or Yap under heterogeneity. Upstream's flat claim that CLR fails was softened to "derived for a fixed instrument count". |
 | VtF is Lee et al. 2023; average monotonicity | Adopted | Sufficiency credited to FLL and necessity to GHK. |
 | One-sided noncompliance identifies the ATT; scope corrections | Adopted | Huntington-Klein weighting only with non-binary Z or D; examiner clustering not justified by assignment; Stevenson figures via Cunningham's replication. |
-| Extra: `gmm(type = "cue")` exists, `IVoverid` on the fitted object, AR equals the reduced-form t only at a zero null, Moreira 2009 UMPU conditions, Imbens 2014 attribution, jackknife test names, UJIVE "approximately unbiased" | Adopted | `IVoverid` and the Imbens 2014 attribution are unverified (ManyIV not installed). |
+| Extra: `gmm(type = "cue")` exists, `IVoverid` on the fitted object, AR equals the reduced-form t only at a zero null, Moreira 2009 UMPU conditions, Imbens 2014 attribution, jackknife test names, UJIVE "approximately unbiased" | Adopted | `IVoverid` usage and the Imbens 2014 numbers were confirmed against open sources on 2026-11-20. |
 | Not borrowed | Rejected | designs.md split, refusal paragraphs, flagged addenda (Wang-Zhang, Coulibaly et al., Słoczyński, FEJIV, Mogstad-Torgovitsky, Ferman, Hahn et al.), KMOR 2025 route, clusterIV and ssBartik rows and block, ManyIV `inference=` expansion, Mixtape renaming. |
 
 ### synthetic-control (upstream `b94b2ac`, `cbae15b`)
@@ -307,9 +308,9 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | augsynth fails on a column named `unit` | Adapted | Single-treated `augsynth()` errors ("Column `1` doesn't exist") at augsynth 0.2.0 @ `7e70072`. Upstream's claim that `multisynth` also fails is wrong at that commit: it ran with identical results, so only the single-treated path is named. `progfunc` options, missing `n_factors`, and the ggrepel dependency were checked in the source. |
 | SCtools masks `plot_placebos` | Adopted | Namespaced `tidysynth::plot_placebos` and `SCtools::plot_placebos`; the signatures differ (checked in source; SCtools not installed). |
 | scinference needs `ci = TRUE` | Adopted | The default `ci = FALSE` returns NA bounds (checked in source; not installed). |
-| Attribution and wording corrections | Adopted or adapted | "Do not use canonical SC" routes to SDID or augmented SC; Abadie 2021 attribution; Kaul et al. 2022 on outcome-lag predictors with an all-lags benchmark; "must be large too"; gsynth parametric bootstrap coverage under unequal error variances; separate BSTS and Bayesian SC rows; `future` `multiprocess` now errors; fect `cv.rule = "1se"`. Upstream section and page pointers were not verified. |
+| Attribution and wording corrections | Adopted or adapted | "Do not use canonical SC" routes to SDID or augmented SC; Abadie 2021 attribution; Kaul et al. 2022 on outcome-lag predictors with an all-lags benchmark; "must be large too"; gsynth parametric bootstrap coverage under unequal error variances; separate BSTS and Bayesian SC rows; `future` `multiprocess` now errors; fect `cv.rule = "1se"`. Abadie (2021) footnote 9, sections 5 and 6, and the CausalImpact discussion in section 8 were confirmed on 2026-11-20; the sparsity locator was corrected from section 5 to section 4, and the Li-Sonnier package sentence now says no R package implements it and mlsynth does in Python. Li-Sonnier pages 457 and 468 remain unverified. |
 | Extra: tidysynth `i_time` is the last pre-period, augsynth pin `7e70072`, anticipation costs, sparsity condition, large-J qualification (Ferman 2021), one treated unit routes to did Fallback B | Adopted | |
-| Not borrowed | Rejected | Staggered SC routes, sequential SDID, GeoLift and market selection, MUSC, pretrend test, canon addenda, Mixtape title change (unverified), CausalImpact tuning advice. |
+| Not borrowed | Rejected | Staggered SC routes, sequential SDID, GeoLift and market selection, MUSC, pretrend test, upstream's flagged canon addenda, Mixtape title change (unverified), CausalImpact tuning advice. |
 
 ### causal-design, selection-on-observables, fixed-effects (upstream `68457df`, `2602d40`, `805a546`)
 
@@ -318,7 +319,7 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 | fixest keeps units without variation | Adopted | Confirmed in fixest 0.14.2: all rows and unit effects are kept when some units never vary. fixed-effects template counts those units. |
 | Clustered SEs conservative only asymptotically | Adopted | In shared-rules and canon, with the AAIW correction and a small-G rule (CV3 with wild restricted bootstrap, CR2 cross-check; one treated cluster routes to synthetic control or Fisher randomization inference). |
 | Romano-Wolf versus Holm | Adopted | "At least as powerful as Holm; the gain grows with dependence." |
-| On/off treatment routing | Adopted | Plain FE only when all units switch together; otherwise dCDH. |
+| On/off treatment routing | Adapted | Upstream's rule, plain FE only when all units switch together, was corrected on 2026-11-20: when every unit switches on the same dates, d_it = d_t and the period effects absorb it. Two-way FE needs timing variation across units; simultaneous switching is a before-after design with no time control and returns to causal-design triage; staggered or on/off switching with heterogeneous effects goes to dCDH; a continuous intensity with no stayers goes to did. fixed-effects, causal-design, did, and the decision tree state the same rule. |
 | Exemplar venues | Adopted | |
 | Matching bias and trimming | Adopted | Abadie and Imbens 2006; trimming breaks double robustness. The work-list lines `prompt.md:186` and `selection-on-observables/details.md:12` concern Rosenbaum design sensitivity, which was renamed and separated (Rosenbaum 2004). |
 | Package versions | Adapted | WeightIt 2.1.0, MatchIt 4.8.1, marginaleffects 1.0.0, cobalt 5.0.0, policytree 1.2.5 match the installed versions; estimatr is 2.0.1 locally. estimatr 2.x with `fixed_effects` and `clusters` defaults to CR0, which upstream's `packages.md` misstates. No `packages.md` was created. |
@@ -331,27 +332,31 @@ that commit. `scripts/audit_upstream.py` anchors such an entry at its own
 
 | Work-list item | Disposition | Note |
 |---|---|---|
-| csdid 2.0.0 defaults | Adopted | Universal base period and not-yet-treated controls are the defaults; `long2` applies only to 1.8x. The changelog reading is upstream's and is marked as such. |
+| csdid 2.0.0 defaults | Adopted | Universal base period and not-yet-treated controls are the defaults; `long2` applies only to 1.8x. Confirmed against open sources on 2026-11-20. |
 | Variance-weighted ATT | Adapted | The old text set VWATT against the simple ATT under constant effects, where the two are equal. Now: with effects that differ across units but not over time, TWFE identifies the VWATT; effects that change over time add a further bias term. |
 | Selection on baseline Y(0); martingale condition | Adopted | Ghanem et al. Corollary 3.3; mean reversion is the Ashenfelter dip; HonestDiD anchor. |
 | Saturated DDD invalid with covariates or staggered timing | Adopted | New `triplediff::ddd()` and `agg_ddd()` block, checked against the 0.2.4 help and run. |
 | Plain stacked regression identifies no ATT | Adopted | Wing et al. 2024. |
 | Citation and claim corrections | Adopted | Arkhangelsky and Hirshberg 2023; unit index; BJS underidentification; joint F; Roth 2022 figures; Daw and Hatfield, the bracketing direction, Ding and Li; Roth and Sant'Anna 2023; Gourieroux et al. 1984 in place of Wooldridge 1997; negative-weights citation is dCDH 2020 and Sun-Abraham; clustering cites AAIW 2023 and reports G; `DIDmultiplegt` is a `mode` wrapper; Bellégo 2025; two lpdid versions; MNW scope and RI-t caveat. |
 | Single treated cluster | Adopted | CV1, CV3, and wild cluster bootstrap fail; routes to synthetic control or Fisher randomization inference. From `3e02a0b`: two or more treated units with passing pretrends stay in did with RI or Conley-Taber. |
-| dCDH routes: `did_had`, `did_multiplegt_stat`, several treatments | Adapted | Calls verified against installed DIDHAD 2.0.0 and DIDmultiplegtSTAT 1.0.0 and run on simulated data. They live in details.md, not the template, because they need a different data layout. `references/identification-decision-tree.md` now routes dose-response and heterogeneous adoption to them. |
+| dCDH routes: `did_had`, `did_multiplegt_stat`, several treatments | Adapted | Calls verified against installed DIDHAD 2.0.0 and DIDmultiplegtSTAT 1.0.0 and run on simulated data. They live in details.md, not the template, because they need a different data layout. `references/identification-decision-tree.md` now routes dose-response and heterogeneous adoption to them with their conditions. |
 | Inline the `honest_did` S3 adapter and `norm_diff` | Adopted | The straight-line HonestDiD code reproduces the adapter exactly (`all.equal` TRUE for both sensitivity tables and the original CI). |
 | Extra: summclust 0.7.0 reports the wrong G, `DIDmultiplegtDYN` needs `polars`, `att_gt` argument notes, refusal list, "imputation is no covariate route", on/off plain-FE rule, cdid version | Adopted | Both package traps reproduced locally. cdid is 1.3.0.1 on CRAN, not upstream's 0.1.1. |
-| Not borrowed | Rejected | Machine-coded-variable handoff (added and later removed upstream), Deb et al. aggregation weights, Liu 2025 cohort-anchored HonestDiD, Caetano et al. bad controls, scpi and stagsynth routing, stepped-wedge handoff. New keys are not entered in canon.md pending user approval. |
+| Not borrowed | Rejected | Machine-coded-variable handoff (added and later removed upstream), Deb et al. aggregation weights, Liu 2025 cohort-anchored HonestDiD, Caetano et al. bad controls, scpi and stagsynth routing, stepped-wedge handoff. The new keys were approved as canon addenda on 2026-11-20. |
 
 ### Decision tree
 
-`references/identification-decision-tree.md`: the dose row points at
-`did_had` and `did_multiplegt_stat`; on/off treatment goes to plain FE only when
-all units switch together, otherwise `did_multiplegt_dyn`; the fixed-effects row
-is limited to continuous intensity without a comparison group or simultaneous
-on/off switching; Q2 adds several treatments and one-treated-cluster routing; and
-the "fewer than 40 clusters, use the wild cluster bootstrap" line is replaced by
-the shared-rules clustering rule.
+`references/identification-decision-tree.md`: the dose rows route a dose that
+every treated unit starts on one date to 2SLS on a positive-dose indicator when
+never-treated units exist and to `did_had` when they do not, a changing dose
+with stayers and no dynamic effects to `did_multiplegt_stat`, and a changing
+dose with no stayers to the did pack; on/off treatment goes to plain FE only
+when switch dates differ across units and a constant effect is defended,
+simultaneous switching for every unit is flagged as a before-after design with
+no time control, and heterogeneous effects go to `did_multiplegt_dyn`; the
+fixed-effects row is limited to those cases; Q2 adds several treatments and
+one-treated-cluster routing; and the "fewer than 40 clusters, use the wild
+cluster bootstrap" line is replaced by the shared-rules clustering rule.
 
 ### Bibliography
 
@@ -389,14 +394,24 @@ unit-level RATE split under cluster assignment.
 
 ### Open items
 
-- Canon admissions pending user approval under the canon governance rule:
-  Noack and Rothe 2024 (rdd), Rao 2026 (conjoint), and the new did, iv, and
-  synthetic-control keys cited in prompts and details.
-- Facts taken from upstream and not checked locally: the Keane and Neal figures
-  (iv), Imbens 2014 attribution and `IVoverid` usage (iv), the Guo and Basse
-  footnote wording (field-experiment), Sonnier RMSEs and the FindIt argument
-  name (conjoint), Abadie 2021 section and Li-Sonnier page pointers
-  (synthetic-control), and the csdid 2.0.0 changelog reading (did).
+- Canon admissions were approved on 2026-11-20 under the canon governance
+  rule: Noack and Rothe 2024 (rdd), Rao 2026 and the other single-rule
+  conjoint sources, and the new did, iv, synthetic-control, causal-design, and
+  field-experiment bibliography entries, whether prompt.md and details.md cite
+  them by key or by author and year. Each is recorded under "Approved addenda
+  (2026-11-20)" in its canon.md with a Read line; none was read in full in this
+  kit.
+- Fact check of 2026-11-20. Confirmed against open sources: the Keane and Neal
+  -0.92 correlation (2021 working paper, Table 3), 100 percent rejections at
+  rho 0.8, 0.2 percent power at rho 0.5, the prior-on-rho figures 26, 47, and
+  65 (Table 8), and the ladder certification rows (Table 1); the Imbens 2014
+  numbers; `IVoverid` usage; the Guo and Basse footnote (footnote 8, arXiv v1);
+  the FindIt argument names; Abadie (2021) footnote 9 and sections 5 and 6;
+  CausalImpact in Abadie (2021) section 8; and the csdid 2.0.0 defaults.
+  Corrected: the Abadie sparsity locator (section 5 to section 4) and the
+  Li-Sonnier package sentence. Still unverified because the published versions
+  are paywalled: the Keane and Neal 13.5, 8.6, and 6.4 percent sizes and the 50
+  row, Li-Sonnier pages 457 and 468, and the Sonnier RMSE table.
 - Upstream additions outside the work list that were left for a later decision
   are listed under "Not borrowed" in each pack table. The largest are the rest
   of the Rao 2026 conjoint pass and the rdd no-interference and

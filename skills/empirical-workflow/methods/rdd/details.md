@@ -1,7 +1,7 @@
 # RDD lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-07-28; package rows for
-rdrobust, rdlocrand, and RDHonest re-checked 2026-11-20.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20, when the package rows for
+rdrobust, rdlocrand, and RDHonest were re-checked.
 
 ## Package index (re-verified against CRAN 2026-08-26; suite home rdpackages.github.io)
 
@@ -10,7 +10,7 @@ help and source on 2026-11-20.
 
 | Package | CRAN version | Role | Traps |
 |---|---|---|---|
-| rdrobust | 4.1.1 (2026-10-07) | rdrobust, rdbwselect, rdplot | `stdvars` defaults to TRUE in 4.1.1 (x and y are standardized before bandwidth selection), and ginv.tol is 1e-15, so state the version when comparing against a 4.0.0 run; `fit$bws` is a 2 x 2 matrix (rows h and b, columns left and right), so index it by name; passing h without b sets b = h. Since 4.0.0: `all=` removed from rdrobust(), now summary(fit, all=TRUE); cluster= needs vce="cr1/2/3" (use cr2, our default across these skills, following the small-G cluster-robust literature); masspoints="adjust" default |
+| rdrobust | 4.1.1 (2026-10-07) | rdrobust, rdbwselect, rdplot | `stdvars` defaults to TRUE in 4.1.1 (x and y are standardized before bandwidth selection), and ginv.tol is 1e-15, so state the version when comparing against a 4.0.0 run; `fit$bws` is a 2 x 2 matrix (rows h and b, columns left and right), so index it by name; passing h without b sets b = h. Since 4.0.0: `all=` removed from rdrobust(), now summary(fit, all=TRUE); cluster= needs vce="cr1/2/3" (use cr2, the default across these skills, following the small-G cluster-robust literature); masspoints="adjust" default |
 | rddensity | 3.0 (2026-05-21) | density + built-in binomial table, rdplotdensity | argument is camelCase `massPoints`; binomial via bino/binoW/binoNW; imports lpdensity (>= 2.2), so R needs no separate install where Stata does |
 | rdlocrand | 3.0 (2026-10-04) | rdwinselect, rdrandinf, rdsensitivity, rdrbounds | the cutoff argument is `cutoff=`, not `c=`; rdwinselect needs covariates; level=0.15 default is the loose balance threshold by design; 3.0 adds vce="HC1"/"HC2"/"HC3" (HC3 default, used only when p > 0) and rdrandinf(firststage=), and deprecates obsstep; rdrandinf's fuzzy= is list(treatment, "ar" or "tsls"), with "ar" (Anderson-Rubin) the default |
 | rdpower | 3.0 (2026-05-17) | rdpower, rdsampsi, rdmde | `rdpow` is the Stata name only; data = cbind(Y, X) |
@@ -28,7 +28,7 @@ Replication repos: github.com/rdpackages-replication/{CKT_2023_SIM, CIT_2024_CUP
 rdrr.io serves stale 2023 builds of these packages; never verify signatures there. The fuzzy
 output reports no F statistic; first-stage strength comes from its own sharp RD at fixed
 bandwidths (z squared ~ F for one instrument), or a manual kernel-weighted regression, which is
-our addition and should be labeled as such.
+this skill's addition and should be labeled as such.
 
 ## Falsification checklist with per-check conventions
 
