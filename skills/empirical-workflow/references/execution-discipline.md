@@ -66,6 +66,44 @@ worker output is inspected before it enters project evidence.
   exact approved option and its scope.
 - A known implementation ceiling receives a comment naming the ceiling and the
   upgrade condition.
+- Apply a correction to exactly the scope the user named: every occurrence of
+  the named item, including appendices, every slide, and every affected page,
+  and nothing beyond it. Removing an excessive explanation does not remove the
+  basic comment. If the scope is ambiguous, ask in one line before changing more.
+- A standing instruction persists across rounds until the user withdraws it.
+  Before each round, reread the paper story and status for such instructions,
+  for sources the user named, and for designs already settled.
+- Do not add analyses, robustness checks, sections, or constraints the user
+  did not ask for. That includes table or page caps, length matched to a
+  reference paper, and items the user already declined. Suggest them in one
+  line instead.
+- Before a large or slow operation, such as a download of many gigabytes, a
+  full-sample rerun, or a job that will take hours, state its size and expected
+  duration and wait for approval. During a long job, report progress with an
+  estimate based on observed throughput. Expense decides how a rerun is
+  scheduled, never whether a result built on a wrong specification is rerun.
+
+## Artifact hygiene
+
+- Produce only the requested deliverables. Build by-products (LaTeX auxiliary
+  files, knitted HTML, caches, logs), scratch diagnostics, and temporary
+  folders go to a scratch location, or are deleted before work is reported.
+  Never leave them in the project.
+- Do not add unrequested content to a README, a code comment, a deliverable, or
+  the repository, such as build instructions, explanatory notes, or
+  version-history narration.
+- Do not edit the user's drafts, collaborator material, locked analysis code,
+  or a template the user supplied without explicit permission. Do not change
+  an estimator, unit of analysis, or reported test the user has fixed. Propose
+  the diff and wait.
+- A cleanup request authorizes removing obsolete working files, superseded
+  rounds, archive folders, and redundant notes. Delete them rather than
+  archiving them, and merge duplicated documents. Leave raw data, earlier
+  top-level project folders, and anything the user said to keep untouched. Ask
+  when a file's status is unclear. Afterwards, list what was removed and what
+  remains.
+- When work happens in a separate worktree or branch, say where the result is
+  before the user looks for it in the main checkout.
 
 ## Verification and thresholds
 
@@ -77,6 +115,23 @@ search is reported; do not silently switch to a remembered near-synonym.
 Fresh verification precedes a claim that a build, test, analysis, stage,
 handoff, or release passed. The evidence includes the command or procedure,
 the inspected output, the time, and any omitted checks.
+
+Run a self-review pass before reporting a task as done, so the user does not
+have to ask for another check:
+
+1. Reread the request and every standing instruction. Check each item against
+   the artifact itself, not against a summary of the work.
+2. Run changed code end to end from a clean session in its own folder. A
+   reference to a file outside the project, or an absolute path, is a failure.
+3. Render and inspect visual output at its intended size, and compare
+   reported numbers and decimal places with their source tables.
+4. Search the project for leftovers of removed or renamed content and for
+   stale statements in status, configuration, and README files.
+5. Check that a check can fail. A test that holds by definition, or a pass
+   based only on an output file existing, is not verification.
+
+Report what was checked and what was not. If the pass finds a problem, fix it
+before reporting.
 
 ## Stop and reopen
 

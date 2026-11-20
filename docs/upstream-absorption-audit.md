@@ -161,3 +161,25 @@ replication gap but do not make different targets identical.
 Weighted quality scores, automatic publication rules, extra ledgers/passports,
 mandatory reviewer personas, and blanket formatting blockers were not adopted.
 No estimator implementation or method canon is certified by this integration.
+
+## Scoped re-inspection: 2026-11-20
+
+Compared the baseline with upstream commit
+[`7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c`](https://github.com/ericluo04/claude-academic-workflow/commit/7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c),
+112 commits after the baseline. Instruction files were compared from `fad84eb`,
+the last scoped review. Baseline lock objects remain unchanged because the
+method packs and tooling have not been synchronized.
+
+| Upstream change | Disposition in this repository |
+|---|---|
+| Rerun results built on a wrong specification (`4973b65`) | Adopted in `RESEARCH_PROTOCOL.md` and `execution-discipline.md`; cost decides scheduling, not whether to rerun |
+| Forecasts and no-change verdicts are unverified until checked (`3e02a0b`) | Adopted in `RESEARCH_PROTOCOL.md` |
+| No attribution footers or session links (`0e9a2d2`) | Adopted and extended to AI co-author trailers in `RESEARCH_PROTOCOL.md` |
+| Understanding before deciding (`98fea38`) | Adapted as plain-language decision requests in `RESEARCH_PROTOCOL.md`, without interface mechanics |
+| No recap in reports (`3e02a0b`) | Adopted in `RESEARCH_PROTOCOL.md` |
+| Preregister skill retired (`ebdc946`) | Adapted: the skill remains callable, and Stage 3 no longer routes observational causal work to preregistration |
+| Literature search relaxation order; Crossref print and online years | Adopted in `literature-review` and `bibliography-audit` |
+| Method-pack Tier 1 and Tier 2 correctness fixes, dCDH routes, Rao 2026 | Deferred: about 70 items listed in `docs/evidence/upstream-delta-2026-11-20.md`; each needs executed R checks |
+| Slide canvas sizing, capture script, filter keys, source rate limiter | Deferred to a tooling change; listed in the same work list |
+| Editorial and Dark lab themes, shrink-to-fit overflow classes | Not adopted as defaults; overflow policy reversal requires a user decision |
+| Mandatory subagent shell use, automatic commits, package installation, proxy publisher access | Not adopted, consistent with earlier dispositions |

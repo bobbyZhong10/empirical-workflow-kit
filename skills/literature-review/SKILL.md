@@ -296,8 +296,9 @@ that the literature is thin.
 
 ## Failure modes
 
-Zero results: relax once, in this order, dropping `--venue`, then `--since`, then shortening the
-query to its two strongest nouns. If it is still empty, say what was tried and ask for a seed paper.
+Zero results: relax in this order, dropping `--since`, then shortening the query to its two
+strongest nouns, then dropping `--venue` last, because dropping it first defeats the venue pass. If
+it is still empty, say what was tried and ask for a seed paper.
 
 One source down: the `sources` block names it. Continue with the others and report the gap.
 

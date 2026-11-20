@@ -29,6 +29,12 @@
   sample, clustering rule, acceptance-gate identifiers, and a falsification
   rule. Route registry-specific drafting through the companion `preregister`
   skill.
+- A registry filing or a preregistration document is only for experiments and for analyses of events
+  that have not yet occurred, or when the user asks for one. Observational
+  causal work on existing data needs neither. Its pre-analysis record is the
+  dated `decision-log.md` entry that states the specification and whether the
+  specification was chosen before or after results were inspected. Do not
+  propose preregistration as a precondition for such work.
 - Run a null-interest test: state why the question and contribution matter if
   the primary estimate is null. Name plausible competing explanations and
   a discriminating implication, or state why the data cannot distinguish them.

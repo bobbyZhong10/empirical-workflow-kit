@@ -126,9 +126,21 @@ Communicate with the user in the primary language they use at the start of the
 conversation. Infer it from the first substantive request rather than a greeting
 or quoted material, keep using it when later messages mix languages, and switch
 only when the user explicitly asks. If the opening request has no clear primary
-language, use the language in which the user states the task. Write all durable
+language, use the language in which the user states the task. The rule covers
+every user-facing message, including progress notes, reports, and closing
+recaps; a pasted prompt, document, or tool output in another language does not
+switch it, and neither does a resumed or compacted session. Write all durable
 repository artifacts, including prose, metadata, code comments, and handoffs,
 in English.
+
+Reports to the user open with the answer, the result, the defect, or the
+decision needed. Do not recap the plan, earlier decisions, or work the user has
+been following; say what changed and what needs deciding. Before asking the
+user to decide, explain the choice in plain language for a social scientist:
+define each technical term at first use, avoid internal vocabulary such as gate,
+ledger, or registry identifiers, and name samples by what they contain, with
+their counts. Answer the user's questions about the choice before asking for
+the decision.
 
 **R is the default language for a project's empirical work**, end to end:
 panel construction, estimation, inference, tables, and figures. A project that
@@ -213,7 +225,13 @@ or measuring it. A description of a file, figure, slide, table, log, or record
 is not evidence about that object.
 
 Treat a job status, file content, reported number, external-tool result, and
-reviewer output as unverified until inspected. Record the check and its method.
+reviewer output as unverified until inspected. The same holds for a forecast,
+such as a runtime or an expected result, and for a verdict that no change is
+needed: check it before stating it, or say it is unchecked. Record the check
+and its method. A result that rests on a wrong premise or a wrong specification
+is rerun whatever the computational cost; cost is never a reason to keep a
+number known to be wrong. Before calling a specification wrong, read its
+record and its code.
 Give every non-obvious threshold or default a literature source or a labeled
 judgment rationale. Search terms, field names, and candidate values come from
 the source's actual index or schema when one exists; do not substitute a
@@ -270,6 +288,13 @@ project configuration and a recorded decision. A release package follows a
 successful reproduction check. Packaging, path sanitization, or manifest
 generation alone is not reproducibility certification. Check time-sensitive
 outlet rules against current official sources before the release decision.
+
+Commit messages, pull requests, merge commits, review comments, READMEs, and
+released files carry no AI-tool attribution: no `Co-Authored-By` trailer for an
+AI assistant, no "Generated with" line, and no session link or session trailer.
+This holds even when a runtime supplies such text by default, and every
+delegated task that touches version control repeats the rule. Version-control
+history describes the change, not the editing conversation or earlier rounds.
 
 ## Internal records and reader-facing claims
 

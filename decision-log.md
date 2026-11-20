@@ -167,3 +167,22 @@ demonstrative phrase or pronoun could have an unclear referent. This responds
 to the requested writing guidance and belongs in the canonical writing
 standard. Treat it as an editorial judgment, not a mechanical Checkpoint C
 rule. Evidence: `docs/evidence/pronoun-clarity-rule-2026-10-29.md`.
+
+## 2026-11-20: Rules for recurring user corrections and scoped upstream review
+
+A review of 56 local sessions that used the workflow found recurring corrections
+that existing rules did not prevent. The main ones: a causal paper recast as
+measurement or a stop verdict; defensive prose outside the manuscript;
+unrequested files and edits; completion claimed without a self-review; abstract
+prose; option menus instead of results; the wrong reply language; and
+over-modular R code. Add a causal default with downgrade as a Mandatory pause,
+proportionate-caution, artifact-hygiene, correction-scope, and self-review
+rules, an R script style with inline assertions, and a wider language rule.
+Stage 3 now limits preregistration to experiments, analyses of future events, or
+explicit requests. Result-dependent choices remain recorded and labelled.
+
+A scoped upstream comparison at `7801e3c` adopted five instruction-level rules
+and two literature-tool fixes. Method-pack correctness fixes and tooling ports
+are deferred to separate changes with executed tests. Evidence:
+`docs/evidence/recurring-corrections-2026-11-20.md` and
+`docs/evidence/upstream-delta-2026-11-20.md`. No empirical checkpoint applies.

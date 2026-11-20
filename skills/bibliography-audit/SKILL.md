@@ -195,10 +195,13 @@ only when the entry has no identifier at all.
      the stripped form (it returns `Yildirim` where OpenAlex returns `Yıldırım`), so a Crossref
      diff alone is not evidence of an error in the entry.
 
-6. Year reconciliation against Crossref `issued.date-parts[0][0]`. With an arXiv id present and the
-   entry year matching the arXiv submission year, WARN
+6. Year reconciliation. Crossref `issued` is often the online-first date, while journals cite the
+   print year that goes with the volume and issue. Compare the entry year against
+   `issued.date-parts[0][0]`, `published-print.date-parts[0][0]`, and `published-online`. A match
+   to any of them is PASS; record which one matched. With an arXiv id present and the entry year
+   matching the arXiv submission year, WARN
    (`entry cites preprint year <y1>; published version is <y2>`), because citing the preprint year
-   is a legitimate choice. Otherwise FAIL.
+   is a legitimate choice. A year that matches none of these is FAIL.
 
 7. Journal canonicalization. Compare `journal` against Crossref `container-title`. WARN on
    abbreviation drift (`J. Mark. Res.` for `Journal of Marketing Research`, `Mark. Sci.` for

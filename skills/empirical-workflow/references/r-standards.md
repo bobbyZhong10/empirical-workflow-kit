@@ -35,6 +35,27 @@ the same contract boundary and begin the R portion at `05_validate_contract.R`.
 The exception changes the producer, not the validation, provenance, or delivery
 requirements.
 
+## Script style
+
+Research scripts are read by researchers, not maintained as software.
+
+- Each script runs from top to bottom in order. Do not write user-defined
+  functions, wrapper layers, or shared helper modules for analysis steps.
+  Repetition across a few specifications is clearer than an abstraction. A
+  loop over a short, named list of specifications is acceptable.
+- Open each script with a short header comment: its purpose, inputs, outputs,
+  and the meaning of each constructed variable or output column.
+- Write the estimating equation as a comment immediately above each regression,
+  with the outcome, treatment, fixed effects, and clustering level. This is
+  required for DiD, event-study, RDD, IV, and synthetic-control specifications.
+- Keep comments brief. A comment says what a block does and why a non-obvious
+  choice was made. It does not narrate the decision history or list
+  limitations.
+- Every script is self-contained within the project. Paths are relative to the
+  project root, and no script sources a file outside the project.
+- A method-pack `template.R` is a reference implementation. When adapting one
+  into a project script, inline its helper functions and keep this style.
+
 ## Analysis-data contract gate
 
 The Stage 1 producer supplies the analysis input as a Parquet file and a
@@ -91,27 +112,17 @@ results/
 ## Verification helpers
 
 Put assertions in the construction and estimation scripts rather than checking
-by eye. Suggested pattern in `00_setup.R`:
+by eye. Write them inline where the object is created, without helper
+functions:
 
 ```r
-check_unique <- function(dt, keys) {
-  stopifnot(!anyDuplicated(dt, by = keys))
-  invisible(TRUE)
-}
+# One row per trip
+stopifnot(!anyDuplicated(trips, by = c("trip_id")))
+stopifnot(nrow(trips) == 1234567)
 
-check_n <- function(dt, expected_n, label) {
-  if (nrow(dt) != expected_n) {
-    stop(sprintf("%s: expected %d rows, found %d", label, expected_n, nrow(dt)))
-  }
-  invisible(TRUE)
-}
-
-check_model <- function(m, min_obs, expected_fe, cluster_var) {
-  stopifnot(m$nobs >= min_obs)
-  stopifnot(all(expected_fe %in% names(m$fixef_sizes)))
-  message(sprintf("N = %d, clusters = %s", m$nobs, cluster_var))
-  invisible(TRUE)
-}
+# Y_it = beta * Post_t x Treated_i + alpha_i + gamma_t + e_it, clustered by zone
+m <- feols(y ~ post:treated | zone + week, data = trips, cluster = ~zone)
+stopifnot(m$nobs >= 1e6, all(c("zone", "week") %in% names(m$fixef_sizes)))
 ```
 
 After every estimation batch, confirm programmatically that the sample size is

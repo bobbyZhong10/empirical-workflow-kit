@@ -1,5 +1,18 @@
 # Kit maintenance status
 
+- Updated: 2026-11-20.
+- Latest maintenance: rules for recurring user corrections (causal default,
+  proportionate caution, artifact hygiene, correction scope, self-review, R
+  script style, language) and a scoped upstream review at `7801e3c`.
+  Evidence: docs/evidence/recurring-corrections-2026-11-20.md.
+- Open follow-ups: about 70 upstream method-pack correctness fixes and
+  presentation/source tooling ports, listed in
+  docs/evidence/upstream-delta-2026-11-20.md. Method packs remain at baseline.
+- Maintenance verification (2026-11-20): 34 workflow contract tests and the
+  full non-smoke suite (448 tests) passed; project runtime parity OK; registry
+  CLI reports 2.8; offline upstream audit local_ok=31; whitespace checks pass.
+  Smoke scripts were not run because no bootstrap, analysis, or presentation
+  code changed. Research Checkpoints B/C do not apply to kit maintenance.
 - Updated: 2026-10-29.
 - Latest maintenance: added a Stage 7 editorial preference to repeat specific
   nouns where demonstrative phrases or pronouns could be ambiguous.

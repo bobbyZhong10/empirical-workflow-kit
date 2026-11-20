@@ -13,6 +13,9 @@ Documented contracts preserve that reasoning and its provenance. The
 repository, not the conversation, is the source of truth. Communicate in the
 primary language used in the user's first substantive request, unless the user
 explicitly asks to switch, and write durable repository artifacts in English.
+The conversation language governs every user-facing message, including progress
+notes, reports, and closing recaps. A pasted English prompt or document does not
+change it, and neither does a resumed or compacted session.
 
 ## Router
 
@@ -58,6 +61,16 @@ Description, measurement, institutional accounting, and conditional models are
 valid branches. Apply identification obligations to causal claims, not to every
 useful finding. Keep internal audit records separate from reader-facing prose.
 
+The paper type the user has set governs the branch. When the user is aiming for a causal
+paper, causal identification is the default. Do not autonomously recast
+that paper as measurement, description, or a stop verdict. When a design fails,
+first look for a repair or another source of identifying variation that the
+question allows. Then present any downgrade as a Mandatory pause with the
+causal alternatives that were tried. Hold identification to the standard the
+question, the claimed contribution, and the target outlet require, not to a
+stricter one. Do not cycle through review, downgrade, and a new story in place
+of developing the paper.
+
 Before interpreting or writing results in any branch, read
 `references/research-writing.md`: question-led organization, economic meaning,
 contribution, and behavioral inference apply across all methods. The selected
@@ -69,9 +82,11 @@ paper's organizing principle or make a passed diagnostic a contribution.
 Proceed automatically through routine, reversible work that stays within the
 approved design. Pause and request a recorded decision before a material design
 change, failed identifying diagnostic, post-result specification, or external
-publication or submission. The pause note must name the trigger, affected
+publication or submission, or a downgrade of the paper type the user has set. The pause note must name the trigger, affected
 artifacts, options, and decision needed to resume. Do not ask for confirmation
-before every sub-step.
+before every sub-step. Within authorized work, deliver the result, not a plan,
+an options menu, or a request to choose. Ask only at a real Mandatory pause, and
+never reopen a choice the user has already made.
 
 Changes to the main specification, estimation sample, clustering level, or
 identifying strategy always require a Mandatory pause and a `decision-log.md`

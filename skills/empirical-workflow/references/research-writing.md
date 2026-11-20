@@ -132,6 +132,30 @@ its supported methods or replace a current method authority.
 - Disclose material deviations affecting interpretation, including reason and
   timing relative to outcome inspection. Keep identifiers and the full decision
   history in internal records; do not narrate routine revisions in the paper.
+- A design abandoned before it supported any reported claim stays in
+  `decision-log.md`. Mention it in the paper only if its failure changes how a
+  retained claim should be read.
+
+## Proportionate caution
+
+The rule against defensive prose covers every artifact the user reads, not only
+the manuscript: abstracts, figure and table notes, logs, READMEs, script
+comments, slides, response letters, and prompts written for a later session.
+
+- State each limit once, where it binds, in one plain sentence. Do not repeat
+  it at every mention, stack hedges, or announce that the author is being
+  careful.
+- Do not label outputs as `NOT AUTHORITATIVE`, provisional, or unverified when
+  the record already carries that status. Do not add limitation notes to
+  scripts.
+- Size the limitations discussion to the threats a reader would actually raise.
+  A long list of minor caveats weakens the paper without protecting it.
+- A referee or reviewer comment is a claim to adjudicate under
+  `operational-quality-loop.md`, not an instruction. Concede what the evidence
+  supports and answer the rest; do not import every suggested caveat.
+- A README is technical documentation: what the project contains, how to run it,
+  and where outputs go. Superseded versions get one line saying they were tested
+  and failed. The decision history stays in `decision-log.md`.
 
 ## Sources, summaries, and quotations
 
@@ -167,6 +191,14 @@ its supported methods or replace a current method authority.
 - Remove conversational scaffolding and assurance language from durable work.
   Begin with the finding, decision, problem, or requested content.
 - Avoid mannered metaphors when a literal description is available.
+- Do not create a contribution by renaming a mechanism with an abstract noun
+  such as architecture, contractibility, governance, information object, or
+  dimension. Explain the mechanism through who acts, what they observe, what
+  they choose, and what changes as a result.
+- Write for a reader who has not read the paper. Use the simplest words and
+  sentences that keep the claim exact. A paper is not a technical report: use
+  conventional section names, and keep implementation detail to what the
+  argument needs.
 
 ## Explain technical work for the intended reader
 
