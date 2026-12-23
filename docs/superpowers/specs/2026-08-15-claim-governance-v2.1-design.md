@@ -131,6 +131,19 @@ time. Each pipeline records `first_formal_batch_at`. A gate definition may be a
 pre-commitment for one pipeline and a post-hoc addition for another; the
 derived `post_hoc` property belongs to each evaluation, not the definition.
 
+**Lifecycle clarification, added 2026-08-25.** This does not change the design;
+it states what `first_formal_batch_at` means before a batch exists, which was
+previously left implicit and was enforced as though it were not. Every pipeline
+record **always carries the key**. Before the first formal batch its value is an
+explicit `""`, which is the legal pre-estimation state a project is in at
+Checkpoint B; the key may not be omitted, and `None` is an absent value rather
+than that state. After the batch, the record carries the real ISO timestamp. The
+per-evaluation `post_hoc` property is still derived by comparing a definition's
+`declared_at` with this timestamp, and an evaluation that exists while the
+timestamp is empty or unparseable is `GATE_TIMING_INVALID`. Signing the
+Checkpoint B gate-set completeness statement is a **separate** act from the
+Checkpoint B verdict and does not require a formal batch to have happened.
+
 Each pipeline has a separate evaluation:
 
 ```yaml

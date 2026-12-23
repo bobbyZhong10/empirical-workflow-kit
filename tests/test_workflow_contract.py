@@ -1074,3 +1074,43 @@ def test_runtime_adapters_match_their_generator():
         check=False,
     )
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+def test_scaffold_and_docs_agree_that_empty_first_formal_batch_at_is_legal():
+    """Guard the B-7 lifecycle contract against documentation drift.
+
+    The validator accepts an explicit `""` as "no formal batch yet". The scaffold
+    and the reference docs must keep saying the same thing, or a future reader
+    will conclude the field is optional, or that a fresh registry owes a
+    timestamp it cannot honestly supply.
+    """
+
+    scaffold = read("tools/scaffold_registry.py")
+    # The key is emitted, and emitted empty. Not omitted, not pre-filled.
+    assert 'first_formal_batch_at: \\"\\"' in scaffold
+    assert "required key" in scaffold
+    assert "no formal batch yet" in scaffold
+    assert "GATE_TIMING_INVALID" in scaffold
+
+    adapter = " ".join(
+        read("skills/empirical-workflow/references/latex-manuscript-adapter.md").split()
+    )
+    # The stale claim was "exactly two decisions blocking".
+    assert "init` leaves exactly one decision blocking" in adapter
+    assert "two decisions blocking" not in adapter
+    assert "legal pre-estimation state" in adapter
+
+    design = " ".join(
+        read("docs/superpowers/specs/2026-08-15-claim-governance-v2.1-design.md").split()
+    )
+    assert "always carries the key" in design
+    assert "Before the first formal batch its value is an explicit" in design
+    assert "GATE_TIMING_INVALID" in design
+
+
+def test_validator_still_requires_the_first_formal_batch_at_key():
+    """The fix relaxes a value, never the requirement that the key be present."""
+
+    validator = read("tools/validate_registry.py")
+    pipelines_required = validator.split('"pipelines": (', 1)[1].split(")", 1)[0]
+    assert "first_formal_batch_at" in pipelines_required

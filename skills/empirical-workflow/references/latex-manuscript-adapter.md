@@ -199,8 +199,13 @@ python3 <registry_scaffold> figures . \
     --artifact results/p1.json --pipeline p1              # figures read from the artefact
 ```
 
-`init` leaves exactly two decisions blocking: the pipeline's first formal batch
-timestamp and the Checkpoint B gate-set signature. `sites` fills in what the
+`init` leaves exactly one decision blocking: the Checkpoint B gate-set
+signature, which is a judgement only an authority can make. The pipeline's
+`first_formal_batch_at` is written as an explicit `""`, which is the legal
+pre-estimation state and not a second decision: a fresh registry has not run a
+formal batch. Write the real ISO timestamp once the first formal batch runs; the
+validator blocks with `GATE_TIMING_INVALID` if any gate evaluation exists for a
+pipeline whose timestamp is still empty or unparseable. `sites` fills in what the
 source and the classifier already know — path, anchor, section role, and the
 tier the text actually reads as — and leaves the judgement fields empty so the
 validator asks for them. Registering the whole draft at once is not the

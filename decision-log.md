@@ -345,3 +345,13 @@ with template sections 3c and 8e. HonestDiD stays the default sensitivity
 analysis, and the robust estimator stays the headline. "Approximately Parallel
 Trends" is not admitted. Evidence:
 `docs/evidence/did-method-update-2026-12-23.md`.
+
+## 2026-12-23: Accept an empty first formal batch timestamp
+
+Port commit `2dff6c0` (2026-08-25), which had stayed on an unmerged branch. The
+scaffold writes `first_formal_batch_at: ""`, but the validator rejected it with
+`SCHEMA_INVALID`, so a project at Checkpoint B had to record a run that had not
+happened. An explicit empty string now means that no formal batch has run. The
+key stays required, any other unparseable value is rejected, and a pipeline with
+a gate evaluation still needs a real timestamp. Every registry that passed
+before still passes, so `kit_version` stays 2.8.

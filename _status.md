@@ -21,6 +21,9 @@
 - Documentation (2026-12-23): README, setup guide, and workflow guide updated for
   the plan-first writing rule, single current copies, the writing guides and how
   to load them, Beamer decks, and the wider DiD pack.
+- Validator fix (2026-12-23): an explicit empty `first_formal_batch_at` is valid
+  before the first formal batch; ported from an unmerged branch with its tests.
+  The non-smoke suite then passed with 506 tests.
 - Verification (2026-12-23, after all changes of the day): full non-smoke suite passed (498 tests, 12 new);
   project parity OK; adapters match the generator; whitespace checks pass. The
   smoke tests were not run. Whether new sessions load the writing references

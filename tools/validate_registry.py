@@ -1099,11 +1099,28 @@ def _structural_checks(registry: dict, blocking: list[dict]) -> bool:
         )
 
     for index, pipeline in enumerate(registry["pipelines"]):
-        if _as_datetime(pipeline.get("first_formal_batch_at")) is None:
+        # `first_formal_batch_at` is a lifecycle field, not an always-present
+        # timestamp. A project reaches Checkpoint B *before* it has run a formal
+        # batch, so demanding a parseable timestamp here made the protocol and
+        # the schema unsatisfiable at the same time: writing one would assert a
+        # run that had not happened, and not writing one aborted validation
+        # before Checkpoint B's own checks ever executed.
+        #
+        # The key stays required: absence and None are caught by
+        # `_required_field_checks` as MISSING_REQUIRED_FIELD. Only an EXPLICIT
+        # empty string declares "no formal batch yet"; any other non-empty value
+        # must still parse, so a placeholder, a blank string or a wrong date is
+        # still rejected here. A pipeline that HAS a gate evaluation still owes a
+        # real timestamp, and `_gate_checks` still raises GATE_TIMING_INVALID
+        # when it is missing.
+        batch_at = pipeline.get("first_formal_batch_at")
+        if batch_at == "":
+            continue
+        if _as_datetime(batch_at) is None:
             _schema_error(
                 blocking,
                 f"pipelines[{index}].first_formal_batch_at",
-                "must be an ISO timestamp",
+                "must be an ISO timestamp, or \"\" before the first formal batch",
             )
     for index, card in enumerate(registry["evidence_cards"]):
         if card.get("provenance") == "confirmatory" and not (

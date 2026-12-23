@@ -4764,24 +4764,36 @@ def test_discovery_exclusion_requires_a_reason_and_is_counted(tmp_path):
     assert "DISCOVERY_EXCLUSION_INVALID" in codes(report, "blocking")
 
 
-def test_scaffold_init_replaces_ten_missing_file_errors_with_two_decisions(
+def test_scaffold_init_replaces_ten_missing_file_errors_with_one_decision(
     tmp_path,
 ):
-    """First contact should ask for judgement, not for file names."""
+    """First contact should ask for judgement, not for file names.
+
+    The one judgement a fresh registry owes at Checkpoint B is the gate-set
+    completeness signature. The pipeline's empty `first_formal_batch_at` is NOT a
+    second decision: it is the declared pre-estimation state, and a scaffold has
+    by definition not run a formal batch yet.
+    """
 
     from tools.scaffold_registry import init
 
     root = tmp_path / "fresh"
     assert sorted(init(root)) == sorted(REGISTRY_FILES)
-    report = validate_registry(load_registry(root), "B")
+    registry = load_registry(root)
+    report = validate_registry(registry, "B")
     assert "REGISTRY_FILE_MISSING" not in codes(report, "blocking")
     locations = sorted(
         item["location"] for item in report["blocking"] if "location" in item
     )
-    assert locations == [
-        "gate_set_confirmation",
-        "pipelines[0].first_formal_batch_at",
-    ]
+    assert locations == ["gate_set_confirmation"]
+
+    # The scaffold must still WRITE the key, with an explicit empty string. It is
+    # required; it is simply not yet answerable. Deleting it to pass this test
+    # would reintroduce MISSING_REQUIRED_FIELD.
+    pipeline = registry["pipelines"][0]
+    assert "first_formal_batch_at" in pipeline
+    assert pipeline["first_formal_batch_at"] == ""
+    assert "MISSING_REQUIRED_FIELD" not in codes(report, "blocking")
 
 
 def test_scaffold_sites_stubs_what_discovery_found_and_leaves_judgement_blank(
@@ -6570,3 +6582,119 @@ def test_assurance_survives_invalid_schema_and_loader_errors(tmp_path, monkeypat
     assert "REGISTRY_VALIDATION_ERROR" in codes(report, "blocking")
     assert report["assurance"]["mechanical"]["blocking_count"] == 1
     assert report["assurance"]["research_claim_credibility"] == "requires_substantive_review"
+
+
+# --- B-7: first_formal_batch_at is a lifecycle field, not a required timestamp -
+#
+# A project sits at Checkpoint B *before* it has run a formal estimation batch.
+# The structural layer used to demand a parseable timestamp unconditionally, so
+# that project could not satisfy the protocol and the schema at the same time:
+# writing a timestamp would assert a run that had not happened, and not writing
+# one aborted validation before Checkpoint B's own checks executed.
+#
+# The key stays required. Only an EXPLICIT empty string expresses "no formal
+# batch yet". Absence, None, and any other unparseable value are still rejected,
+# and a pipeline that HAS a gate evaluation still owes a real timestamp.
+
+
+def _timestamp_schema_locations(report):
+    return [
+        item["location"]
+        for item in report["blocking"]
+        if item.get("code") == "SCHEMA_INVALID"
+        and item.get("location") == "pipelines[0].first_formal_batch_at"
+    ]
+
+
+def test_empty_first_formal_batch_at_passes_structural_layer_and_validation_continues(
+    tmp_path,
+):
+    """The pre-estimation state is legal, and it does not abort validation."""
+
+    registry = base_registry()
+    registry["pipelines"]["pipelines"][0]["first_formal_batch_at"] = ""
+    # A pipeline with no formal batch has not evaluated any gate either.
+    registry["gates"]["gate_evaluations"] = []
+    report = validate_registry(load_registry(write_registry(tmp_path, registry)), "B")
+
+    assert _timestamp_schema_locations(report) == []
+    # Not enough to assert an error disappeared: prove the later layers ran.
+    # A structural failure returns early with no reports at all.
+    assert report["reports"], "validation returned early; later layers never ran"
+    assert "REGISTRY_VALID" in codes(report, "reports")
+    assert report["blocking"] == []
+
+
+def test_nonempty_unparseable_first_formal_batch_at_is_still_rejected(tmp_path):
+    """Only the empty string is the lifecycle state. Junk is still junk."""
+
+    for value in ("not-a-timestamp", "   ", "2026-02-30T00:00:00Z", "TBD"):
+        registry = base_registry()
+        registry["pipelines"]["pipelines"][0]["first_formal_batch_at"] = value
+        report = validate_registry(
+            load_registry(write_registry(tmp_path, registry)), "B"
+        )
+        assert _timestamp_schema_locations(report) == [
+            "pipelines[0].first_formal_batch_at"
+        ], f"{value!r} should have been rejected"
+
+
+def test_missing_first_formal_batch_at_key_is_still_a_missing_required_field(tmp_path):
+    """The key is required. The fix does not make the field optional."""
+
+    registry = base_registry()
+    del registry["pipelines"]["pipelines"][0]["first_formal_batch_at"]
+    report = validate_registry(load_registry(write_registry(tmp_path, registry)), "B")
+
+    assert "MISSING_REQUIRED_FIELD" in codes(report, "blocking")
+    assert any(
+        item.get("code") == "MISSING_REQUIRED_FIELD"
+        and item.get("collection") == "pipelines"
+        and item.get("field") == "first_formal_batch_at"
+        for item in report["blocking"]
+    )
+
+
+def test_none_first_formal_batch_at_is_still_a_missing_required_field(tmp_path):
+    """None is an absent value, not the declared pre-estimation state."""
+
+    registry = base_registry()
+    registry["pipelines"]["pipelines"][0]["first_formal_batch_at"] = None
+    report = validate_registry(load_registry(write_registry(tmp_path, registry)), "B")
+
+    assert any(
+        item.get("code") == "MISSING_REQUIRED_FIELD"
+        and item.get("collection") == "pipelines"
+        and item.get("field") == "first_formal_batch_at"
+        for item in report["blocking"]
+    )
+
+
+def test_empty_first_formal_batch_at_with_a_gate_evaluation_still_fails_timing(
+    tmp_path,
+):
+    """The fix must not become a way around post-hoc timing enforcement."""
+
+    registry = base_registry()
+    registry["pipelines"]["pipelines"][0]["first_formal_batch_at"] = ""
+    # base_registry already carries one evaluation of G-1 against pipeline p1.
+    assert registry["gates"]["gate_evaluations"]
+    report = validate_registry(load_registry(write_registry(tmp_path, registry)), "B")
+
+    assert _timestamp_schema_locations(report) == []
+    assert "GATE_TIMING_INVALID" in codes(report, "blocking")
+
+
+def test_empty_first_formal_batch_at_without_evaluations_does_not_fail_timing(
+    tmp_path,
+):
+    """No batch and no evaluation is a coherent, passing pre-estimation state."""
+
+    registry = base_registry()
+    registry["pipelines"]["pipelines"][0]["first_formal_batch_at"] = ""
+    registry["gates"]["gate_evaluations"] = []
+    report = validate_registry(load_registry(write_registry(tmp_path, registry)), "B")
+
+    assert "GATE_TIMING_INVALID" not in codes(report, "blocking")
+    assert _timestamp_schema_locations(report) == []
+    assert "REGISTRY_VALID" in codes(report, "reports")
