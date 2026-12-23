@@ -163,11 +163,11 @@ INFORMS outlet and wrong for APA. Do not choose by eye: generate both the
 punctuation line and the entries from one table, and switch on the outlet.
 
 ```latex
-% INFORMS: (Hall et al. 2018), abbreviated journal, no DOI
+% INFORMS: (Hall et al. 2018), full journal name (house rule), no DOI
 \bibpunct[, ]{(}{)}{,}{a}{}{,}%  \def\BIBand{and}%
 \bibitem[Hall et al.(2018)]{hallpalsson2018} Hall JD, Palsson C, Price J
-(2018) Is Uber a substitute or complement for public transit? J. Urban Econom.
-108:36--50.
+(2018) Is Uber a substitute or complement for public transit? Journal of
+Urban Economics 108:36--50.
 
 % APA 7th: (Hall et al., 2018), full journal, DOI required
 \bibpunct[, ]{(}{)}{;}{a}{,}{,}%  \def\BIBand{\&}%

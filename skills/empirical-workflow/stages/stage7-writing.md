@@ -23,8 +23,15 @@
   economic meaning, contribution, and behavioral boundaries; then read
   `references/writing-standards.md` for style. Its editorial defaults are six
   to eight sections; no em dash, no contraction, no possessive on a named thing, no cross-reference
-  parked in parentheses. Policy text, prices, dates, company statements and
+  parked in parentheses. Its part-by-part patterns govern the abstract, introduction,
+  literature, setting, model, and results. Policy text, prices, dates, company statements and
   public datasets are footnotes with links, not reference-list entries.
+- Before drafting or reorganizing a section, read how three to five model papers
+  handle the same section. Use the papers the user named; otherwise choose close
+  papers from the target outlet and leading economics journals. Note the job and
+  order of their paragraphs and borrow that structure, never their wording.
+- Follow the plan-first rule for substantial writing changes in
+  `references/execution-discipline.md`.
 - Develop one central contribution through the abstract, introduction, evidence,
   and conclusion; do not repeat a contribution sentence in every section. Use the
   Stage 3 paper story as the argument map; if
@@ -79,6 +86,12 @@
   or the contribution itself. More titles, discipline labels, and contribution
   sentences are not a remedy. Record the version and review independence; a
   self-review must be labeled and cannot be claimed as independent.
+- After every later rewrite that changes structure or claim sentences, compare
+  the changed claims with the previous text and the evidence, because new opening
+  sentences tend to overstate. Then reread the changed sections and their
+  transitions as a first-time reader, checking for technical narration, repeated
+  caveats, unclear referents, and new errors. A sentence-level fix needs only the
+  claim comparison.
 - Verify every citation's bibliographic facts, stable source, and purpose label
   before it supports text. Match the outlet framing to the verified
   theory-source, empirical-analogue, and method-authority roles.
@@ -103,7 +116,8 @@
 
 ## Required artifacts
 
-- Versioned manuscript and source, journal-format adapter output only after
+- One current manuscript and source, identified by commit or checksum in the
+  review record, journal-format adapter output only after
   scientific content is stable, and a table/figure inventory with source paths.
 - `docs/claim_to_evidence_audit.md` (or versioned equivalent) with columns:
 

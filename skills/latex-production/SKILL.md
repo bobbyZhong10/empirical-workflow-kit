@@ -41,6 +41,25 @@ do not rewrite the economic story as part of routine formatting.
 | `--force` | off | Compile even if a conflicted copy is present. |
 | `--clean` / `--clean-all` | off | `latexmk -c` / `-C`, then stop. |
 
+## LaTeX decks
+
+When writing or revising a Beamer deck, keep it easy to edit by hand, including
+in Overleaf:
+
+- Include each results figure with `\includegraphics` from a PNG that the
+  analysis code writes. Do not draw estimates inside the `.tex`; reserve TikZ
+  for conceptual diagrams.
+- Draw figures to the standard of a paper figure, at a size and font that suit
+  the slide. Do not distort a figure to fill a page.
+- The deck compiles from its own folder, which holds the `.tex`, template,
+  bibliography, and figures. Edit the `.tex` directly. Do not make it depend on
+  patch scripts, tuned `\vspace` values, or checks keyed to line numbers.
+- Record the source of each number in a comment beside it, such as the table and
+  column. The claim, time, and exhibit rules in
+  `../research-talk/references/narrative.md` also apply to Beamer decks.
+- Split a crowded frame or move detail to the appendix. Do not shrink the text
+  to fit.
+
 ## Resolving the file
 
 Read `runtime-profile.yaml`. In order: use an absolute or cwd-relative path if given;

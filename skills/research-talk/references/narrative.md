@@ -6,7 +6,9 @@ and the slide budget; `staging.md` says how each slide builds; and
 `../style/house.md` holds the author's own calibration. Nothing here depends on
 a theme.
 
-Adapted from `ericluo04/claude-academic-workflow` at commit
+Adapted from `hanlulong/econ-slides-skill` ("Claims, exhibits, and time") at
+commit `82bc4bb81e729076e9ed71c406c0a3712a59c6b0` and from
+`ericluo04/claude-academic-workflow` at commit
 `7801e3c6f6f2f32a3b1d62e14fa32122b9f2269c` (`references/narrative.md`), keeping
 only the theme-independent rules; see `THIRD_PARTY_NOTICES.md`.
 
@@ -31,6 +33,24 @@ Never change a number or the author's wording on your own. Copy every number
 from the paper, the analysis output, or the author's message, and name the
 source in a comment beside the slide. When a number disagrees with its source,
 report the disagreement instead of choosing one.
+
+## Claims, exhibits, and time
+
+- The spoken version may simplify a claim but never strengthen it. `Associated
+  with` on the slide does not become `raises` in the notes. A heterogeneity cut
+  chosen from many is called exploratory.
+- Choose one takeaway and at most two supporting claims before listing slides.
+  State a boundary once, beside the result it limits, and only when leaving it
+  out would misstate that result.
+- Introduce an exhibit before interpreting it: say what the axes or columns
+  are and where to look first, then read the pattern.
+- Explain each symbol on the slide that uses it, in economic terms. The room
+  does not carry notation from one slide to the next.
+- Ask whether the time given is the whole session or speaking time. For a whole
+  session, plan about 75 to 80 percent as prepared speech at a conference and
+  60 to 70 percent at a seminar or job talk, and leave the rest for questions.
+  Apply the slide budget in `../SKILL.md` to speaking time. When time is short,
+  cut content instead of planning to speak faster.
 
 ## One running example
 

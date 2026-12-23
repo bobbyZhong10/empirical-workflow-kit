@@ -35,8 +35,9 @@ not own anything. Prefer `of`, a noun modifier, or the passive.
 
 Code `PROSE_NAMED_POSSESSIVE`. The bibliography is exempt.
 
-**No cross-reference in parentheses.** A table or a figure that matters enough
-to point at matters enough to name in the sentence.
+**No cross-reference in parentheses.** A table, figure, section, or appendix
+that matters enough to point at matters enough to name in the sentence. Drop a
+section pointer such as `(Section 7.1)` when the reader does not need it.
 
 > ~~Narrowing the window preserves every coefficient except one
 > (Table~\ref{tab:window}).~~
@@ -44,6 +45,82 @@ to point at matters enough to name in the sentence.
 > where every coefficient except one is preserved.
 
 Code `PROSE_PARENTHETICAL_REFERENCE`.
+
+## How each part of a paper is written
+
+These patterns apply to papers with the corresponding part. They do not require
+a part that the argument does not need, and a direct user request or outlet
+rule takes precedence.
+
+**Title.** Name the question or the economic relation, not the method. A question
+followed by a colon and a descriptive subtitle works well. Keep it short enough
+to remember.
+
+**Abstract.** One paragraph of at most 250 words, or the outlet limit if it is
+lower. It does four jobs in order: the fact or tension that existing reasoning
+does not explain, with the question; the setting, data, and design; the
+findings and their economic meaning; the mechanism and implication. Give only
+headline magnitudes, not a list of coefficients. The last sentence answers the
+question that the first one raises.
+
+**Introduction.** Open with the setting and the fact that does not fit, then
+the question, why the answer matters and to whom, and the answer in plain
+words. Do not open with definitions or inference details. The second paragraph
+must follow visibly from the first. The word `puzzle` is not needed.
+
+**Institutional numbers.** At first use, say what a threshold, rate, or target
+measures, whom it binds, and what happens on either side of it. Prefer a
+description that every reader follows to a computational term: `the rate that
+the formula applies`, not `the denominator`. Explain log points once, at first
+use. A coefficient `b` on an indicator in a log outcome is a change of
+`100 * (exp(b) - 1)` percent. Reading `100 * b` as a percentage is acceptable
+only when `b` is within about 0.1 of zero. Do not mix log points and percent in
+one sentence.
+
+**Related literature.** Each paragraph says first what the earlier research did
+and found. The addition of the present paper comes in the last sentence. Do not
+open a literature paragraph with `This paper adds`.
+
+**Setting, timelines, and results.** Tell events as who acted, why, and what
+followed, and keep the turning points in the prose. Move a full chronology,
+exact dates, and secondary numbers to a table, note, or appendix. A results
+paragraph moves from the question to the comparison, the main estimate, and its
+meaning; it does not walk through a table cell by cell. Keep every detail that
+the inference needs.
+
+**Event dates.** When a documented event sets a window, define the window by
+the event. When the data located the date, say plainly that the date was
+estimated, without narrating the search. Never present an estimated date as set
+in advance by an event.
+
+**Model.** Introduce the market participants, what each one chooses, and the
+tension among them. Connect that tension to a familiar or classic model and say
+what differs here. Notation comes after both. Use the simplest model that
+delivers the insight. Say in words what each equation states before displaying
+it, define its symbols directly after it, and number only equations that are
+cited. State each proposition in words with its economic intuition beside it,
+and leave the proof to an appendix unless the proof itself explains the
+mechanism. Say which assumptions the result needs and which only simplify, and
+name the estimate that speaks to each prediction the paper tests.
+
+**Data.** The first sentences name the source, unit of observation, period, and
+coverage. Then say how the sample was built and how the outcome and treatment
+are measured. A reader must know all of these facts before the first result. A
+data limit that affects interpretation goes in the text, not in a footnote.
+
+**First empirical exhibit.** Show the raw outcome before any estimate: the
+series over time with event dates marked for a design with a time dimension, or
+the raw counterpart for another design, such as binned means around a cutoff or
+means by treatment arm.
+
+**Section openings.** Open a section with its question, claim, or substance. Do
+not open with `This section` followed by a list of contents.
+
+**Conclusion.** Aim for about one page. Answer the opening question in new
+words, without repeating a sentence from the abstract or introduction, and say
+what the answer changes and for whom. Introduce no new result, and do not list
+again the limits already stated. If a next step is worth naming, describe the
+data or design that would settle it, not `we leave this for future research`.
 
 ## Requires editorial judgment
 
@@ -104,7 +181,7 @@ dictionary over a landing page.
 
 ## Citation format
 
-**The outlet decides, and the two common ones disagree on every point.** Check
+**The outlet decides, and the two common ones disagree on most points.** Check
 the target before drafting, and hold the bibliography as fields rather than as
 rendered strings so that switching is a flag and not a rewrite.
 
@@ -114,9 +191,14 @@ rendered strings so that switching is a flag and not a rewrite.
 | In text | `(Rochet and Tirole 2003)`, no comma | `(Rochet & Tirole, 2003)`, comma |
 | Between works | comma, chronological | semicolon |
 | Author names | `Rochet JC, Tirole J`, no periods after initials | `Rochet, J.-C., & Tirole, J.` |
-| Journal name | abbreviated, roman: `J. Eur. Econom. Assoc.` | full, italic |
+| Journal name | full, roman: `Journal of the European Economic Association` | full, italic |
 | Volume and pages | `1(4):990--1029` | `1(4), 990--1029` |
 | DOI | **omitted** for an ordinary journal article; used only for ahead-of-print and electronic sources | **included** on every work that has one |
+
+Write journal names in full in every reference list. This is a house rule, and
+it holds under an INFORMS class even though INFORMS style abbreviates them.
+Abbreviate only when the user asks or the outlet requires it at submission or
+production.
 
 Two traps. First, APA 7th does require a DOI, so a paper drafted in APA and
 submitted to an INFORMS journal carries sixty links that the house style does

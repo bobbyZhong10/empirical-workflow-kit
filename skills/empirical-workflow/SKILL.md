@@ -1,6 +1,6 @@
 ---
 name: empirical-workflow
-description: Question-driven workflow for empirical research, from source inventory through paper review. Use for measurement, descriptive and institutional analysis, experiments, causal identification, structural and behavioral interpretation, economic significance, contribution, estimation, and research writing.
+description: Question-driven workflow for empirical research, from source inventory through paper review. Use for measurement, descriptive and institutional analysis, experiments, causal identification, structural and behavioral interpretation, economic significance, contribution, estimation, and research writing, including drafting, revising, or polishing manuscript text.
 ---
 
 # Empirical Workflow
@@ -87,7 +87,8 @@ downgrade of the approved evidence strategy, or external publication or
 submission. The pause note must name the trigger, affected artifacts, options,
 and decision needed to resume. Do not ask for confirmation before every
 sub-step. Within authorized work, deliver the result rather than a plan or a
-list of options. Ask only at a Mandatory pause or where another rule requires
+list of options. Substantial writing changes follow the plan-first rule in
+`references/execution-discipline.md`. Ask only at a Mandatory pause or where another rule requires
 approval, and do not reopen a choice the user has already made.
 
 Changes to the main specification, estimation sample, clustering level, or
@@ -113,7 +114,8 @@ Read a reference only when the selected stage calls for it:
   analysis data across one.
 - `references/delivery-contract.md`: what `output/` must contain before a
   submission is finished; read at Stage 7 and before Checkpoint C.
-- `references/writing-standards.md`: the house prose style, with four advisory pattern checks; read before drafting and before the final pass.
+- `references/writing-standards.md`: the house prose style, the pattern for each part of a paper, and
+  four advisory pattern checks; read before drafting or revising and before the final pass.
 - `references/elite-is-paper-standards.md`: contribution, construct, argument,
   and exhibit discipline for elite IS papers; read in Stages 2, 3, and 7 when
   IS positioning is relevant. The shared research-writing contract applies to all.

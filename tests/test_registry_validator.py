@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from tools.validate_registry import (
+    PARENTHETICAL_REFERENCE,
     KIT_VERSION,
     load_registry,
     main,
@@ -4384,6 +4385,27 @@ def test_the_mechanical_half_of_the_house_style_is_checked_not_remembered(tmp_pa
         "PROSE_PARENTHETICAL_REFERENCE",
     ):
         assert code in found, code
+
+
+@pytest.mark.parametrize(
+    "text, flagged",
+    [
+        (r"(Table~\ref{tab:main})", True),
+        (r"(see Figure \ref{fig:raw})", True),
+        (r"(Section~\ref{sec:model})", True),
+        ("(Section 7.1)", True),
+        ("(Appendix B)", True),
+        (r"(Appendix~\ref{app:proofs})", True),
+        (r"(Sections~\ref{sec:a} and~\ref{sec:b})", True),
+        (r"(Tables~\ref{tab:a}, \ref{tab:b}, and \ref{tab:c})", True),
+        (r"Section~\ref{sec:model} derives the threshold", False),
+        ("(Section 230 of the Act)", False),
+        ("(Table salt)", False),
+        ("(Hall et al. 2018)", False),
+    ],
+)
+def test_parenthetical_pointers_cover_sections_and_appendices(text, flagged):
+    assert bool(PARENTHETICAL_REFERENCE.search(text)) is flagged
 
 
 def test_house_style_leaves_the_bibliography_alone(tmp_path):

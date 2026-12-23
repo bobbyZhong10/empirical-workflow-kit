@@ -30,6 +30,18 @@ venue list with current list membership, exact search strings, and access notes 
 | The Accounting Review; Journal of Accounting Research; Journal of Accounting and Economics | State the reporting or disclosure question and its consequence for capital markets, contracting, or regulation. | Verified accounting or information-economics theory source. | Closest verified empirical accounting study and the precise gap. | Verified design authority and the field's inference precedent. |
 | Journal of Finance; Journal of Financial Economics; Review of Financial Studies | State the financial question, the friction or mechanism, and the asset-pricing or corporate consequence. | Verified finance theory source defining the mechanism. | Closest verified empirical finance study and what the new setting adds. | Verified identification authority and the field's inference precedent. |
 
+## Submission requirements
+
+Before a submission, read the current author guidelines on the site of the
+outlet and record the URL and access date with these items: article type and
+page or word limit, what the limit counts, abstract limit, keywords,
+anonymization, reference style, cover-letter contents, editor or reviewer
+nominations, data and code policy, AI-use disclosure, and fees. Some outlets
+return a paper that lacks a required cover-letter statement; Information Systems
+Research, for example, asks for a contribution statement. Do not take a limit
+from memory, a template, or a third-party skill pack. If the page cannot be
+opened, ask the user to check it and mark the item unverified.
+
 ## Completion rules
 
 - Replace every placeholder with a citation key and stable verified source

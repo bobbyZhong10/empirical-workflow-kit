@@ -70,6 +70,12 @@ worker output is inspected before it enters project evidence.
   the named item, including appendices, every slide, and every affected page,
   and nothing beyond it. If the scope is ambiguous, ask in one line before
   changing more.
+- Before a substantial writing change, read the text and the relevant sources,
+  propose a plan with a recommendation, and wait for approval. Substantial means
+  a new framing, contribution, or theory, a reorganized section, or a rewrite
+  across sections. Edits that the user has specified, work under an approved
+  plan or an authorized autonomous run, and sentence-level fixes proceed
+  directly.
 - A standing instruction, including a source the user named, persists across
   rounds until the user withdraws it; see "Stop and reopen" for where such
   instructions are kept.
@@ -107,6 +113,22 @@ worker output is inspected before it enters project evidence.
   data version that a contract or registry references. Leave folders outside
   the named scope and anything the user said to keep. Ask when a file's status
   is unclear, and afterwards list what was removed and what remains.
+- Keep one current copy of a manuscript, deck, or script and edit it in place.
+  Do not leave numbered copies, backup folders, or round-by-round notes beside
+  it. Take a comparison baseline from version control or a scratch copy, and
+  delete the scratch copy after the result is verified. Keep a snapshot that
+  the user requested until the user releases it. The records that a cleanup
+  must never delete, listed above, stay.
+- Start from the user's latest copy. Before editing a file that the user may
+  have changed elsewhere, such as in Overleaf, Word, or a synced folder, check
+  for a newer copy and compare it with the last known version. If the two
+  differ in ways you cannot explain, ask before writing. Keep the user's edits,
+  and do not restore text, comments, or items that the user removed.
+- Name files, folders, headings, table columns, and labels by content, not by
+  the step, round, or revision that produced them. Current artifacts read as
+  the only version. History belongs in `decision-log.md` or a designated
+  history folder. Data versions, `kit_version`, and identifiers that a registry
+  or contract references are exempt.
 - When work happens in a separate worktree or branch, say where the result is
   before the user looks for it in the main checkout.
 

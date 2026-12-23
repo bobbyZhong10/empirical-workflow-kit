@@ -108,6 +108,12 @@ When a result, test, or validation fails:
 Do not weaken a gate, relabel a failure, or add post-result specifications just
 to make a run complete.
 
+Before changing something that other code or documents use, such as a function
+result, column, unit, default, or label order, list its consumers and note which
+ones produce reported numbers. After the change, run those consumers and compare
+their outputs with the previous ones. Explain every value that moved. An
+apparently harmless addition can still break code that matches by position.
+
 Before a bulk transformation, inspect a dry-run diff and the affected-file count,
 including representative edge cases. After applying it, inspect resulting content
 and relevant checks; a successful editing command does not establish correctness.

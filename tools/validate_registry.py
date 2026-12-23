@@ -6762,8 +6762,14 @@ CONTRACTION = re.compile(
 # rule is a preference for `of`, a noun modifier, or the passive, because a
 # method or a system does not own anything.
 NAMED_POSSESSIVE = re.compile(r"(?<![\w\\])([A-Z][A-Za-z0-9]+)(?:'|\u2019)s(?![\w])")
+# Sections and appendices count as well as exhibits, whether the target is a
+# `\ref` or typed by hand, and so does a list such as `(Sections 3 and 4)`.
+_REFERENCE_TARGET = r"(?:\\ref\{[^{}]*\}|[A-Z]?\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)"
 PARENTHETICAL_REFERENCE = re.compile(
-    r"\(\s*(?:see\s+)?(?:Table|Figure|Tables|Figures)~?\\ref\{[^{}]*\}\s*\)"
+    r"\(\s*(?:see\s+)?(?:Tables?|Figures?|Sections?|Appendix|Appendices)"
+    rf"[~\s]*{_REFERENCE_TARGET}"
+    rf"(?:(?:\s*,\s*(?:and[~\s]+)?|[~\s]+(?:and|to)[~\s]+|\s*--\s*){_REFERENCE_TARGET})*"
+    r"\s*\)"
 )
 STYLE_EXEMPT_ENVIRONMENTS = re.compile(
     r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.DOTALL
@@ -6881,8 +6887,8 @@ def _prose_style_checks(
                         line=number,
                         excerpt=match.group(0),
                         detail=(
-                            "name the table or figure in the sentence rather "
-                            "than parking it in brackets"
+                            "name the table, figure, section, or appendix in "
+                            "the sentence, or drop the pointer"
                         ),
                     )
                 )
