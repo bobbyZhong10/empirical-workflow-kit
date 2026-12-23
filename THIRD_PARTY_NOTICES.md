@@ -66,3 +66,22 @@ the MIT permission and warranty terms reproduced above apply to this material.
 The source methods-referee credits Hugo Sant'Anna's clo-author for paper-type
 branching and the change-of-mind requirement. Adaptation scope and source paths
 are recorded in `docs/upstream-absorption-audit.md`.
+
+The interface-change rule in `operational-quality-loop.md` was adapted from the
+`blast-radius` skill of the same repository at commit
+`fe7077463c06e6d1572bb6c13d1b00525a4ff28e`.
+
+## OpenEcon writing and slides skills
+
+Writing guidance on conclusions, data sections, models, and propositions was
+adapted from `hanlulong/econ-writing-skill`, commit
+`f2bf7a22c5e3b37921a5e6c73bd1fb380a5e00e8`. Talk guidance on claims, exhibits,
+timing, and log-point conversion was adapted from `hanlulong/econ-slides-skill`,
+commit `82bc4bb81e729076e9ed71c406c0a3712a59c6b0`:
+
+https://github.com/hanlulong/econ-writing-skill
+https://github.com/hanlulong/econ-slides-skill
+
+Copyright (c) 2026 Lu Han. Distributed under the MIT License; the MIT
+permission and warranty terms reproduced above apply to this material. The
+rules were rewritten for this kit; no script, theme, or template was copied.

@@ -19,6 +19,10 @@ This workflow stands on other researchers' public Claude Code setups. The skills
 | `referee-response` (stress-test lineage) | [`aspi6246/Claude-Code-Presentation`](https://github.com/aspi6246/Claude-Code-Presentation) | aspi6246 | The hostile-editor five-question stress test its response checking descends from. |
 | Ghost-deck test and action titles in `research-talk` | [`Gabberflast/academic-pptx-skill`](https://github.com/Gabberflast/academic-pptx-skill) | Gabberflast | Read the titles alone and they should compose into the argument; communication-first slide design. |
 | Slide-skill phase structure | [`zarazhangrui/frontend-slides`](https://github.com/zarazhangrui/frontend-slides) | Zara Zhang | The staged intake-to-polish phase architecture the earlier slide skills were scaffolded on, which shaped the current ones. |
+| Conclusion, data, model, and proposition patterns in `writing-standards.md` | [`hanlulong/econ-writing-skill`](https://github.com/hanlulong/econ-writing-skill) | Lu Han | Guidance the source compiles from Cochrane, Bellemare, Varian, and other writing guides, rewritten to fit the house rules. |
+| "Claims, exhibits, and time" in `research-talk` and the log-point rule | [`hanlulong/econ-slides-skill`](https://github.com/hanlulong/econ-slides-skill) | Lu Han | Spoken claims never exceed the slide, one takeaway with two supports, and session time separated from speaking time. |
+| User-copy check in `execution-discipline.md` | [`hanlulong/overleaf-sync-now`](https://github.com/hanlulong/overleaf-sync-now) | Lu Han / OpenEcon.ai | The stale-copy problem only; the tool is not bundled. |
+| Interface-change rule in `operational-quality-loop.md` | [`pedrohcgs/claude-code-my-workflow`](https://github.com/pedrohcgs/claude-code-my-workflow) | Pedro H.C. Sant'Anna | Enumerate and run consumers after a shared change (`blast-radius`). |
 
 Each source repo above ships under MIT, so redistribution under this repo's MIT license is straightforward. An earlier revision of this repo carried many more skills and credits; this table keeps only what the current contents still contain or descend from.
 

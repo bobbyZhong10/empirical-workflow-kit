@@ -64,6 +64,29 @@ Do not install by copying `skills/*` separately into `~/.claude/skills` and
 `~/.agents/skills`. Independent copies are the split-brain condition this
 repository prevents.
 
+## Load the writing guides in every project
+
+A runtime reads the writing guides when it runs the workflow skill. To apply
+them to any manuscript, including one in a project that does not use the kit,
+add a short instruction to the user-level file of the runtime:
+`~/.claude/CLAUDE.md` for Claude Code or `~/.codex/AGENTS.md` for Codex.
+
+```markdown
+# Academic writing
+
+Before drafting, revising, or reviewing academic prose in any project, read
+these two files in full:
+
+- `/absolute/path/to/empirical-workflow-kit/skills/empirical-workflow/references/research-writing.md`
+- `/absolute/path/to/empirical-workflow-kit/skills/empirical-workflow/references/writing-standards.md`
+
+A direct request from the user and the project's own instructions take
+precedence where they differ.
+```
+
+Replace the example path with your checkout. The instruction applies to sessions
+started after the change.
+
 ## Attach an existing research project
 
 Keep the project's current data, code, results, and instructions in place. From

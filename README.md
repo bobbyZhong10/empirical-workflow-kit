@@ -106,14 +106,18 @@ project:
   conversation. Repository files are written in English.
 - Within authorized work, the assistant delivers results rather than plans or
   option lists. It asks only at a recorded pause or where a rule requires
-  approval, and explains the choice in plain language.
+  approval, and explains the choice in plain language. A substantial rewrite,
+  such as a new framing or a reorganized section, starts with a plan for the
+  researcher to approve.
 - A correction applies to exactly the scope the researcher names. Standing
   instructions carry across sessions through the project records.
 - Before reporting work as done, the assistant reruns changed code from a clean
   session, inspects rendered output, and checks for leftovers of removed content.
-- The project holds only requested deliverables. Build by-products and scratch
-  files are removed, and the researcher's drafts and locked code are not edited
-  without permission.
+- The project holds only requested deliverables, with one current copy of each
+  manuscript, deck, and script. Build by-products and scratch files are removed,
+  and the researcher's drafts and locked code are not edited without permission.
+- Edits start from the researcher's latest copy, including changes made by hand
+  in Overleaf or Word.
 - A limitation is stated once, where it binds. Reviewer comments are weighed on
   their merits rather than adopted wholesale.
 - Commits, pull requests, and released files carry no AI-tool attribution.
@@ -165,6 +169,22 @@ exploratory work remains distinguishable from prospective tests. Current claims
 must reflect the evidence and limitations, including results that narrow or
 contradict the original hypothesis.
 
+A method pack changes only with evidence. New papers enter its literature list
+after the researcher approves them, and package corrections that affect results
+are recorded as minimum versions.
+
+### Writing
+
+Stage 7 organizes a paper around its question and evidence. The
+[research writing](skills/empirical-workflow/references/research-writing.md)
+guide covers argument, economic meaning, and claims. The
+[writing standards](skills/empirical-workflow/references/writing-standards.md)
+cover style and the job of each part of a paper, from the title and abstract to
+the conclusion. Both can be used outside a full project: see
+[loading the writing guides](docs/getting-started.md#load-the-writing-guides-in-every-project).
+The style rules are house preferences. The target outlet and your own
+instructions take precedence.
+
 ## Focused skills
 
 The stage router can invoke focused operations as the project needs them.
@@ -179,8 +199,8 @@ These skills also provide entry points for a specific task:
 | Examine a research plan or argument from multiple perspectives | [research-council](skills/research-council/SKILL.md) |
 | Review a manuscript and prepare referee responses | [manuscript-review](skills/manuscript-review/SKILL.md), [referee-response](skills/referee-response/SKILL.md) |
 | Assemble a replication release | [replication-release](skills/replication-release/SKILL.md) |
-| Compile and inspect LaTeX output | [latex-production](skills/latex-production/SKILL.md) |
-| Build talks and teaching materials | [research-talk](skills/research-talk/SKILL.md), [teaching-lecture](skills/teaching-lecture/SKILL.md) |
+| Compile and inspect LaTeX output, including Beamer decks | [latex-production](skills/latex-production/SKILL.md) |
+| Build Quarto talks and teaching materials | [research-talk](skills/research-talk/SKILL.md), [teaching-lecture](skills/teaching-lecture/SKILL.md) |
 | Review rendered slides or build a course site | [slide-review](skills/slide-review/SKILL.md), [course-site](skills/course-site/SKILL.md) |
 
 Named method skills such as `did`, `iv`, and `rdd` route to the canonical
@@ -306,6 +326,8 @@ This work adapts research skills and presentation tooling from
 [ericluo04/claude-academic-workflow](https://github.com/ericluo04/claude-academic-workflow)
 and econometric review practices from
 [pedrohcgs/claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow).
+Some writing and talk guidance is adapted from the
+[OpenEcon](https://openecon.ai/) skills by Lu Han.
 [Attribution](docs/upstream-attribution.md) and the
 [upstream audit](docs/upstream-absorption-audit.md) record source revisions and
 adaptation scope.

@@ -418,3 +418,18 @@ unit-level RATE split under cluster assignment.
   Gerard-Rokkanen-Rothe routes.
 - The 53 bibliography entries keep upstream's verification notes but were not
   re-resolved here.
+
+## External workflow survey: 2026-12-23
+
+Scoped review of `hanlulong/awesome-ai-for-economists` (as pushed on
+2026-11-07) and the tools listed on openecon.ai. Only rules that add to this kit
+and agree with recorded user decisions were adapted. Details:
+`docs/evidence/external-workflow-review-2026-12-23.md`. No lock entry was added,
+because no source file was imported.
+
+## DiD method update: 2026-12-23
+
+The 57 commits of `pedrohcgs/claude-code-my-workflow` from `ae72617` to
+`fe70774` contain no DiD method change. The DiD pack was updated from package
+releases, published errata, and the journal version of the continuous-treatment
+paper instead. See `docs/evidence/did-method-update-2026-12-23.md`.

@@ -49,6 +49,9 @@ material:
 Available packs cover causal-design triage, selection on observables, fixed
 effects, difference-in-differences, instrumental variables, regression
 discontinuity, synthetic control, field experiments, and conjoint experiments.
+The difference-in-differences pack also routes staggered timing, triple
+differences, continuous doses, covariates that respond to treatment, and
+sensitivity to parallel-trends violations or an omitted confounder.
 The shared method-governance rules require current literature, maintained
 implementations, explicit judgment when the literature does not settle a
 choice, and a recorded reason for every non-obvious default.
@@ -79,8 +82,8 @@ names.
 | Simulate a full manuscript review | `manuscript-review` |
 | Verify and draft a referee response | `referee-response` |
 | Build a sanitized replication release | `replication-release` |
-| Compile LaTeX and inspect TikZ figures | `latex-production` |
-| Build a research talk | `research-talk` |
+| Compile LaTeX, write Beamer decks, and inspect TikZ figures | `latex-production` |
+| Build a Quarto research talk | `research-talk` |
 | Build a teaching lecture | `teaching-lecture` |
 | Audit rendered slides | `slide-review` |
 | Build a Quarto course site | `course-site` |
@@ -141,6 +144,10 @@ Progress is organized around question, evidence, and inference in existing
 Evidence cards. Draft from the economic argument, not prediction IDs or gate
 counts. Retain historical failures with reasoned closure; stop repeated revision
 when core defects are repaired and further work would not change a judgment.
+Before a section is drafted or reorganized, read how three to five model papers
+handle it, and agree on a plan for a substantial rewrite. Afterwards, compare
+the changed claims with the evidence and reread the section as a first-time
+reader.
 See [the 2.8 migration and interpretation guide](workflow-2.8-migration.md).
 
 ## Language and portability rules

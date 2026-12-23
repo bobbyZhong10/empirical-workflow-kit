@@ -278,3 +278,70 @@ run failures, and the following decisions resolve them.
 
 Evidence: `docs/evidence/recurring-corrections-2026-11-20.md` (consistency
 review section) and `docs/upstream-absorption-audit.md`.
+
+## 2026-12-23: Part-by-part writing patterns and loading of the writing rules
+
+A review of sessions since 2026-11-18 found twelve recurring writing and
+delivery requests that the rules did not cover or covered in part, and two
+rules that contradicted user decisions. The user approved the proposed plan.
+Add patterns for each part of a paper, a model-paper step, a plan-first rule
+for substantial writing changes, a claim comparison after structural rewrites,
+content-based names, a single current copy, and hand-editable LaTeX decks.
+
+Two rules are superseded: abbreviated journal names for INFORMS outlets are
+replaced by full names, and the versioned manuscript artifact is replaced by
+one current manuscript identified by commit or checksum. An event date found
+by estimation is reported as estimated and is not attributed to an event.
+
+`PROSE_PARENTHETICAL_REFERENCE` now also reports section and appendix pointers.
+It remains advisory, so no registry verdict changes and `kit_version` stays 2.8.
+The user-level instruction files for Claude Code and Codex now load the two
+writing references before academic prose work, because most writing sessions
+had not loaded the kit. Evidence:
+`docs/evidence/recurring-writing-corrections-2026-12-23.md`. No empirical
+checkpoint applies.
+
+## 2026-12-23: Survey of external economics workflows
+
+At the user's request, review the workflows collected in
+`hanlulong/awesome-ai-for-economists` and on openecon.ai, and adopt only rules
+that add to the kit. Adopt guidance on titles, data sections, equations and
+propositions, conclusions, log-point conversion, talk claims and timing,
+consumers of changed interfaces, newer user copies, and submission
+requirements. User decisions on abstract length, em dashes, roadmap paragraphs,
+literature placement, and slide style take precedence over the sources.
+
+The paper-review skill is excluded because its noncommercial license does not
+fit this MIT repository. Journal limits from third-party packs are not encoded,
+because at least one could not be confirmed. Evidence:
+`docs/evidence/external-workflow-review-2026-12-23.md`. No tool was installed,
+and no empirical checkpoint applies.
+
+## 2026-12-23: DiD pack update
+
+Review the newer commits of the Sant'Anna workflow and check DiD methods at
+their sources. The commits contain no method change. Update the pack for the
+published continuous-treatment paper, whose working paper was already in the
+canon, and add a route that separates level effects from dose response, with a
+tested contdid section. Set version floors for contdid, ptetools, DRDID, and
+DIDmultiplegtDYN after corrections that change estimates or standard errors, and
+warn about `balance_e` on uneven time grids. Record two errata that change no
+estimate. The key `callaway2024continuous` is replaced by
+`callaway2026continuous`.
+
+New papers are listed as proposals in the evidence file and do not enter the
+canon without user approval. Evidence:
+`docs/evidence/did-method-update-2026-12-23.md`. No empirical checkpoint applies.
+
+## 2026-12-23: Admit five DiD papers to the canon
+
+The user approved four proposals, covering five papers: omitted variable bias in
+DiD, bad controls, TWFE re-estimation evidence for economics and for business
+journals, and post-matching TWFE. Each main text was read before admission, and
+the testable results were reproduced on simulated data. The pack gains rules for
+covariates that respond to treatment, matching before a DiD regression,
+unbalanced-panel defaults, and robustness values where no pre-period exists,
+with template sections 3c and 8e. HonestDiD stays the default sensitivity
+analysis, and the robust estimator stays the headline. "Approximately Parallel
+Trends" is not admitted. Evidence:
+`docs/evidence/did-method-update-2026-12-23.md`.

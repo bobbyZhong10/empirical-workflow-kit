@@ -1,5 +1,30 @@
 # Kit maintenance status
 
+- Updated: 2026-12-23.
+- Latest maintenance: patterns for each part of a paper, a model-paper step, a
+  plan-first rule for substantial writing changes, a claim comparison after
+  structural rewrites, content-based names, one current manuscript copy, full
+  journal names, and hand-editable LaTeX decks. The advisory parenthetical
+  reference pattern now covers sections and appendices. User-level instruction
+  files of both runtimes load the two writing references. Evidence:
+  docs/evidence/recurring-writing-corrections-2026-12-23.md.
+- External workflow survey (2026-12-23): rules adapted from the OpenEcon writing
+  and slides skills and one Sant'Anna skill; the noncommercial review skill and
+  unconfirmed journal limits were excluded. Evidence:
+  docs/evidence/external-workflow-review-2026-12-23.md.
+- DiD pack update (2026-12-23): continuous-dose route and template section 8d,
+  version floors after package corrections, `balance_e` warning, and two errata.
+  Five approved papers were read and admitted to the canon, with rules for bad
+  controls, matching, unbalanced panels, and omitted-confounder sensitivity, and
+  template sections 3c and 8e. Evidence:
+  docs/evidence/did-method-update-2026-12-23.md.
+- Documentation (2026-12-23): README, setup guide, and workflow guide updated for
+  the plan-first writing rule, single current copies, the writing guides and how
+  to load them, Beamer decks, and the wider DiD pack.
+- Verification (2026-12-23, after all changes of the day): full non-smoke suite passed (498 tests, 12 new);
+  project parity OK; adapters match the generator; whitespace checks pass. The
+  smoke tests were not run. Whether new sessions load the writing references
+  has not been observed yet. Research Checkpoints B/C do not apply.
 - Updated: 2026-11-20.
 - Latest maintenance, three merged changes:
   1. Rules for recurring user corrections: causal default with downgrade as a
