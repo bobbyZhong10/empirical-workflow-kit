@@ -228,6 +228,17 @@ have been fine is to run the robust estimator anyway, at which point you report 
 al.). Run the building-block heterogeneity scan (2x2 DiDs by cohort, gap, and time since
 adoption, Arkhangelsky-Imbens) rather than trusting any single robust estimator blindly.
 
+How often it matters is now measured, and the answer depends on the field. Hull (2026,
+`hull2026different`) re-estimates 1,430 staggered specifications from 116 economics papers: TWFE
+and robust estimates correlate at about 0.9, and 12 to 15 percent of comparisons change sign.
+Proserpio (2026, `proserpio2026modern`) applies the same protocol to Management Science and
+Marketing Science: the correlations are 0.61 and 0.70, and 18 to 25 percent change sign.
+Disagreement concentrates in unbalanced panels and in designs without never-treated units; in
+balanced panels and repeated cross-sections the correlations are 0.92 and 0.99. His comparisons
+come from 28 and 29 papers, and one paper can move the figures. Robust standard errors are larger
+on average in both studies, so a lost star is not by itself evidence of TWFE bias. Cite these
+figures for the prevalence of the problem, never as a reason to skip the robust estimator.
+
 The weights do something the negative-weight framing hides. Goodman-Bacon weights combine a
 sample share and the treatment-timing variance Dbar(1 - Dbar), which peaks at 0.25 for a cohort
 treated at the panel midpoint, so TWFE upweights mid-panel cohorts and extending or truncating
@@ -289,7 +300,11 @@ Hard rules, mostly from Abadie, Angrist, Frandsen, and Pischke (2025):
   TWFE: cross-lag contamination means TWFE lead coefficients can be nonzero under valid PT and
   zero under violations (Sun-Abraham, via Roth et al. 2023).
 - Check composition: cohorts entering and leaving event times can manufacture dynamics. Use the
-  balanced-in-event-time aggregation or a fixed cohort set when in doubt.
+  balanced-in-event-time aggregation or a fixed cohort set when in doubt. On an unevenly spaced
+  time grid, `balance_e` in did 2.5.1 does not hold the cohorts fixed: cohorts observed at the
+  chosen horizon stay in even when they miss an earlier event time (reproduced on simulated data
+  2026-12-23; fixed in the development version only). There, list the cohorts behind each event
+  time and aggregate over a fixed set yourself.
 
 ## Pre-trends and honest sensitivity
 
@@ -325,6 +340,20 @@ and the breakdown value at which the conclusion dies, then read it economically:
 M-bar = 2 is strong in a calm period and weak if treatment coincided with a shock larger than
 anything pre-treatment. Worked template numbers (Baker et al.): largest one-period pre-trend 4,
 identified set -2.6 +/- 4 = [-6.6, 1.4], robust CI [-11.1, 5.1].
+
+HonestDiD needs pre-periods and says nothing about why parallel trends would fail. Wang,
+Sant'Anna, Chernozhukov, and Cinelli (2026, `wang2026omitted`) fill both gaps for the two-group,
+two-period contrast. The bias equals the product of an estimable scale and three confounder
+strengths among untreated units: how much the confounder explains of selection into treatment, how
+much it explains of the outcome trend, and how far the two align. Two statistics summarize it. The
+robustness value is the smallest share of the residual variation in both selection and trend that a
+confounder must explain to overturn the result. The extreme robustness value asks the same of
+selection alone, with the trend left unrestricted. Report them when the design has no usable
+pre-period, or when the live objection is a specific omitted confounder, and compare them with the
+strength of observed covariates; a value has no universal threshold. They complement HonestDiD and
+do not replace it where pre-periods exist. The paper covers one two-period contrast, so under
+staggered adoption apply it to a named cohort and period and say so. Point values are in template
+section 3c. Values that account for sampling error need the R package dml.sensemakr (GitHub only).
 
 Scope of the mandate, this skill's judgment. It covers event studies on a universal baseline:
 Callaway-Sant'Anna (the template's inline adapter), TWFE in a common-timing design, and
@@ -384,7 +413,8 @@ covariates from the data, run the selection on untreated units only, so only Y(0
 (Borgschulte and Vogler 2020). State the covariate list before you see results: the choice can
 swing the estimate and a DAG does not protect against specification search. Check the covariates
 are unaffected by treatment (a time-varying covariate is fine only if its whole path is
-unaffected), then use:
+unaffected). If one is affected and also drives untreated trends, follow "Covariates that respond
+to treatment" below. Otherwise use:
 
 - **Doubly robust (default)**: `did::att_gt(est_method="dr")`, Sant'Anna-Zhao. Consistent if
   either the outcome-change model or the propensity model is right.
@@ -404,6 +434,36 @@ controls before treatment, TWFE is too low if unconfoundedness holds, and lagged
 adjustment is too high if PT holds (Arkhangelsky-Imbens 2024, Section 5.6). Ding and Li (2019,
 `ding2019bracketing`) prove the bracketing nonparametrically and extend it to inverse
 probability weighting. Report both estimates and say which selection story you believe.
+
+### Covariates that respond to treatment
+
+Such a covariate (a seller's price or assortment after a policy, a worker's occupation after a
+layoff) is a bad control. Entering its observed values biases the ATT, and so does dropping it,
+because dropping it assumes parallel trends never needed it (Caetano, Callaway, Payne, and
+Sant'Anna 2026, `caetano2026bad`). Agreement between the two regressions is not a robustness
+result: both can be wrong together. Choose by what would have moved the covariate without treatment:
+
+1. Its own pre-treatment value and the other covariates suffice, or the later value adds nothing to
+   untreated trends once the pre-treatment value is held fixed: condition on the pre-treatment
+   value with `did::att_gt`.
+2. Another observed variable W also moves it, for example the lagged outcome: use `didbc()` in the
+   R package badcontrols, which imputes the untreated path of the covariate from untreated units
+   and conditions on that path (template section 8e).
+3. Neither is defensible: the ATT is not identified under this parallel-trends assumption. Say so.
+
+Estimate the effect of treatment on the covariate itself first. Post-treatment effects show whether
+it is a bad control, and pre-treatment ones test the assumption used to impute it.
+
+### Matching before a DiD regression
+
+Matching treated units to never-treated ones and then running one TWFE regression on all cohorts is
+biased under staggered timing, even when the effect is constant, because treated cohorts are
+compared with each other without being matched (Liu and Vazquez-Bare 2026, `liu2026postmatching`).
+Match and estimate each cohort and period separately, then aggregate. Two further problems remain
+with a single cohort. Standard errors that ignore the matching step can be too large or too small,
+and inexact matches on several continuous covariates leave a bias that the usual interval ignores.
+Prefer the doubly robust estimator with the same covariates. If matching is kept, use their
+bias-corrected estimator and variance, or exact matching on a few discrete covariates.
 
 ## Triple differences
 
@@ -529,8 +589,29 @@ counting clusters.
   argument; to allow effects up to k lags, re-estimate on units whose treatment did not change
   in the k prior periods, which shrinks the sample. The price of `_dyn` instead is parallel
   trends over a longer horizon. R: DIDmultiplegtSTAT 1.0.0, from GitHub only (not on CRAN).
-- Continuous treatment intensity: ATT(d|d) is identified under standard PT, but causal-response
-  parameters need strong PT across doses (Callaway, Goodman-Bacon, Sant'Anna). With stayers
+- A dose fixed at adoption, with untreated or not-yet-treated units (Callaway, Goodman-Bacon, and
+  Sant'Anna 2026, `callaway2026continuous`). Decide first whether the question is about the level
+  effect of the treatment or about more dose, because the two need different assumptions:
+  - Level effects. Standard PT identifies ATT(d|d), the effect of dose d on the units that chose
+    d. For one number, use the binarized DiD: any positive dose against zero. With staggered
+    timing that is `did::att_gt` on the adoption date. Do not report the TWFE dose coefficient as
+    this effect; its weights on level effects sum to zero.
+  - Dose response. Comparing doses, or reading the slope of ATT(d|d) as a causal response, needs
+    strong PT: dose group d's outcome path must equal the average path of all treated units had
+    they received d. Under standard PT alone, the slope mixes the response with selection into
+    doses. State strong PT as an assumption and argue it from how doses were chosen.
+  - Ordinary pre-trends do not test strong PT, because it concerns treated outcomes. Report event
+    studies of both the level effect and the average causal response; leads of the second that
+    differ from zero count against the design.
+  - When strong PT is doubtful, report level effects only, restrict comparisons to a range of
+    similar doses, or sign the selection to obtain a bound (their Section IV.A).
+  - The TWFE dose coefficient also weights responses by something other than the dose distribution
+    and shifts with the size of the untreated group. Report the average response over the observed
+    doses instead.
+  - Without untreated units, comparisons with the lowest dose need strong PT to be causal.
+  R: contdid 0.1.3 or later with ptetools 1.1.0 or later (template section 8d). Earlier versions
+  gave biased dose-response curves and wrong standard errors; rerun any result from them.
+- A dose that changes over time: with stayers
   (units whose treatment does not change) and no dynamic effects, the dCDH average-slope
   estimators (AOSS and WAOSS in `did_multiplegt_stat`) apply. With no stayers, use did_had or
   de Chaisemartin, D'Haultfoeuille, and Vazquez-Bare (2024, `dechaisemartin2024nostayers`).
@@ -552,6 +633,12 @@ counting clusters.
 - Exposure designs (baseline exposure share times a national change): the linear-interaction
   coefficient is an average marginal effect, roughly kappa + 2 phi E[M], not E[tau_s]; add the
   squared-exposure interaction when heterogeneity is plausible and report both (AAFP 2025).
+- Unbalanced panels (sellers, apps, stores, and users that enter and leave): the software default
+  decides the sample. `did::att_gt` drops every unit that is not observed in all periods unless
+  `allow_unbalanced_panel = TRUE`, which treats cells as repeated cross-sections, and csdid uses
+  the units observed in both periods of each contrast. These choices can disagree in sign on the
+  same data (Proserpio 2026). State the choice, report how many units and treated units survive,
+  and show the alternative. Exit caused by the outcome is a separate problem (details.md).
 - Repeated cross-sections (brand trackers, surveys, transaction data with one row per unit):
   fine without covariates; with covariates, test compositional stability (Sant'Anna-Xu
   Hausman-type check) before pooling. The failure is compositional change: who is sampled moves
@@ -596,7 +683,8 @@ pattern, and 11 runs before any of the rest:
 2. Event study from the robust estimator with sup-t bands, binned horizons, deliberate
    normalization.
 3. Sup-t joint pretest of the leads, plus its power against a relevant violation (pretrends).
-4. HonestDiD identified set, robust CI, breakdown M-bar, economic reading.
+4. HonestDiD identified set, robust CI, breakdown M-bar, economic reading. Without a usable
+   pre-period, the robustness values of `wang2026omitted` instead.
 5. Covariate balance as normalized differences, levels and pre-period changes; flag |nd| > 0.25
    (0.1 if the covariate is known to matter). A change-imbalance reads as a PT violation only if
    the covariate is strictly exogenous.
@@ -643,7 +731,8 @@ explanation makes a prediction that fails. Run both.
 The complete runnable pipeline is template.R: estimation, both HonestDiD
 restrictions with the official adapter's extraction written out inline, pretest power, TWFE
 and Sun-Abraham cross-checks, divergence diagnostics, imputation, the efficient random-timing
-estimator, dCDH on-off treatments, doubly robust triple differences, and balance. Call
+estimator, dCDH on-off treatments, doubly robust triple differences, continuous doses, bad
+controls, and balance. Call
 signatures were verified against the package source on 2026-07-28, and the template ran end
 to end on simulated data on 2026-11-20 (the header records the versions). The core, with the two settings that are easy to get wrong:
 

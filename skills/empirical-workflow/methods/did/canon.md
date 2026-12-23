@@ -11,9 +11,9 @@
 - Named disagreements: defaults and conditions for departing from them are preserved below.
 - Excluded: staggered-adoption TWFE as the main result without a defended homogeneity argument.
 
-Current as of 2026-11-20. These sources are hand-picked; nothing enters this file without
-explicit human approval. Entries under "Approved addenda (2026-11-20)" were approved for the
-canon on 2026-11-20. BibTeX keys point into ../causal-design/references.bib. Refresh:
+Current as of 2026-11-20, with the addenda of 2026-12-23. These sources are hand-picked; nothing
+enters this file without explicit human approval. The date in each "Approved addenda" heading is
+the approval date. BibTeX keys point into ../causal-design/references.bib. Refresh:
 literature-review on the method since the date above, results proposed as flagged addenda.
 
 ## Roth, Sant'Anna, Bilinski, and Poe (2023)
@@ -232,7 +232,8 @@ working paper; this is the published version.
 ## Named disagreements the skill carries
 
 - TWFE in practice: Baker et al. and Arkhangelsky-Imbens against routine use; AAFP find it
-  adequate with a BJS check. Default: robust headline, TWFE alongside.
+  adequate with a BJS check. Hull (2026) finds few reversals in economics; Proserpio (2026) finds
+  more in business journals. Default: robust headline, TWFE alongside.
 - Pretesting: Roth (2022) caution vs AAFP pro-pretest cost-benefit. Default: sup-t pretest plus
   power report, never a substitute for HonestDiD.
 - What follows from robust-estimator agreement: AAFP keep TWFE as workhorse; A-I move to
@@ -247,6 +248,17 @@ working paper; this is the published version.
   or PPML with cohort-by-period treatment dummies, does both at once. Wooldridge (2026) adds
   that index PT in general fails in levels (two exceptions: no selection, or stationarity), so
   the linear-versus-nonlinear comparison he recommends running is a comparison of assumptions.
+
+## Published errata checked 2026-12-23
+
+Both are dated December 16, 2026, and were read on the author's site.
+
+- `callaway2021multiple`: the second term of the influence function in equation (4.4), page 214,
+  omits an expectation. Identification, aggregation, and point estimates are unchanged, and the
+  default panel implementation in did already uses the correct form. Fix any hand-written copy of
+  (4.4).
+- `santanna2026compositional`: Assumption 6.1(iv) gains a uniform lower bound on the estimated
+  propensity scores. Estimators and results are unchanged.
 
 ## Excluded
 
@@ -270,8 +282,8 @@ Journal of Econometrics 248: 105783. Key: `bellego2025chained`.
   observation is discarded to balance the panel.
 - Binds when: attrition or entry leaves an unbalanced panel and the dropout mechanism has been
   reasoned through.
-- Scope limits: does not repair dropout caused by the outcome; R package cdid (CRAN 1.3.0.1,
-  checked 2026-11-20).
+- Scope limits: does not repair dropout caused by the outcome; R package cdid (CRAN 1.4.0.0,
+  checked 2026-12-23).
 - Read: full text not read in this kit; the entry rests on the summary cited in details.md,
   section "Repeated cross-sections and unbalanced panels".
 
@@ -459,6 +471,93 @@ Econometrica 52: 681-700. Key: `gourieroux1984pseudo`.
   resolve on Crossref.
 - Read: full text not read in this kit; the entry rests on the summary cited in prompt.md.
 
+## Approved addenda (2026-12-23)
+
+Approved for the canon on 2026-12-23. All five are preprints: check for a journal version before
+citing. "Main text read" means every section before the references; proofs were not checked.
+
+### Wang, Sant'Anna, Chernozhukov, and Cinelli (2026)
+
+"Omitted Variable Bias in Difference-in-Differences Designs", arXiv 2609.19386v1 (2026-09-16).
+Key: `wang2026omitted`.
+
+- Role: sensitivity to an omitted confounder, including designs with no pre-period.
+- Settles: the ATT bias is minus the product of alignment, trend strength, selection strength, and an
+  estimable scale, all defined among untreated units (Theorem 1). Selection strength has no upper
+  bound and must be restricted by argument; the other two are at most one.
+- Reports: robustness value and extreme robustness value (Section 5.3), with bounds benchmarked
+  against observed covariates or pre-trends (Section 4).
+- Named disagreement: the authors see pre-trend extrapolation as one benchmark among several. This
+  pack keeps HonestDiD as the default where pre-periods exist.
+- Scope limits: two groups and two periods. Staggered timing and continuous treatments are left to
+  future work (Section 7). Benchmarks assume that observed covariates are a fair yardstick.
+- Read: main text and Appendix F.3 read 2026-12-23. The bias identity was reproduced numerically
+  with a known confounder.
+
+### Caetano, Callaway, Payne, and Sant'Anna (2026)
+
+"Difference-in-Differences with 'Bad Controls'", arXiv 2608.03881v2 (2026-09-02). Key:
+`caetano2026bad`.
+
+- Role: conditional parallel trends when a covariate responds to treatment.
+- Settles: including the observed covariate and dropping it are both biased when it is a true bad
+  control (Section 3). Its pre-treatment value suffices under unconfoundedness of its untreated
+  path given that value, or if later values are redundant for the trend (Theorem 1, Proposition 1).
+  With a further observed confounder W, a nested estimand identifies the ATT (Theorem 2).
+- Implement: `did::att_gt` with the pre-treatment value, or badcontrols 1.1.0.
+- Scope limits: needs panel data; the staggered version assumes that the untreated covariate depends
+  on its past only through the last period. If no assumption on the covariate is credible, the ATT
+  is not identified. The application changes the estimate by up to about 40 percent, not its sign.
+- Read: main text read 2026-12-23. Checked on 60 simulated samples with a true effect of 1 and a
+  confounder W: `didbc` averaged 1.00, the pre-treatment value alone 1.22, dropping the covariate
+  1.55 to 1.80, and TWFE with the observed covariate 2.76.
+
+### Liu and Vazquez-Bare (2026)
+
+"Post-Matching Two-Way Fixed Effects Estimation", arXiv 2602.13453v2 (2026-12-10). Key:
+`liu2026postmatching`.
+
+- Role: matching combined with DiD or TWFE.
+- Settles: one TWFE regression on the matched sample has a bias that does not vanish under staggered
+  timing, even with a constant effect (Theorem 1). Cohort-by-period matched contrasts are consistent
+  (Theorem 2). Cluster-robust errors that ignore matching are generally inconsistent in either
+  direction (Proposition 3), and inexact matches can add bias that matters for inference.
+- Scope limits: time-invariant covariates measured before any treatment, nearest-neighbor matching
+  with replacement, and never-treated comparisons; other matching types in Section 7. No software
+  package was found.
+- Read: main text read 2026-12-23. The design of Section 5.1 was reproduced: true effect 5, pooled
+  mean 5.71 (the paper reports a bias of 0.70), cohort-by-cohort mean 5.07.
+
+### Hull (2026)
+
+"How Different are Different Differences-in-Differences? A Large-Scale Meta-Analysis", arXiv
+2610.39995v2 (2026-11-03). Key: `hull2026different`.
+
+- Role: evidence on how often TWFE and robust estimates differ in economics.
+- Reports: 1,430 specifications from 116 papers in ten journals; correlations 0.89 and 0.93; sign
+  changes in 14.9 percent (DiD averaging) and 12.0 percent (imputation); 3.9 and 2.8 percent with a
+  significant difference. More always-treated units go with more reversals for DiD averaging, and
+  more never-treated units with fewer for imputation (Section 4.2).
+- Scope limits: simple specifications without time-varying controls, replicated with AI agents.
+  Differences also reflect failures of parallel trends. The author takes no position on whether the
+  rates are low enough to dismiss the concern (Section 5).
+- Read: main text and exhibits read 2026-12-23.
+
+### Proserpio (2026)
+
+"Do Modern Difference-in-Differences Estimators Change Published Findings in Business Research?",
+arXiv 2611.11003v2 (2026-11-10). Key: `proserpio2026modern`.
+
+- Role: the same evidence for Management Science and Marketing Science.
+- Reports: 355 specifications from 40 papers; correlations 0.61 and 0.70; sign changes in 25.1 and
+  18.0 percent, and 10.2 and 7.2 percent with a significant difference. In balanced panels and
+  repeated cross-sections the correlations are 0.92 and 0.99. Software defaults for unbalanced
+  panels give different answers on the same data (Section 3).
+- Scope limits: the main comparisons rest on 28 and 29 papers, and dropping one moves the
+  correlations (Appendix C). Information Systems Research and other journals without public archives
+  contribute no estimates. Its economics benchmarks come from the first version of Hull (2026).
+- Read: main text read 2026-12-23.
+
 ## Primary papers cited through the surveys
 
 Cite the survey for the synthesis; cite the primary paper for a specific theorem. All entries
@@ -483,8 +582,9 @@ that date: `marx2024parallel` (forward-looking choice and PT, JPE: Micro 2(1)); 
 `santanna2026compositional` (compositional changes; published Journal of Econometrics 253,
 article 106147, superseding the 2023 working paper the Mixtape cites); `kahnlang2019promise`
 (explain the level difference before differencing it away; JBES 38(3), online 2019, print issue
-2020); `callaway2024continuous` (continuous treatment, NBER WP 32117; preprint, R package
-contdid); `hong2013napster` (compositional change in repeated cross-sections, the Napster
+2020); `callaway2026continuous` (continuous treatment, American Economic Review 116(12): 4437-4483;
+supersedes NBER WP 32117 and the key `callaway2024continuous`; R package contdid; main text
+read in part on 2026-12-23, Sections II to V, proofs and supplement not read); `hong2013napster` (compositional change in repeated cross-sections, the Napster
 exemplar; JAE 28(2)). All six are cited in prose in SKILL.md or details.md and previously had
 no key.
 

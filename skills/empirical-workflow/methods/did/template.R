@@ -14,6 +14,9 @@
 #   twfe, sa                    TWFE and Sun-Abraham fits
 #   bd, tw                      Goodman-Bacon 2x2 weights and dCDH TWFE weights
 #   imp, st, dcdh, ddd_es       imputation, staggered, did_multiplegt_dyn, and DDD event study
+#   att1, S0, f2        two-period contrast, bias scale, and squared ratio behind section 3c
+#   bc, bx              ATT with a bad control, and the effect of treatment on that covariate
+#   dose_lev, dose_slp, dose_crv  continuous dose: level and response event studies, curves
 #   nd_lev, nd_chg              normalized differences by covariate (levels, pre-period changes)
 #   sc, G_sc, wcr, wcr33, vc2   CV3 jackknife, cluster count, WCR bootstraps, CR2 vcov
 #   top10_share, ppml, logols, vshift, nl, es_nl, ll, es_idx
@@ -26,6 +29,8 @@
 #
 # DiD analysis template.
 # Verified end to end on simulated data on 2026-11-20 (R 4.6.1; did 2.5.1, HonestDiD 0.2.8, didimputation 0.5.1, DIDmultiplegtDYN 2.4.0, polars 2.0.0, triplediff 0.2.4, summclust 0.7.0, fwildclusterboot 0.14.3).
+# Sections 3c, 8d, and 8e were added and run on simulated data on 2026-12-23 (contdid 0.1.3,
+# ptetools 1.1.0, badcontrols 1.1.0).
 # Other call signatures were verified on 2026-07-28 (versions noted
 # per section). Adapt the column names in the CONFIG block and run section by section.
 #
@@ -39,6 +44,7 @@
 #   y             outcome
 #   cluster       level at which treatment is independently assigned
 #   eligible      section 8c only: 1 for the subgroup eligible for treatment, 0 otherwise
+#   dose          section 8d only: the unit's dose, constant across all its periods
 #   treat         derived below (section 5): post-adoption indicator, 1 from first_treated
 #                 on for treated units, 0 always for never-treated (first_treated == 0)
 
@@ -46,6 +52,8 @@
 YNAME <- "y"; TNAME <- "period"; IDNAME <- "unit"; GNAME <- "first_treated"
 CLUSTER <- "cluster"
 PNAME <- "eligible"          # triple differences only (section 8c): 1 = eligible subgroup
+DNAME <- "dose"              # continuous dose only (section 8d): constant within unit
+BADX <- "x_post"; WNAME <- "w"  # section 8e only: covariate affected by treatment, its confounder
 XFORMLA <- NULL              # e.g. ~ x1 + x2 for conditional PT; NULL = unconditional
 BALVARS <- all.vars(XFORMLA) # covariates for the balance table (section 9)
 df <- your_data              # replace
@@ -56,7 +64,8 @@ stopifnot(all(c(YNAME, TNAME, IDNAME, GNAME, CLUSTER, BALVARS) %in% names(df)),
 ## ---- 0. Packages -----------------------------------------------------------
 # CRAN: did (2.5.x), HonestDiD (0.2.8), didimputation (0.5.x), TwoWayFEWeights (2.1.x),
 #       bacondecomp (0.1.1), fixest, staggered (1.2.x), DIDmultiplegtDYN (2.4.x),
-#       triplediff (0.2.x)
+#       triplediff (0.2.x), DRDID (>= 1.4.0, called by did), contdid (>= 0.1.3) with
+#       ptetools (>= 1.1.0), badcontrols (>= 1.1.0)
 # GitHub only (not on CRAN): pretrends -> devtools::install_github("jonathandroth/pretrends")
 library(did); library(HonestDiD); library(fixest)
 
@@ -79,7 +88,7 @@ atts <- att_gt(
   clustervars = CLUSTER,
   base_period = "universal",
   anticipation = 0,                  # k > 0 moves the baseline to g - 1 - k
-  allow_unbalanced_panel = FALSE,    # TRUE keeps units with missing periods
+  allow_unbalanced_panel = FALSE,    # drops units with any missing period; TRUE keeps them
   panel = TRUE,                      # FALSE for repeated cross-sections
   weightsname = NULL                 # population or sampling weights; NULL = unit-weighted
 )
@@ -97,7 +106,8 @@ att <- aggte(atts, type = "group")
 cal <- aggte(atts, type = "calendar", cband = TRUE)
 ggdid(es)
 # Composition check: balanced-in-event-time aggregation (units observed over the window)
-# balance_e = 5 is a placeholder; set it to the horizon you report.
+# balance_e = 5 is a placeholder; set it to the horizon you report. With gaps in the time grid,
+# did 2.5.1 does not keep the cohorts fixed here; aggregate over a fixed cohort set instead.
 es_bal <- aggte(atts, type = "dynamic", balance_e = 5, cband = TRUE)
 
 ## ---- 3. Honest sensitivity (Rambachan-Roth) --------------------------------
@@ -137,6 +147,27 @@ hd_sm <- createSensitivityResults(
   betahat = b_hd, sigma = V_hd, numPrePeriods = npre, numPostPeriods = npost,
   l_vec = l_e0, Mvec = seq(0, 0.05, by = 0.01))   # scale M to your outcome units
 createSensitivityPlot(hd_sm, orig_ci)
+
+# 3c. Robustness values for one two-period contrast (Wang, Sant'Anna, Chernozhukov, and Cinelli
+#     2026). Use when there is no usable pre-period or the objection is an omitted confounder.
+#     Cohort G1 against units untreated through T1 (as in section 1), G1 - 1 to T1. Bias bound:
+#     |bias| <= sqrt(R2_trend) * sqrt(R2_sel / (1 - R2_sel)) * S0, both R2 among the untreated.
+#     Point values: they ignore sampling error (dml.sensemakr gives confidence-bound versions).
+G1 <- min(df[[GNAME]][df[[GNAME]] > 0]); T1 <- G1   # placeholders: choose the contrast you report
+pre <- df[df[[TNAME]] == G1 - 1 & (df[[GNAME]] %in% c(0, G1) | df[[GNAME]] > T1), ]
+post <- df[df[[TNAME]] == T1, ]
+pre$dY  <- post[[YNAME]][match(pre[[IDNAME]], post[[IDNAME]])] - pre[[YNAME]]
+pre <- pre[!is.na(pre$dY), ]
+pre$D1  <- as.integer(pre[[GNAME]] == G1)
+rhs     <- if (is.null(XFORMLA)) "1" else paste(attr(terms(XFORMLA), "term.labels"), collapse = " + ")
+# Untreated trend E[dY | X, D = 0] and treatment odds P(D = 1 | X) / P(D = 0 | X), linear and logit.
+g0   <- predict(lm(as.formula(paste("dY ~", rhs)), data = pre, subset = D1 == 0), newdata = pre)
+pX   <- predict(glm(as.formula(paste("D1 ~", rhs)), data = pre, family = binomial), type = "response")
+odds <- (pX / (1 - pX)) / (mean(pre$D1) / (1 - mean(pre$D1)))
+att1 <- mean((pre$dY - g0)[pre$D1 == 1])
+S0   <- sqrt(mean((pre$dY - g0)[pre$D1 == 0]^2) * mean(odds[pre$D1 == 0]^2))
+f2   <- (att1 / S0)^2
+c(att = att1, robustness_value = (sqrt(f2^2 + 4 * f2) - f2) / 2, extreme_robustness_value = f2 / (1 + f2))
 
 ## ---- 4. Pre-test power (pretrends, GitHub) ---------------------------------
 # Power of the pre-test against a violation you consider economically relevant.
@@ -252,6 +283,54 @@ ddd_fit <- ddd(yname = YNAME, tname = TNAME, idname = IDNAME, gname = GNAME,
                est_method = "dr", cluster = CLUSTER, boot = TRUE, nboot = 999,
                cband = TRUE)
 ddd_es <- agg_ddd(ddd_fit, type = "eventstudy")
+
+## ---- 8d. Continuous dose fixed at adoption (Callaway, Goodman-Bacon, Sant'Anna 2026) ----
+# Run only when treated units adopt with different doses. DNAME holds the unit's dose in every
+# period, pre-treatment included; the value for never-treated units is ignored.
+# Needs contdid >= 0.1.3 and ptetools >= 1.1.0; earlier versions give wrong curves and SEs.
+# degree = 2 is a placeholder: show the dose curve for other degrees too. No covariates.
+library(contdid)
+stopifnot(DNAME %in% names(df), packageVersion("contdid") >= "0.1.3",
+          packageVersion("ptetools") >= "1.1.0",
+          all(tapply(df[[DNAME]], df[[IDNAME]], function(x) length(unique(x)) == 1)))
+# Level effect, standard PT: ATT(e) = E[y_{g+e} - y_{g-1} | dose > 0] minus the same change for
+# not-yet-treated units; clustered by CLUSTER.
+dose_lev <- cont_did(yname = YNAME, dname = DNAME, gname = GNAME, tname = TNAME, idname = IDNAME,
+                     data = df, target_parameter = "level", aggregation = "eventstudy",
+                     control_group = "notyettreated", base_period = "universal",
+                     clustervars = CLUSTER, cband = TRUE)
+# Average causal response by event time, strong PT: mean over treated doses of dE[change in y | d]/dd.
+dose_slp <- cont_did(yname = YNAME, dname = DNAME, gname = GNAME, tname = TNAME, idname = IDNAME,
+                     data = df, target_parameter = "slope", aggregation = "eventstudy", degree = 2,
+                     control_group = "notyettreated", base_period = "universal",
+                     clustervars = CLUSTER, cband = TRUE)
+# Dose curves ATT(d) and ACRT(d) (dose_crv$att.d, dose_crv$acrt.d), averaged over cohorts and periods.
+dose_crv <- cont_did(yname = YNAME, dname = DNAME, gname = GNAME, tname = TNAME, idname = IDNAME,
+                     data = df, target_parameter = "level", aggregation = "dose", degree = 2,
+                     control_group = "notyettreated", base_period = "universal",
+                     clustervars = CLUSTER, cband = TRUE)
+summary(dose_lev); summary(dose_slp); summary(dose_crv)
+
+## ---- 8e. A covariate affected by treatment (Caetano, Callaway, Payne, and Sant'Anna 2026) ----
+# Run only when BADX drives untreated trends and responds to treatment. If its pre-treatment value
+# is enough, put BADX in XFORMLA in section 1 instead. WNAME moves BADX without treatment.
+# Needs a balanced panel and one bad control. Other covariates go in xformula.
+library(badcontrols)
+stopifnot(c(BADX, WNAME) %in% names(df))
+# Untreated path of BADX imputed from BADX and WNAME at g - 1 among not-yet-treated units; ATT(g,t)
+# compares outcome changes at that imputed path; clustered by CLUSTER.
+bc <- didbc(yname = YNAME, gname = GNAME, tname = TNAME, idname = IDNAME, data = df,
+            bad_control_formula = as.formula(paste("~", BADX)),
+            bad_control_cov_formula = as.formula(paste("~", WNAME)),
+            xformula = if (is.null(XFORMLA)) ~1 else XFORMLA, est_method = "imputation",
+            control_group = "notyettreated", base_period = "universal",
+            clustervars = CLUSTER, biters = 1000)
+summary(bc)
+# Is it a bad control? ATT of treatment on BADX itself, same conditioning set.
+bx <- att_gt(yname = BADX, tname = TNAME, idname = IDNAME, gname = GNAME,
+             xformla = as.formula(paste("~", BADX, "+", WNAME)), data = df,
+             control_group = "notyettreated", base_period = "universal", clustervars = CLUSTER)
+aggte(bx, type = "dynamic")
 
 ## ---- 9. Covariate balance: normalized differences --------------------------
 # nd = (mean_T - mean_C) / sqrt((var_T + var_C) / 2), ever-treated versus never-treated
@@ -450,7 +529,8 @@ es_idx <- emfx(ll, type = "event", predict = "link")
 
 ## ---- Session ---------------------------------------------------------------
 # Pin versions in the replication package: did >= 2.5, HonestDiD 0.2.8, etwfe 0.6.2,
-# triplediff 0.2.4, DIDmultiplegtDYN 2.4.0 with polars from r-universe. did 2.5
+# DRDID >= 1.4.0, contdid 0.1.3, ptetools 1.1.0, triplediff 0.2.4, DIDmultiplegtDYN 2.4.2
+# (2.4.0 was the version run here) with polars from r-universe. did 2.5
 # defaults faster_mode = TRUE and aggte's default type is "group", both changed
 # from the 2.1.x tutorials. summclust 0.7.0 and fwildclusterboot 0.14.3 come from
 # r-universe, not CRAN; record the repo in the replication package.

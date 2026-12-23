@@ -1,6 +1,6 @@
 # DiD lookup details
 
-Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
+Heavy reference content the SKILL.md points into. Current as of 2026-11-20; package versions re-checked on CRAN 2026-12-23.
 
 ## Package index (verified 2026-07-28; CRAN versions and release dates re-checked 2026-08-26; DIDmultiplegtDYN, DIDHAD, DIDmultiplegtSTAT, DIDmultiplegt, triplediff, and the csdid row checked 2026-11-20)
 
@@ -10,7 +10,7 @@ Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 | HonestDiD | CRAN; github.com/asheshrambachan/HonestDiD | 0.2.8 (2026-04-12) | Rambachan-Roth, both restrictions; README ships the aggte adapter |
 | didimputation | CRAN; github.com/kylebutts/didimputation | 0.5.1 (2026-03-09) | BJS imputation |
 | did2s | CRAN | 1.2.1 (2026-03-05) | Gardner two-stage |
-| DRDID | CRAN; psantanna.com/DRDID | 1.3.0 (2026-06-10) | Sant'Anna-Zhao 2x2 doubly robust building block that did calls; drdid/ipwdid/ordid for a two-period design estimated directly |
+| DRDID | CRAN; psantanna.com/DRDID | 1.4.1 (2026-11-07) | Sant'Anna-Zhao 2x2 doubly robust building block that did calls; drdid/ipwdid/ordid for a two-period design estimated directly. Use 1.4.0 or later: earlier versions gave `drdid_rc` standard errors with a sign error in the repeated-cross-section influence function, and could pair different individuals when rows with missing outcomes were dropped from a panel, which changes point estimates (package NEWS). did 2.5.1 on CRAN does not force this version, so check it |
 | panelView | CRAN; yiqingxu.org/packages/panelview | 1.3.1 (2026-05-14) | treatment rollout plot, unit by period (Mou, Liu, and Xu 2023); design-stage step 3 |
 | fixest | CRAN; lrberge.github.io/fixest | 0.14.2 (2026-06-26) | sunab (Sun-Abraham), TWFE (pinned also in iv's details; update the two pins together on refresh) |
 | pretrends | GitHub ONLY: github.com/jonathandroth/pretrends | master | pretest power, slope_for_power |
@@ -20,9 +20,12 @@ Heavy reference content the SKILL.md points into. Current as of 2026-11-20.
 | etwfe | CRAN; grantmcdermott.com/etwfe | 0.6.2 (2026-03-23) | Wooldridge extended TWFE, linear and nonlinear (family = "poisson", "logit", "negbin" through fixest::feglm); a nonlinear family forces ivar = NULL and enters cohort and period as explicit dummies (emfx cannot compute SEs with absorbed FEs in nonlinear models); controls on the RHS of fml are demeaned by cohort and the xvar moderator by cohort-by-period cell (source, not docs); nothing unit-level is used, so repeated cross sections run unchanged (run on simulated repeated-cross-section data 2026-08-26, pilot only); emfx returns APEs (predict = "response") or index-scale effects (predict = "link") and compresses to cohort-period cells above 500,000 rows unless compress = FALSE; verified 2026-08-26 |
 | jwdid (Stata) | SSC; github.com/friosavila/stpackages | 2.0 (2024-05-04) | Wooldridge ETWFE; no ivar means repeated cross-section; method(poisson), method(logit), method(ppmlhdfe); covariates demeaned and interacted by default (xasis to disable); verified 2026-08-26 |
 | ppmlhdfe (Stata) | SSC | | PPML with high-dimensional FEs (Correia-Guimarães-Zylkin 2020); R equivalent fixest::fepois |
-| DIDmultiplegtDYN | CRAN; github.com/Credible-Answers | 2.4.0 (2026-06-30) | dCDH intertemporal, on/off treatments; the R port of Stata's did_multiplegt_dyn and the name to use. polars is only a Suggests dependency, yet with polars installed but not attached the call fails with "object 'pl' not found" (seen 2026-11-20); install it from rpolars.r-universe.dev and attach it first (template section 8b). DIDmultiplegt (2.1.0, 2026-02-17) is now a wrapper: `did_multiplegt(mode, ...)` with mode "dyn" calls did_multiplegt_dyn, "had" calls did_had, and "old" calls the 2020 estimator (CRAN reference manual, checked 2026-11-20); call did_multiplegt_dyn directly |
+| DIDmultiplegtDYN | CRAN; github.com/Credible-Answers | 2.4.0 (2026-06-30) | dCDH intertemporal, on/off treatments. CRAN has 2.4.2 (2026-12-22), which corrects off-diagonal entries of `coef$vcov` that often had the wrong sign and placebo counts that were too small; use it whenever that matrix feeds a joint test or HonestDiD (changelog and CRAN source read 2026-12-23; the calls here were run on 2.4.0). The R port of Stata's did_multiplegt_dyn and the name to use. polars is only a Suggests dependency, yet with polars installed but not attached the call fails with "object 'pl' not found" (seen 2026-11-20); install it from rpolars.r-universe.dev and attach it first (template section 8b). DIDmultiplegt (2.1.0, 2026-02-17) is now a wrapper: `did_multiplegt(mode, ...)` with mode "dyn" calls did_multiplegt_dyn, "had" calls did_had, and "old" calls the 2020 estimator (CRAN reference manual, checked 2026-11-20); call did_multiplegt_dyn directly |
 | DIDHAD | CRAN; github.com/Credible-Answers | 2.0.0 (2025-08-18) | did_had, heterogeneous adoption designs with quasi-untreated units (`dechaisemartin2026nountreated`); the name is case-sensitive. The `yatchew` option needs YatchewTest (1.1.1 seen). Signature checked against the installed help 2026-11-20 |
 | DIDmultiplegtSTAT | GitHub ONLY: github.com/Credible-Answers/did_multiplegt_stat (not on CRAN) | 1.0.0 (installed 2026-10-20) | did_multiplegt_stat, static AOSS, WAOSS, and IV-WAOSS estimators with stayers (`dechaisemartin2022stayers`); install with `remotes::install_github("Credible-Answers/did_multiplegt_stat/R")`. `cluster` is in the 1.0.0 formals but missing from the help page's usage block |
+| contdid | CRAN; github.com/bcallaway11/contdid | 0.1.3 (2026-11-24), needs ptetools 1.1.0 (2026-11-24) | continuous dose fixed at adoption, `cont_did()` (`callaway2026continuous`); template section 8d and the section "Continuous dose" below |
+| badcontrols | CRAN; github.com/hugosantanna/badcontrols | 1.1.0 (2026-11-26) | `didbc()`, DiD with a covariate affected by treatment (`caetano2026bad`); balanced panel and one bad control only; defaults are a varying base period and 100 bootstrap draws; template section 8e |
+| dml.sensemakr | GitHub ONLY: github.com/carloscinelli/dml.sensemakr | 0.2.3.9000 (documentation read 2026-12-23, not run) | robustness values with sampling error for the ATT, `dml(y = dY, d, x, target = "att", model = "npm")`, whose default is the parameterization of `wang2026omitted` |
 | triplediff | CRAN | 0.2.4 (2026-06-13) | doubly robust triple differences with covariates and staggered adoption, `ddd()` and `agg_ddd()` (Ortiz-Villavicencio and Sant'Anna 2025, `ortizvillavicencio2025better`); template section 8c |
 | csdid / csdid2 (Stata) | SSC (Rios-Avila) | | Callaway-Sant'Anna in Stata. csdid 2.0.0 defaults to `base_period(universal)` (long differences); 1.8x defaulted to varying (short gaps), so on 1.8x pass `long2`, which 2.0.0 keeps only as a deprecated compatibility name. csdid 2.0.0 also made not-yet-treated units the default comparison group, where 1.82 used never-treated; pass `nevertreated` to restore the old group (upstream reading of the changelog at psantanna.com/csdid/news.html, 2026-10-09; not re-run here). The csdid2 default is unverified |
 | summclust | ARCHIVED from CRAN 2025-11-02; install from s3alfisc.r-universe.dev | 0.7.0 (r-universe build 2026-08-03; last CRAN release 0.7.2, 2023-08-10) | CV3 cluster-jackknife vcov, leverage, partial leverage, leave-one-cluster-out betas |
@@ -245,7 +248,9 @@ mechanism instead. Options once the mechanism is understood are imputation of th
 untreated cells (Heckman 1979; Athey et al. 2021; BJS 2024) and the chained DiD of Bellégo,
 Benatia, and Dortet-Bernadet (2025, Journal of Econometrics 248, 105783, `bellego2025chained`),
 which chains short-run effects across adjacent-period overlaps and so discards nothing. The R
-package `cdid` implements it (CRAN 1.3.0.1, checked 2026-11-20). Report attrition rates by cohort either way, since
+package `cdid` implements it (CRAN 1.4.0.0, 2026-11-25). Version 1.4.0.0 changed the default
+weighting to `gmm_weighting = "within"`, so estimates can differ from earlier versions when several
+comparisons identify an effect; name the choice and set `"optimal"` to reproduce the old default. Report attrition rates by cohort either way, since
 differential attrition is itself a PT diagnostic. With covariates: if the
 joint distribution of (D, X) is time-invariant, pool across periods for precision; if
 composition may change, do not pool, target ATT(2 | sampled in 2), and run the Sant'Anna-Xu
@@ -391,6 +396,21 @@ The routes prompt.md names, with calls checked against the installed packages on
   placebo = 0, level = 0.05, kernel = "epa", bw_method = "mse-dpi", trends_lin = FALSE,
   dynamic = FALSE, yatchew = FALSE, graph_off = FALSE)`. `dynamic = TRUE` scales effect l by
   the cumulative dose from F to F-1+l, for outcomes that respond to past doses.
+- Continuous dose: contdid 0.1.3 with ptetools 1.1.0 (`callaway2026continuous`). `dname` must hold
+  the unit's dose in every period, including before adoption, and `gname` is 0 for never-treated
+  units. `target_parameter = "level"` with `aggregation = "eventstudy"` is the binarized event study
+  and equals the Callaway-Sant'Anna point estimates; `"slope"` gives the event study of the average
+  causal response; `aggregation = "dose"` returns ATT(d) and ACRT(d). Set `base_period =
+  "universal"` and `cband = TRUE`, because the function defaults are a varying base period and
+  pointwise bands. `degree` and `num_knots` fix a parametric spline, so show that the curve does not
+  depend on them, or use `dose_est_method = "cck"`, which takes no weights or `clustervars`.
+  Covariates, discrete doses, and HonestDiD are not supported: covariates and
+  `treatment_type = "discrete"` stop with an error, and a multivalued discrete dose is estimated
+  with dose-group indicators instead. Releases before 0.1.3 ignored `control_group`,
+  `base_period`, `clustervars`, and weights, evaluated the curve on the wrong spline basis, and
+  understated the ACRT standard errors. Check on 2026-12-23, 200 simulated samples with a known
+  quadratic response (1,500 units, 5 periods, two cohorts): bias of the average ATT 0.004 and of
+  the average ACRT 0.004, and coverage of nominal 95% intervals between 0.93 and 0.97.
 - Static estimators with stayers: did_multiplegt_stat computes the AOSS, the WAOSS, and an IV
   variant for a binary, discrete, or continuous treatment when some units keep their treatment
   unchanged between consecutive periods (`dechaisemartin2022stayers`). It assumes no dynamic
